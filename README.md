@@ -1,1 +1,202 @@
-# job-market-analysis-
+# Job Market & Skill Demand Analytics
+
+Big Data Analytics project analysing Indian technology job postings: which
+skills are in demand, where hiring happens, how pay relates to experience,
+what salary can be predicted from a posting, and how skills cluster together.
+
+Pipeline: **HDFS → Spark cleaning → Hive analytics → Spark MLlib → GraphX →
+MongoDB → Streamlit dashboard**
+
+Team: Preethi (analytics, ML, report) · Pragna (data engineering) ·
+Nishanth (dashboard, visualisation)
+
+See **RUNBOOK.md** for the day-by-day commands (D1 to D20). This file is the
+quick reference.
+
+---
+
+## Setup
+
+```bash
+git clone <your-repo-url> job-market-analysis
+cd job-market-analysis
+
+python3 -m venv .venv
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+If pip refuses to install into the system Python on a lab machine:
+
+```bash
+pip install --break-system-packages -r requirements.txt
+```
+
+Put the dataset at `data/raw/jobs.csv`, or point at it anywhere:
+
+```bash
+export JOBS_CSV=/path/to/your/dataset.csv
+```
+
+No dataset yet? Generate a realistic stand-in so the pipeline runs today:
+
+```bash
+python3 src/make_sample_data.py --rows 5000
+```
+
+## Check the dataset is understood before anything else
+
+```bash
+python3 src/config.py
+```
+
+This prints how each of your CSV's headers maps to the canonical names the
+code uses. If a column shows `(not found)` and you need it, add its real
+header to `COLUMN_ALIASES` in `src/config.py`. That one file is what lets the
+whole pipeline work on a different job-market CSV without edits anywhere else.
+
+## Run the whole thing locally
+
+Each step prints what it produced and where.
+
+```bash
+# D1-D2  understand and document the data
+python3 src/make_data_dictionary.py           # -> data/docs/data-dictionary.md
+python3 src/profile_data.py                   # -> data/docs/data-quality-notes.md
+
+# D4-D5  verify the parsing rules, export the skills dictionary
+python3 src/test_parse_rules.py               # 37 assertions, must pass
+python3 src/skills.py --export-dictionary     # -> data/docs/skills-dictionary.csv
+
+# D5  clean raw CSV into Parquet
+python3 src/clean_jobs_spark.py \
+    --input data/raw/jobs.csv --output out/jobs_clean --local
+
+# D6-D8  the batch analytics (same SQL as Hive, run by Spark SQL)
+python3 src/run_queries_local.py              # -> out/results/*.csv
+
+# D10  findings note
+python3 src/generate_findings.py              # -> data/docs/findings-d10.md
+
+# D11-D13  salary model and comparison
+python3 src/train_salary.py --input out/jobs_clean --local
+python3 src/train_salary.py --input out/jobs_clean --local --tune   # slower, D12
+
+# D14-D15  skill network
+python3 src/skill_graph.py --input out/jobs_clean --local
+
+# D18-D19  build the report with real numbers in place
+python3 src/generate_report.py                # -> report/final-report.md
+
+# dashboard
+python3 src/load_results.py                   # into MongoDB (optional)
+streamlit run src/dashboard/app.py
+```
+
+## Run on the cluster
+
+```bash
+# load the raw file into HDFS
+hdfs dfs -mkdir -p /user/hive/warehouse/jobs_raw
+hdfs dfs -put -f data/raw/jobs.csv /user/hive/warehouse/jobs_raw/
+
+# create the Hive tables and check the row count
+hive -f src/hive_ddl.sql
+
+# clean on YARN
+spark-submit --master yarn --deploy-mode client \
+    --num-executors 4 --executor-memory 2G \
+    --py-files src/config.py,src/parse_rules.py,src/skills.py \
+    src/clean_jobs_spark.py \
+    --input hdfs:///user/hive/warehouse/jobs_raw \
+    --output hdfs:///user/hive/warehouse/jobs_clean
+
+# register the cleaned Parquet, then run the analytics
+hive -e "USE jobmarket; MSCK REPAIR TABLE jobs_clean; SELECT COUNT(*) FROM jobs_clean;"
+hive -f src/hive_queries.sql
+
+# model and graph
+spark-submit --master yarn --deploy-mode client \
+    --py-files src/config.py,src/parse_rules.py,src/skills.py \
+    src/train_salary.py --input hdfs:///user/hive/warehouse/jobs_clean --tune
+
+spark-submit --master yarn --deploy-mode client \
+    --py-files src/config.py,src/parse_rules.py,src/skills.py \
+    src/skill_graph.py --input hdfs:///user/hive/warehouse/jobs_clean
+```
+
+`--py-files` is not optional on the cluster: without it the executors cannot
+import `parse_rules` and the job fails on its first task.
+
+## Repository layout
+
+| Path | Day | What it is |
+|------|-----|------------|
+| `src/config.py` | — | Column mapping and paths. Change here when the dataset changes. |
+| `src/make_sample_data.py` | — | Generates realistic test data. |
+| `src/make_data_dictionary.py` | D1 | Writes the data dictionary. |
+| `src/profile_data.py` | D2 | Missing values, duplicates, salary and experience formats. |
+| `src/hive_ddl.sql` | D3, D5 | External tables over raw CSV and cleaned Parquet, with row-count checks. |
+| `src/parse_rules.py` | D4 | Salary and experience parsing rules. |
+| `src/test_parse_rules.py` | D4 | 37 assertions over those rules. |
+| `src/skills.py` | D5 | Skills dictionary, canonicalisation, co-occurrence pairs. |
+| `src/clean_jobs_spark.py` | D5 | Raw to cleaned Parquet. |
+| `src/hive_queries.sql` | D6-D9 | Batch analytics and the reconciliation join. |
+| `src/run_queries_local.py` | D6-D8 | Runs that same SQL via Spark SQL, no cluster needed. |
+| `src/reconcile_counts.py` | D9 | Hive versus MapReduce counts, with likely causes. |
+| `src/generate_findings.py` | D10 | Findings note from the real results. |
+| `src/train_salary.py` | D11-D13 | LR, RF and GBT; comparison; saves the chosen model. |
+| `src/skill_graph.py` | D14-D15 | Graph, PageRank, clusters, written insights. |
+| `src/scala/SkillGraphX.scala` | D14 | The GraphX implementation in Scala. |
+| `src/stream_jobs_kafka.py` | D16 | Optional Kafka producer and streaming consumer. |
+| `src/load_results.py` | — | Results into MongoDB for the dashboard. |
+| `src/dashboard/app.py` | — | Streamlit dashboard, MongoDB with CSV fallback. |
+| `src/generate_report.py` | D18-D19 | Builds the report with real numbers. |
+| `package_submission.sh` | D20 | Checks every deliverable, then zips the submission. |
+
+## Decisions worth knowing before reading the code
+
+**Undisclosed salary is NULL, never zero.** Roughly a third to a half of
+postings do not state pay. Filling zero would drag every average down and
+teach the model a value that does not exist. The consequence is that salary
+results describe the disclosing subset, which is stated wherever they appear.
+
+**Salary is normalised to annual rupees.** `2,00,000 - 4,00,000 PA.`,
+`10 - 15 LPA`, `Rs 3.5 - 6 Lakhs P.A.` and `50,000 /month` all become the same
+kind of number. The rules are in one file and tested.
+
+**Skills are canonicalised before counting.** `JS`, `Java Script` and
+`javascript` are one skill, and `Java` is a different one. Aliases are matched
+longest-first so `Java` cannot match inside `JavaScript`. Without this step
+every count and graph node splits across spellings.
+
+**The model trains on log(salary).** Advertised pay is right-skewed, so on the
+rupee scale a few senior roles dominate the error. Metrics are reported back
+in rupees so they stay readable.
+
+**Skill pairs are ranked by lift, not frequency.** Frequency just re-lists the
+popular skills, because common skills pair with everything. Lift asks whether
+two skills co-occur more than their individual popularity predicts, which is
+what "these go together" actually means.
+
+**The dashboard never queries Hive.** Results are precomputed into small
+collections, so pages load instantly in front of examiners.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---------|---------------|
+| `ModuleNotFoundError: No module named 'parse_rules'` | Spark executors cannot see the helpers. Add `--py-files src/config.py,src/parse_rules.py,src/skills.py`. |
+| `OutOfMemoryError` during PageRank | Iterative plans grow without bound. The code calls `localCheckpoint()` each iteration; if you edited that out, put it back. |
+| Hive `jobs_raw` row count is wrong | `skip.header.line.count` or the SERDE separator is off, or the HDFS directory holds more than one file. |
+| `SELECT * FROM jobs_clean` returns nothing | Parquet was written outside Hive. Run `MSCK REPAIR TABLE jobs_clean;`. |
+| Every salary is NULL | The salary column was not recognised. Run `python3 src/config.py` and check the mapping. |
+| Model R² looks implausibly high (> 0.95) | You are probably still on `make_sample_data.py` output, which has a deterministic salary formula. Real data gives much lower R². |
+| Dashboard shows "No results found" | Run the cleaning job and `run_queries_local.py` first. |
+| `pip` refuses to install | Add `--break-system-packages`, or use a virtualenv. |
+
+## Licence and data
+
+Code is coursework, free to reuse with attribution. The dataset keeps its
+original licence; cite it in the report's references with its source URL and
+access date.
