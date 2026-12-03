@@ -101,6 +101,7 @@ def normalise_title(col):
 
 def first_city(col):
     """'Bengaluru, Hyderabad' -> 'Bengaluru'. Postings list the primary city first."""
+    col = F.regexp_replace(col, r"(?i)^\s*(hybrid|remote|work from home|wfh)\s*-\s*", "")
     city = F.trim(F.split(col, r"[,/(]")[0])
     city = F.regexp_replace(city, r"\s+", " ")
     # Common aliases so the city breakdown does not split one city in two.
