@@ -1,0 +1,29 @@
+# Job Market & Skill Demand Analytics — Python dependencies
+#
+#   python3 -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# On the lab machines, if pip refuses to touch the system Python:
+#   pip install --break-system-packages -r requirements.txt
+
+# Core: parsing, profiling, the data dictionary
+pandas>=2.0
+numpy>=1.24
+
+# Spark: cleaning job, Hive-equivalent queries, MLlib model, skill graph.
+# Pin this to the cluster's Spark version before the demo or the saved model
+# will not load. Check with: spark-submit --version
+pyspark>=3.4
+
+# Skill graph community detection (runs on the driver, graph is small by then)
+networkx>=3.0
+
+# Dashboard
+streamlit>=1.30
+
+# Dashboard data store. Optional: the dashboard falls back to reading the
+# CSVs in out/results/ when MongoDB is unreachable.
+pymongo>=4.6
+
+# D16 only, optional Kafka producer
+kafka-python>=2.0
