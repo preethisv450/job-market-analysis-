@@ -1,0 +1,140 @@
+canonical_skill,category,variant_count,variants
+.NET,Web,5,.net | dotnet | dot net | asp.net | asp net
+API Testing,Testing,3,api testing | postman | soapui
+AWS,Cloud,5,aws | amazon web services | ec2 | s3 | lambda
+Accounting,Finance,7,accounting | accounts | accounts payable | accounts receivable | bookkeeping | book keeping | finalization of accounts
+Agile,Process,5,agile | agile methodology | scrum | kanban | sprint planning
+Airflow,Big Data,2,airflow | apache airflow
+Android,Mobile,3,android | android development | android studio
+Angular,Web,4,angular | angularjs | angular js | angular 2
+Auditing,Finance,4,auditing | audit | internal audit | statutory audit
+AutoCAD,Engineering,5,autocad | auto cad | cad | solidworks | catia
+Automation Testing,Testing,3,automation testing | test automation | automated testing
+Azure,Cloud,3,azure | microsoft azure | azure devops
+Banking,Finance,7,banking | branch banking | retail banking | loans | credit analysis | underwriting | insurance
+BigQuery,Data Warehouse,3,bigquery | big query | google bigquery
+Business Development,Business,5,business development | lead generation | client acquisition | client servicing | client relationship
+C,Programming Language,3,c programming | c language | ansi c
+C#,Programming Language,4,c# | c sharp | csharp | dotnet c#
+C++,Programming Language,3,c++ | cpp | c plus plus
+CI/CD,DevOps,5,ci/cd | cicd | ci cd | continuous integration | continuous deployment
+CRM,Enterprise,3,crm | customer relationship management | zoho crm
+CSS,Web,8,css | css3 | css 3 | scss | sass | tailwind | tailwind css | bootstrap
+Cassandra,Database,2,cassandra | apache cassandra
+Civil Engineering,Engineering,7,civil | civil engineering | site engineering | construction | surveyor | quantity surveying | structural design
+Communication,Soft Skill,5,communication | communication skills | verbal communication | written communication | excellent communication
+Computer Vision,Machine Learning,4,computer vision | cv | opencv | image processing
+Content Writing,Business,4,content writing | copywriting | content creation | technical writing
+Customer Service,Operations,9,customer service | customer support | customer handling | customer care | telecalling | bpo | voice process | call center | call centre
+Data Analysis,Analytics,4,data analysis | data analytics | exploratory data analysis | eda
+Data Entry,Operations,3,data entry | typing | back office
+Data Modelling,Big Data,4,data modelling | data modeling | star schema | snowflake schema
+Data Visualisation,Analytics,6,data visualisation | data visualization | dataviz | matplotlib | seaborn | plotly
+Data Warehousing,Big Data,5,data warehousing | data warehouse | dwh | dimensional modelling | dimensional modeling
+Databricks,Big Data,2,databricks | data bricks
+Deep Learning,Machine Learning,4,deep learning | dl | neural networks | neural network
+Django,Web,1,django
+Docker,DevOps,4,docker | containerisation | containerization | containers
+ETL,Big Data,4,etl | etl pipeline | extract transform load | elt
+Elasticsearch,Database,4,elasticsearch | elastic search | elk | elk stack
+Electrical Engineering,Engineering,6,electrical | electricals | instrumentation | plc | scada | electrical maintenance
+Excel,BI Tool,6,excel | ms excel | microsoft excel | advanced excel | vlookup | pivot tables
+Express.js,Web,4,express | expressjs | express js | express.js
+FastAPI,Web,2,fastapi | fast api
+Financial Analysis,Finance,6,financial analysis | financial modelling | financial modeling | budgeting | forecasting | financial reporting
+Flask,Web,1,flask
+Flink,Big Data,2,flink | apache flink
+Flutter,Mobile,2,flutter | dart
+GCP,Cloud,3,gcp | google cloud | google cloud platform
+Generative AI,Machine Learning,7,generative ai | gen ai | genai | llm | llms | large language models | prompt engineering
+Git,DevOps,5,git | github | gitlab | bitbucket | version control
+Go,Programming Language,2,golang | go lang
+GraphQL,Web,2,graphql | graph ql
+Graphic Design,Design,5,graphic design | photoshop | illustrator | coreldraw | adobe creative suite
+HBase,Big Data,2,hbase | apache hbase
+HDFS,Big Data,2,hdfs | hadoop distributed file system
+HR Operations,HR,5,hr operations | human resources | hrms | employee relations | performance management
+HTML,Web,3,html | html5 | html 5
+Hadoop,Big Data,3,hadoop | apache hadoop | hadoop ecosystem
+Hive,Big Data,4,hive | apache hive | hiveql | hive ql
+JIRA,Process,2,jira | atlassian jira
+JUnit,Testing,4,junit | testng | pytest | unit testing
+Java,Programming Language,4,java | core java | java 8 | j2se
+JavaScript,Programming Language,6,javascript | java script | js | es6 | ecmascript | vanilla js
+Jenkins,DevOps,1,jenkins
+Kafka,Big Data,3,kafka | apache kafka | kafka streams
+Kotlin,Programming Language,1,kotlin
+Kubernetes,DevOps,3,kubernetes | k8s | kubernets
+Leadership,Soft Skill,4,leadership | people management | team leading | stakeholder management
+Linux,DevOps,5,linux | unix | ubuntu | rhel | centos
+Looker,BI Tool,3,looker | looker studio | google data studio
+MLlib,Machine Learning,3,mllib | spark mllib | spark ml
+Machine Learning,Machine Learning,4,machine learning | ml | supervised learning | unsupervised learning
+Mainframe,Programming Language,5,mainframe | mainframes | cobol | jcl | as400
+Manual Testing,Testing,3,manual testing | test cases | functional testing
+MapReduce,Big Data,3,mapreduce | map reduce | map-reduce
+Marketing,Business,6,marketing | digital marketing | performance marketing | brand management | media planning | market research
+Mechanical Engineering,Engineering,5,mechanical | mechanical engineering | production planning | cnc | tool design
+Medical Coding,Healthcare,4,medical coding | medical billing | icd | cpt
+Microservices,Architecture,3,microservices | micro services | microservice architecture
+MongoDB,Database,3,mongodb | mongo db | mongo
+MySQL,Database,2,mysql | my sql
+NLP,Machine Learning,4,nlp | natural language processing | text mining | text analytics
+Next.js,Web,4,next | nextjs | next js | next.js
+Node.js,Web,4,node | nodejs | node js | node.js
+NumPy,Analytics,2,numpy | num py
+Nursing,Healthcare,5,nursing | patient care | icu | clinical | bedside care
+Operations Management,Operations,4,operations | operations management | process improvement | sop
+Oracle,Database,5,oracle | oracle db | oracle database | oracle 11g | oracle 12c
+PHP,Programming Language,1,php
+PL/SQL,Data & Query,3,pl/sql | plsql | pl sql
+Pandas,Analytics,2,pandas | pandas library
+Payroll,HR,3,payroll | payroll processing | compensation and benefits
+Pharmacy,Healthcare,5,pharmacy | pharmacist | pharmacovigilance | clinical research | regulatory affairs
+Pig,Big Data,2,apache pig | pig latin
+PostgreSQL,Database,4,postgresql | postgres | psql | post gres
+Power BI,BI Tool,3,power bi | powerbi | microsoft power bi
+Problem Solving,Soft Skill,5,problem solving | problem-solving | analytical skills | analytical thinking | critical thinking
+Project Management,Process,4,project management | project planning | pmp | delivery management
+PyTorch,Machine Learning,3,pytorch | py torch | torch
+Python,Programming Language,4,python | python3 | py | python 3
+Quality Control,Operations,7,quality control | quality assurance | qa qc | qc | quality management | iso | six sigma
+R,Programming Language,4,r programming | r language | r studio | rstudio
+REST API,Web,6,rest api | restful api | rest apis | rest | restful | api development
+React,Web,4,react | reactjs | react js | react.js
+React Native,Mobile,2,react native | reactnative
+Recruitment,HR,8,recruitment | hiring | talent acquisition | staffing | sourcing | onboarding | screening | headhunting
+Redis,Database,1,redis
+Redshift,Data Warehouse,3,redshift | amazon redshift | aws redshift
+Ruby,Programming Language,1,ruby
+SAP,Enterprise,15,sap | s/4hana | s4hana | 4hana | sap fico | sap fi | sap mm | sap sd | sap abap | sap hana | sap apo | sap ppds | sap ps | sap basis | erp
+SEO,Business,4,seo | search engine optimization | sem | google ads
+SQL,Data & Query,4,sql | structured query language | ansi sql | sql queries
+SQL Server,Database,6,sql server | mssql | ms sql | microsoft sql server | t-sql | tsql
+Safety Management,Engineering,7,safety | fire safety | hse | safety officer | hazard analysis | safety management | fire protection
+Sales,Business,9,sales | field sales | b2b sales | b2c sales | inside sales | direct sales | retail sales | channel sales | sales management
+Salesforce,Enterprise,3,salesforce | sfdc | salesforce crm
+Scala,Programming Language,1,scala
+Selenium,Testing,2,selenium | selenium webdriver
+Shell Scripting,Programming Language,5,shell scripting | bash | shell script | unix shell | shell
+Snowflake,Data Warehouse,1,snowflake
+Social Media,Business,3,social media | social media marketing | content marketing
+Spark,Big Data,6,spark | apache spark | pyspark | spark sql | spark streaming | py spark
+Spring Boot,Web,4,spring boot | springboot | spring | spring mvc
+Sqoop,Big Data,2,sqoop | apache sqoop
+Statistics,Analytics,5,statistics | statistical analysis | statistical modelling | statistical modeling | hypothesis testing
+Supply Chain,Operations,8,supply chain | logistics | warehouse | warehousing | procurement | inventory management | vendor management | purchase
+Swift,Programming Language,3,swift | swift ui | swiftui
+System Design,Architecture,5,system design | software architecture | solution architecture | hld | lld
+Tableau,BI Tool,2,tableau | tableau desktop
+Tally,Enterprise,3,tally | tally erp | tally prime
+Taxation,Finance,6,taxation | gst | income tax | tds | direct tax | indirect tax
+Teaching,Education,6,teaching | tutoring | faculty | academics | lecturer | curriculum development
+Teamwork,Soft Skill,5,teamwork | team work | team player | collaboration | team management
+TensorFlow,Machine Learning,4,tensorflow | tensor flow | tf | keras
+Terraform,DevOps,3,terraform | infrastructure as code | iac
+TypeScript,Programming Language,3,typescript | type script | ts
+UI/UX Design,Design,8,ui ux | ux ui | ui/ux | user experience | figma | wireframing | ui design | ux design
+Vue.js,Web,4,vue | vuejs | vue js | vue.js
+iOS,Mobile,2,ios | ios development
+scikit-learn,Machine Learning,4,scikit-learn | scikit learn | sklearn | sci-kit learn
