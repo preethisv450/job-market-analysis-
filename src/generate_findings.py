@@ -164,7 +164,15 @@ def main() -> None:
                 f"{lakhs(r.get('median_salary'))} | {int(num(r.get('hiring_companies'))):,} |"
             )
         top3 = sum(num(c.get("posting_count")) for c in cities[:3]) / total * 100 if total else 0
-        paying = sorted(cities, key=lambda c: num(c.get("avg_salary")), reverse=True)
+        # Rank by pay only among cities with enough salary-disclosing postings
+        # to mean anything. Without a floor, a place with two disclosed
+        # salaries and one outlier tops the list: "Tamil Nadu" came out at
+        # 119 lakh from 2 postings, which is noise, not a finding.
+        MIN_SALARY_SAMPLE = 200
+        credible = [c for c in cities
+                    if num(c.get("salary_sample_size")) >= MIN_SALARY_SAMPLE]
+        paying = sorted(credible or cities,
+                        key=lambda c: num(c.get("avg_salary")), reverse=True)
         L.append(
             f"\n**{top_city['city']}** leads with "
             f"{num(top_city.get('pct_of_postings')):.1f}% of all postings, and the top three "
@@ -174,7 +182,10 @@ def main() -> None:
             L.append(
                 f"The highest average pay is in **{paying[0]['city']}** "
                 f"({lakhs(paying[0].get('avg_salary'))}), not in the city with the most "
-                "openings, so volume and pay separate here too.\n"
+                "openings, so volume and pay separate here too. This ranking counts "
+                f"only places with at least {MIN_SALARY_SAMPLE} salary-disclosing "
+                "postings; without that floor a town with two disclosed salaries "
+                "tops the table on a single outlier.\n"
             )
         else:
             L.append(
