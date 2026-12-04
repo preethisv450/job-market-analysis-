@@ -30,7 +30,19 @@ _py4j="$(ls "$SPARK_HOME"/python/lib/py4j-*-src.zip 2>/dev/null | head -1)"
 export PYTHONPATH="$SPARK_HOME/python:${_py4j}${PYTHONPATH:+:$PYTHONPATH}"
 unset _py4j
 
+# MongoDB (D9): the server, and Spark's MongoDB connector with the Java driver it
+# needs. Pass the jars to Spark with: spark-submit --jars "$MONGO_SPARK_JARS" ...
+export MONGO_HOME="$BIGDATA_HOME/mongodb"
+export MONGO_URI="${MONGO_URI:-mongodb://localhost:27017}"
+_jars="$(ls "$BIGDATA_HOME"/jars/*.jar 2>/dev/null | tr '\n' ',')"
+export MONGO_SPARK_JARS="${_jars%,}"
+unset _jars
+
 case ":$PATH:" in
   *":$HADOOP_HOME/bin:"*) ;;
   *) export PATH="$JAVA_HOME/bin:$HADOOP_HOME/bin:$HADOOP_HOME/sbin:$SPARK_HOME/bin:$PATH" ;;
+esac
+case ":$PATH:" in
+  *":$MONGO_HOME/bin:"*) ;;
+  *) export PATH="$MONGO_HOME/bin:$PATH" ;;
 esac
