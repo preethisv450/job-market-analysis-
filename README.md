@@ -95,6 +95,16 @@ streamlit run src/dashboard/app.py
 
 ## Run on the cluster
 
+No cluster yet? `cluster/README.md` sets up single-node Hadoop 3.4 + Spark 3.5
+on YARN in about ten minutes, no admin rights or Docker needed:
+
+```bash
+bash cluster/setup_cluster.sh && source cluster/env.sh
+bash cluster/start_cluster.sh && bash cluster/smoke_test.sh
+```
+
+Then:
+
 ```bash
 # load the raw file into HDFS
 hdfs dfs -mkdir -p /user/hive/warehouse/jobs_raw
