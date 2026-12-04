@@ -1,0 +1,301 @@
+job_id,split,label,salary_mid,exp_mid,exp_missing,skill_count,log_company_reviews,company_rating,has_company_profile,city_cat,title_cat,title_level,exp_band,skills
+021025007529,train,12.867471,387500.0,2.5,0.0,2.0,0.0,3.7,0.0,Mumbai,Other,other,1-3 (Junior),Customer Service|Data Entry
+250925017203,train,13.764217,950000.0,4.5,0.0,4.0,3.73767,4.2,1.0,Lucknow,Other,manager,3-6 (Mid),Electrical Engineering|Leadership|Problem Solving|Teamwork
+300725025119,train,14.115615,1350000.0,15.0,0.0,1.0,0.0,3.7,0.0,Raipur,Other,leadership,10+ (Lead/Principal),Operations Management
+260925920221,train,14.038654,1250000.0,8.5,0.0,7.0,0.0,3.7,0.0,Pune,Python Software Developer,other,6-10 (Senior),AWS|Django|HTML|JavaScript|Pandas|PostgreSQL|Python
+270925006734,train,12.323856,225000.0,1.5,0.0,1.0,0.0,3.7,0.0,Hyderabad,Content Writer,other,1-3 (Junior),Content Writing
+160325001585,train,12.988832,437500.0,3.0,0.0,1.0,0.0,3.7,0.0,Noida,Other,senior,3-6 (Mid),Customer Service
+300925927607,train,12.80078,362500.0,2.5,0.0,2.0,0.0,3.7,0.0,Surat,Operations Manager,manager,1-3 (Junior),Operations Management|Supply Chain
+031025004090,train,14.827111,2750000.0,2.5,0.0,0.0,0.0,3.7,0.0,Other,Other,other,1-3 (Junior),
+080925007529,train,14.316286,1650000.0,6.5,0.0,1.0,7.770223,3.0,1.0,Hyderabad,Other,leadership,6-10 (Senior),Sales
+300925024991,train,12.729321,337500.0,2.0,0.0,2.0,4.94876,3.5,1.0,Noida,Quality Analyst,other,1-3 (Junior),Auditing|Quality Control
+031025007929,train,13.017003,450000.0,6.5,0.0,1.0,2.302585,4.9,1.0,Other,Purchase Executive,other,6-10 (Senior),Supply Chain
+240925031538,train,12.568978,287500.0,3.5,0.0,3.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),Banking|Customer Service|Sales
+240925035838,train,14.626441,2250000.0,8.5,0.0,1.0,10.793126,3.7,1.0,Bengaluru,Other,other,6-10 (Senior),C++
+060525007517,train,12.89922,400000.0,2.5,0.0,2.0,0.0,3.7,0.0,Noida,Other,other,1-3 (Junior),Customer Service|Recruitment
+300925023451,train,12.873902,390000.0,5.0,0.0,0.0,0.0,3.7,0.0,Jaipur,Other,other,3-6 (Mid),
+270925005537,train,12.765688,350000.0,3.5,0.0,2.0,0.0,3.7,0.0,Gandhinagar,Other,manager,3-6 (Mid),Banking|Sales
+290925002663,train,12.611538,300000.0,2.5,0.0,0.0,0.0,3.7,0.0,Gurgaon,Other,other,1-3 (Junior),
+200825020095,train,13.955273,1150000.0,7.0,0.0,3.0,1.098612,1.0,1.0,Chennai,Other,manager,6-10 (Senior),SAP|Sales|Teamwork
+011025018811,train,12.478006,262500.0,3.5,0.0,2.0,8.507749,3.7,1.0,Bhopal,Relationship Manager,manager,3-6 (Mid),Banking|Sales
+250925001009,train,14.680508,2375000.0,8.5,0.0,1.0,1.098612,3.0,1.0,Pune,Other,other,6-10 (Senior),.NET
+060625019020,train,13.017003,450000.0,5.5,0.0,3.0,4.615121,4.1,1.0,Chennai,Other,other,3-6 (Mid),Business Development|Sales|Supply Chain
+260925032488,train,13.652992,850000.0,12.5,0.0,1.0,0.0,3.7,0.0,Ballari,Other,other,10+ (Lead/Principal),Excel
+250925928708,train,12.072541,175000.0,0.0,0.0,2.0,0.0,3.7,0.0,Halol,Other,other,0-1 (Fresher),Excel|Recruitment
+150125916483,train,13.171154,525000.0,2.0,0.0,3.0,6.577861,3.5,1.0,Noida,Other,manager,1-3 (Junior),CRM|SAP|Sales
+290925012044,train,12.524526,275000.0,4.5,0.0,0.0,0.0,3.7,0.0,Mumbai,Other,other,3-6 (Mid),
+011025917733,train,13.304685,600000.0,7.0,0.0,0.0,0.0,3.7,0.0,Coimbatore,Company Secretary,other,6-10 (Senior),
+031025018511,train,14.994166,3250000.0,8.0,0.0,2.0,0.0,3.7,0.0,Hyderabad,Other,lead,6-10 (Senior),CI/CD|Salesforce
+280925003716,train,12.729321,337500.0,1.5,0.0,2.0,0.0,3.7,0.0,Pune,Other,other,1-3 (Junior),AutoCAD|Communication
+031025010391,train,13.171154,525000.0,6.5,0.0,3.0,0.0,3.7,0.0,Chennai,Other,other,6-10 (Senior),Accounting|Recruitment|Supply Chain
+230925033927,train,13.592367,800000.0,7.0,0.0,1.0,0.0,3.7,0.0,Bengaluru,Other,senior,6-10 (Senior),Sales
+110925033308,train,12.524526,275000.0,2.0,0.0,1.0,0.0,3.7,0.0,Sanand,Other,other,1-3 (Junior),SAP
+240925003022,train,13.458836,700000.0,5.5,0.0,1.0,0.0,3.7,0.0,Amritsar,Other,other,3-6 (Mid),Marketing
+210625011374,train,13.017003,450000.0,3.0,0.0,1.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),Customer Service
+030925024324,train,13.815511,1000000.0,7.5,0.0,2.0,10.307685,3.7,1.0,Thiruvananthapuram,Other,manager,6-10 (Senior),Banking|Sales
+270925011339,train,11.877569,144000.0,3.5,1.0,0.0,2.564949,3.4,1.0,Gurgaon,Other,other,Unknown,
+250925000585,train,12.759958,348000.0,4.0,0.0,1.0,0.0,3.7,0.0,Coimbatore,Store Manager,manager,3-6 (Mid),Operations Management
+260925030289,train,12.834681,375000.0,1.5,0.0,1.0,5.545177,3.1,1.0,Mohali,Other,other,1-3 (Junior),Customer Service
+250925038691,train,12.377923,237500.0,3.0,0.0,2.0,0.0,3.7,0.0,Other,Sales Representative,other,3-6 (Mid),Communication|Problem Solving
+031025009133,train,13.487006,720000.0,4.5,0.0,5.0,0.0,3.7,0.0,Bengaluru,Other,other,3-6 (Mid),MongoDB|Node.js|Python|React|SQL
+290925014665,train,12.072541,175000.0,2.5,0.0,2.0,0.0,3.7,0.0,Hyderabad,Data Entry Operator,other,1-3 (Junior),Data Entry|Operations Management
+011025917989,train,12.65236,312500.0,4.0,0.0,2.0,0.0,3.7,0.0,Ahmedabad,Senior Accountant,senior,3-6 (Mid),Accounting|Taxation
+031025011254,train,13.399995,660000.0,1.5,0.0,0.0,0.0,3.7,0.0,Kolkata,Other,other,1-3 (Junior),
+230925034664,train,12.478006,262500.0,3.5,0.0,3.0,0.0,3.7,0.0,Gurgaon,Other,other,3-6 (Mid),Business Development|Marketing|Sales
+250925018582,train,12.89922,400000.0,5.5,0.0,3.0,5.700444,4.2,1.0,Rajkot,Other,manager,3-6 (Mid),Leadership|Operations Management|Sales
+290925020162,train,12.959844,425000.0,2.0,0.0,1.0,0.0,3.7,0.0,Hyderabad,Other,other,1-3 (Junior),Medical Coding
+250925023411,train,12.80078,362500.0,2.5,0.0,1.0,0.0,3.7,0.0,Sonipat,Other,other,1-3 (Junior),Taxation
+210225004702,train,13.652992,850000.0,5.5,0.0,1.0,1.386294,4.2,1.0,Coimbatore,Other,other,3-6 (Mid),AutoCAD
+030325002228,train,13.527828,750000.0,7.5,0.0,0.0,0.0,3.7,0.0,Pune,Other,other,6-10 (Senior),
+230925023567,train,14.151983,1400000.0,5.5,0.0,0.0,6.095825,3.5,1.0,Bengaluru,Other,other,3-6 (Mid),
+250925925398,train,13.910821,1100000.0,7.5,0.0,2.0,0.0,3.7,0.0,Pune,Other,other,6-10 (Senior),Express.js|Linux
+290925016133,train,12.388394,240000.0,30.0,0.0,1.0,0.0,3.7,0.0,Thiruvananthapuram,Other,other,10+ (Lead/Principal),Civil Engineering
+040925023738,train,12.89922,400000.0,3.5,0.0,2.0,8.109526,3.6,1.0,Chandigarh,Agency Manager,manager,3-6 (Mid),Banking|Sales
+270925005397,train,12.765688,350000.0,3.0,0.0,3.0,0.0,3.7,0.0,Other,Other,manager,3-6 (Mid),Banking|Business Development|Sales
+031025012104,train,11.289782,80000.0,7.5,0.0,0.0,0.0,3.7,0.0,Jalandhar,Other,other,6-10 (Senior),
+080825031114,train,13.997832,1200000.0,5.5,0.0,1.0,0.0,3.7,0.0,Other,Other,other,3-6 (Mid),Nursing
+300925926168,train,12.89922,400000.0,9.5,0.0,0.0,3.555348,2.7,1.0,Greater Noida,Other,other,6-10 (Senior),
+011025918920,train,13.955273,1150000.0,6.5,0.0,1.0,0.0,3.7,0.0,Gurgaon,Other,other,6-10 (Senior),Oracle
+031025006193,train,13.171154,525000.0,3.0,0.0,0.0,8.358901,3.7,1.0,Kolkata,Other,other,3-6 (Mid),
+240925034500,train,12.206073,200000.0,0.5,0.0,1.0,0.0,3.7,0.0,Other,Other,other,0-1 (Fresher),Operations Management
+200625013009,train,13.345507,625000.0,8.5,0.0,2.0,5.036953,3.8,1.0,Mohali,Other,lead,6-10 (Senior),Leadership|Medical Coding
+011025018331,train,12.706848,330000.0,3.0,0.0,1.0,2.944439,3.2,1.0,Noida,Other,other,3-6 (Mid),Electrical Engineering
+230725000125,train,12.568978,287500.0,2.5,0.0,2.0,0.0,3.7,0.0,Ahmedabad,Other,other,1-3 (Junior),Communication|Customer Service
+290925019835,train,14.285514,1600000.0,5.5,0.0,0.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),
+240925028819,train,12.568978,287500.0,4.0,0.0,1.0,4.043051,3.2,1.0,Vapi,Other,other,3-6 (Mid),Mechanical Engineering
+260925016837,train,12.429216,250000.0,4.5,0.0,2.0,1.098612,4.0,1.0,Tiruchirapalli,Other,other,3-6 (Mid),Communication|Nursing
+250925032318,train,12.568978,287500.0,3.5,0.0,2.0,0.0,3.7,0.0,Gurgaon,Other,other,3-6 (Mid),Accounting|SAP
+250925026753,train,15.068274,3500000.0,2.5,0.0,0.0,0.0,3.7,0.0,Mathura,Other,other,1-3 (Junior),
+240925011068,train,12.363076,234000.0,1.0,0.0,2.0,0.0,3.7,0.0,Rajkot,Zed Bronze Surveillance Assessor,other,1-3 (Junior),Android|Communication
+170925017997,train,13.07107,475000.0,4.5,0.0,1.0,4.094345,3.2,1.0,Hyderabad,Executive Assistant To Managing Director,leadership,3-6 (Mid),Communication
+021025008883,train,12.506177,270000.0,3.0,0.0,0.0,0.0,3.7,0.0,Mumbai,Other,other,3-6 (Mid),
+260925024576,train,12.283034,216000.0,3.0,0.0,1.0,1.098612,3.8,1.0,Hyderabad,Other,other,3-6 (Mid),Nursing
+290925019364,train,12.388394,240000.0,1.5,0.0,0.0,0.0,3.7,0.0,Mumbai,Other,other,1-3 (Junior),
+260925926402,train,11.918391,150000.0,2.5,0.0,0.0,3.951244,2.4,1.0,Coimbatore,Other,manager,1-3 (Junior),
+250925027795,train,12.524526,275000.0,6.0,0.0,2.0,5.652489,4.2,1.0,Sriperumbudur,Other,other,6-10 (Senior),C|Electrical Engineering
+240925017649,train,12.959844,425000.0,3.0,0.0,0.0,0.0,3.7,0.0,Bengaluru,Other,other,3-6 (Mid),
+260925923330,train,13.955273,1150000.0,3.5,0.0,1.0,0.0,3.7,0.0,Gurgaon,Other,other,3-6 (Mid),API Testing
+250925008173,train,12.69158,325000.0,3.5,1.0,3.0,1.609438,4.5,1.0,Pune,Other,other,Unknown,Customer Service|Marketing|Sales
+290925015038,train,13.384728,650000.0,10.5,0.0,1.0,0.0,3.7,0.0,Nashik,Other,other,10+ (Lead/Principal),Mechanical Engineering
+260925000262,train,14.599412,2190000.0,7.5,0.0,1.0,0.0,3.7,0.0,Bengaluru,Other,other,6-10 (Senior),SAP
+260925031916,train,12.89922,400000.0,0.5,0.0,2.0,10.596485,3.4,1.0,Mumbai,Other,other,0-1 (Fresher),Communication|Customer Service
+120725012007,train,12.867471,387500.0,3.0,0.0,2.0,0.0,3.7,0.0,Noida,Other,other,3-6 (Mid),Communication|Customer Service
+230925020898,train,12.765688,350000.0,1.0,0.0,0.0,5.192957,3.8,1.0,Pune,Other,other,1-3 (Junior),
+031025010910,train,13.997832,1200000.0,10.0,0.0,3.0,0.0,3.7,0.0,Mumbai,Other,manager,10+ (Lead/Principal),Project Management|Recruitment|Supply Chain
+011025012827,train,13.122363,500000.0,3.5,1.0,1.0,7.155396,3.7,1.0,Kochi,Other,manager,Unknown,Business Development
+260925030355,train,12.834681,375000.0,5.0,0.0,0.0,0.0,3.7,0.0,Ludhiana,Other,other,3-6 (Mid),
+031025010332,train,12.429216,250000.0,0.5,0.0,1.0,3.295837,2.6,1.0,Nashik,Other,other,0-1 (Fresher),Communication
+250925006722,train,11.695247,120000.0,3.5,1.0,0.0,0.0,3.7,0.0,Bengaluru,Other,entry,Unknown,
+300925927061,train,13.217674,550000.0,5.0,0.0,3.0,0.0,3.7,0.0,Chennai,Sales Manager,manager,3-6 (Mid),Business Development|CRM|Sales
+250925038734,train,12.959844,425000.0,3.5,1.0,1.0,1.098612,2.8,1.0,Mumbai,Other,other,Unknown,Teaching
+031025003077,train,12.611538,300000.0,3.0,0.0,1.0,0.0,3.7,0.0,Jamshedpur,Staff Nurse,lead,3-6 (Mid),Nursing
+230925037382,train,12.959844,425000.0,0.0,0.0,2.0,0.0,3.7,0.0,Indore,Other,other,0-1 (Fresher),SAP|Sales
+140525009294,train,14.994166,3250000.0,15.0,0.0,2.0,0.0,3.7,0.0,Pune,Other,other,10+ (Lead/Principal),Oracle|SQL
+021025009428,train,14.994166,3250000.0,6.5,0.0,0.0,4.330733,3.5,1.0,Hyderabad,Other,other,6-10 (Senior),
+270925006419,train,12.478006,262500.0,4.5,0.0,4.0,4.204693,3.6,1.0,Mumbai,Back Office Executive,other,3-6 (Mid),Communication|Data Entry|Excel|Operations Management
+300925021824,train,13.592367,800000.0,9.5,0.0,0.0,0.0,3.7,0.0,Kochi,Other,other,6-10 (Senior),
+230825017066,train,13.345507,625000.0,3.5,0.0,2.0,0.0,3.7,0.0,Thane,Other,other,3-6 (Mid),Customer Service|Sales
+240925033860,train,12.323856,225000.0,2.5,0.0,1.0,4.174387,4.8,1.0,Pimpri-chinchwad,Other,entry,1-3 (Junior),Customer Service
+011025020964,train,13.815511,1000000.0,1.0,0.0,2.0,0.0,3.7,0.0,Remote,Other,other,1-3 (Junior),Operations Management|Quality Control
+290925027329,train,12.388394,240000.0,3.5,0.0,3.0,0.0,3.7,0.0,Mumbai,Sales Executive,other,3-6 (Mid),Business Development|Operations Management|Sales
+110325024775,train,11.918391,150000.0,0.0,0.0,4.0,0.0,3.7,0.0,Pune,Other,entry,0-1 (Fresher),Automation Testing|Java|JavaScript|Manual Testing
+250925006597,train,12.929991,412500.0,2.5,0.0,1.0,0.0,3.7,0.0,Bengaluru,Other,other,1-3 (Junior),Customer Service
+300925018094,train,13.487006,720000.0,15.0,0.0,2.0,2.197225,3.6,1.0,Chennai,Other,manager,10+ (Lead/Principal),Accounting|Sales
+230925929809,train,14.508658,2000000.0,8.5,0.0,4.0,0.0,3.7,0.0,Other,Big Data Engineer,other,6-10 (Senior),AWS|Hadoop|Scala|Spark
+230925022901,train,12.765688,350000.0,0.5,0.0,2.0,6.36647,3.7,1.0,Bengaluru,Other,other,0-1 (Fresher),Customer Service|Electrical Engineering
+300925025082,train,14.914123,3000000.0,10.5,0.0,2.0,0.0,3.7,0.0,Pune,Other,leadership,10+ (Lead/Principal),Banking|Sales
+250925010943,train,12.377923,237500.0,1.5,0.0,3.0,0.0,3.7,0.0,Other,Center Manager,manager,1-3 (Junior),Marketing|Operations Management|Sales
+250925027897,train,15.068274,3500000.0,9.5,0.0,6.0,0.0,3.7,0.0,Pune,Senior Data Engineer,senior,6-10 (Senior),AWS|Airflow|ETL|Leadership|Python|Snowflake
+290925014439,train,12.478006,262500.0,0.5,0.0,2.0,4.110874,3.6,1.0,Chennai,Other,other,0-1 (Fresher),Excel|Leadership
+300925917326,train,13.815511,1000000.0,15.0,0.0,1.0,0.0,3.7,0.0,Aurangabad,Other,leadership,10+ (Lead/Principal),Quality Control
+250925000614,train,13.217674,550000.0,6.5,0.0,2.0,0.0,3.7,0.0,Nashik,Other,senior,6-10 (Senior),Auditing|Quality Control
+031025003338,train,13.399995,660000.0,6.5,0.0,4.0,1.386294,3.3,1.0,Hyderabad,Other,leadership,6-10 (Senior),Content Writing|Marketing|SEO|Social Media
+300925025172,train,13.122363,500000.0,3.5,0.0,1.0,0.0,3.7,0.0,Other,Other,manager,3-6 (Mid),Sales
+260925023259,train,12.429216,250000.0,2.5,0.0,1.0,0.0,3.7,0.0,Chennai,Other,other,1-3 (Junior),Medical Coding
+031025002461,train,13.017003,450000.0,6.5,0.0,1.0,2.302585,2.8,1.0,Faridabad,Other,other,6-10 (Senior),Sales
+300925025456,train,13.044402,462500.0,9.5,0.0,0.0,2.302585,2.3,1.0,Other,Other,manager,6-10 (Senior),
+240925011903,train,13.560618,775000.0,5.0,0.0,2.0,3.367296,3.8,1.0,Mumbai,Other,leadership,3-6 (Mid),Leadership|Marketing
+031025012331,train,12.528156,276000.0,0.5,0.0,2.0,1.609438,4.5,1.0,Kochi,Other,other,0-1 (Fresher),Business Development|Communication
+300925027808,train,11.082143,65000.0,10.0,0.0,1.0,5.105945,4.1,1.0,Other,Production Manager,manager,10+ (Lead/Principal),Mechanical Engineering
+290925004731,train,13.652992,850000.0,4.5,0.0,6.0,10.596485,3.4,1.0,Pune,Other,other,3-6 (Mid),API Testing|Automation Testing|Git|Java|SQL|Selenium
+270925004700,train,14.403297,1800000.0,8.5,0.0,6.0,1.098612,3.0,1.0,Pune,Other,other,6-10 (Senior),.NET|AWS|Angular|C#|CSS|JavaScript
+230925034297,train,14.038654,1250000.0,8.5,0.0,3.0,0.0,3.7,0.0,Bengaluru,Other,manager,6-10 (Senior),Banking|C|Operations Management
+300925022513,train,12.072541,175000.0,1.5,0.0,2.0,0.0,3.7,0.0,Ahmedabad,Other,other,1-3 (Junior),Communication|Customer Service
+300925029961,train,12.765688,350000.0,5.5,0.0,2.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),Mechanical Engineering|Quality Control
+031025011169,train,13.384728,650000.0,7.5,0.0,1.0,0.0,3.7,0.0,Mumbai,Recruiter,other,6-10 (Senior),Recruitment
+110924014710,train,13.840203,1025000.0,5.5,0.0,2.0,0.0,3.7,0.0,Gurgaon,Other,other,3-6 (Mid),Recruitment|Teaching
+011025021814,train,13.217674,550000.0,4.0,0.0,3.0,7.707962,3.9,1.0,Noida,Other,manager,3-6 (Mid),Communication|Customer Service|Operations Management
+280925004498,train,12.89922,400000.0,0.0,0.0,2.0,0.0,3.7,0.0,Hyderabad,Other,other,0-1 (Fresher),Accounting|Banking
+310325006840,train,13.304685,600000.0,4.0,0.0,2.0,0.0,3.7,0.0,Salem,Other,other,3-6 (Mid),Banking|Sales
+250925926382,train,12.072541,175000.0,22.0,0.0,1.0,0.0,3.7,0.0,Chennai,Other,manager,10+ (Lead/Principal),Java
+300825013624,train,14.077875,1300000.0,9.5,0.0,2.0,0.0,3.7,0.0,Panipat,Other,manager,6-10 (Senior),Banking|Sales
+300925013880,train,13.997832,1200000.0,7.5,0.0,1.0,0.0,3.7,0.0,Pune,Other,other,6-10 (Senior),Quality Control
+031025002404,train,13.764217,950000.0,7.5,0.0,2.0,0.0,3.7,0.0,Chennai,Other,other,6-10 (Senior),Civil Engineering|Mechanical Engineering
+260925027142,train,12.89922,400000.0,4.5,0.0,0.0,4.691348,3.7,1.0,Other,Other,other,3-6 (Mid),
+240925012206,train,13.217674,550000.0,6.0,0.0,5.0,0.0,3.7,0.0,Bengaluru,Other,manager,6-10 (Senior),Accounting|Auditing|Financial Analysis|Payroll|Taxation
+250925015325,train,12.310433,222000.0,2.0,0.0,1.0,0.0,3.7,0.0,Navi Mumbai,Sales Executive,other,1-3 (Junior),Sales
+300925014285,train,13.493927,725000.0,4.0,0.0,0.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),
+260925013042,train,12.072541,175000.0,5.5,0.0,1.0,0.0,3.7,0.0,Remote,Other,other,3-6 (Mid),UI/UX Design
+300925016020,train,13.304685,600000.0,3.5,1.0,1.0,8.655214,4.1,1.0,Bengaluru,Other,senior,Unknown,Operations Management
+250925033119,train,13.304685,600000.0,4.5,0.0,0.0,7.446585,4.0,1.0,Bengaluru,Other,manager,3-6 (Mid),
+290925004630,train,12.69158,325000.0,1.0,0.0,4.0,3.044522,4.3,1.0,Bengaluru,Other,other,1-3 (Junior),Accounting|Auditing|Excel|Problem Solving
+031025009044,train,13.04332,462000.0,4.5,0.0,1.0,0.0,3.7,0.0,Mumbai,Other,other,3-6 (Mid),Operations Management
+170925020090,train,12.206073,200000.0,3.5,0.0,1.0,0.0,3.7,0.0,Bengaluru,Other,other,3-6 (Mid),Operations Management
+250925010258,train,12.429216,250000.0,3.5,1.0,2.0,10.596485,3.4,1.0,Noida,Other,other,Unknown,Customer Service|Data Entry
+031025014458,train,12.429216,250000.0,2.5,0.0,0.0,0.0,3.7,0.0,Gandhinagar,Other,other,1-3 (Junior),
+260925919541,train,14.220976,1500000.0,9.5,0.0,3.0,0.0,3.7,0.0,Hyderabad,Other,other,6-10 (Senior),Cassandra|SQL|Scala
+240925026596,train,12.834681,375000.0,2.5,0.0,2.0,0.0,3.7,0.0,Kota,Customer Support Executive,other,1-3 (Junior),Communication|Customer Service
+031025012456,train,14.115615,1350000.0,3.5,0.0,2.0,0.0,3.7,0.0,Bengaluru,Other,manager,3-6 (Mid),Accounting|Taxation
+230825018281,train,12.89922,400000.0,8.0,0.0,0.0,0.0,3.7,0.0,Hyderabad,Other,senior,6-10 (Senior),
+290925022650,train,13.017003,450000.0,3.5,0.0,1.0,3.401197,4.6,1.0,Ahmedabad,Other,other,3-6 (Mid),SEO
+270925010185,train,12.729321,337500.0,4.0,0.0,2.0,0.0,3.7,0.0,Other,Other,manager,3-6 (Mid),Banking|Sales
+300925010249,train,13.458836,700000.0,3.5,0.0,2.0,0.0,3.7,0.0,Delhi NCR,Other,other,3-6 (Mid),Recruitment|Sales
+280625913123,train,12.929991,412500.0,5.5,0.0,2.0,0.0,3.7,0.0,Madurai,Other,other,3-6 (Mid),Civil Engineering|Sales
+011025022213,train,13.122363,500000.0,4.5,0.0,1.0,0.0,3.7,0.0,Gurgaon,Other,other,3-6 (Mid),Pharmacy
+270925000062,train,13.399995,660000.0,5.5,0.0,2.0,0.0,3.7,0.0,Bengaluru,Other,manager,3-6 (Mid),Business Development|Sales
+300925019945,train,14.626441,2250000.0,7.0,0.0,3.0,0.0,3.7,0.0,Bengaluru,Other,other,6-10 (Senior),.NET|C#|SQL
+110725018571,train,12.89922,400000.0,3.5,0.0,1.0,4.969813,3.1,1.0,Noida,Other,other,3-6 (Mid),Sales
+230925020150,train,12.793859,360000.0,3.0,0.0,0.0,2.833213,4.5,1.0,Amritsar,Other,other,3-6 (Mid),
+150825009981,train,12.69158,325000.0,1.5,0.0,0.0,0.0,3.7,0.0,Chennai,Other,other,1-3 (Junior),
+230925928494,train,12.429216,250000.0,3.5,0.0,3.0,0.0,3.7,0.0,Bengaluru,Inside Sales Executive,other,3-6 (Mid),Business Development|Marketing|Sales
+300925026976,train,12.69158,325000.0,3.0,0.0,2.0,8.507749,3.7,1.0,Delhi NCR,Other,manager,3-6 (Mid),Banking|Sales
+240925037055,train,11.995352,162000.0,3.5,0.0,1.0,5.342334,4.4,1.0,Patna,Other,other,3-6 (Mid),Accounting
+230925023000,train,12.69158,325000.0,3.5,0.0,3.0,0.0,3.7,0.0,Ludhiana,Business Development Executive,other,3-6 (Mid),Business Development|Marketing|Sales
+260925032493,train,12.611538,300000.0,3.5,0.0,2.0,7.608871,3.7,1.0,Noida,Other,other,3-6 (Mid),Business Development|Sales
+290925006361,train,12.611538,300000.0,2.0,0.0,2.0,0.0,3.7,0.0,Noida,Other,other,1-3 (Junior),Banking|Sales
+290925010760,train,12.94801,420000.0,5.5,0.0,1.0,0.0,3.7,0.0,Sonipat,Other,other,3-6 (Mid),AutoCAD
+270925009703,train,12.89922,400000.0,3.5,0.0,1.0,0.0,3.7,0.0,Kochi,Other,other,3-6 (Mid),Supply Chain
+011025917483,train,13.017003,450000.0,2.5,0.0,1.0,0.0,3.7,0.0,Chennai,Sales Executive,other,1-3 (Junior),Sales
+100925013774,train,12.206073,200000.0,2.0,0.0,1.0,0.0,3.7,0.0,Chennai,Other,entry,1-3 (Junior),Recruitment
+240925020927,train,12.128111,185000.0,2.0,0.0,1.0,10.439016,3.9,1.0,Mumbai,Customer Support Executive,other,1-3 (Junior),Customer Service
+021025008791,train,12.959844,425000.0,0.5,0.0,2.0,10.596485,3.4,1.0,Mumbai,Other,other,0-1 (Fresher),Communication|Customer Service
+011025022783,train,12.80078,362500.0,2.5,0.0,1.0,0.0,3.7,0.0,Gurgaon,Other,other,1-3 (Junior),Customer Service
+191124000205,train,12.377923,237500.0,3.0,0.0,1.0,0.0,3.7,0.0,Kolkata,Mis Executive,other,3-6 (Mid),Excel
+300925926428,train,12.524526,275000.0,4.5,0.0,3.0,0.0,3.7,0.0,Hyderabad,Mep Site Engineer,other,3-6 (Mid),AutoCAD|Civil Engineering|Electrical Engineering
+300925927261,train,12.206073,200000.0,1.5,0.0,2.0,0.0,3.7,0.0,Hyderabad,Customer Service Executive,other,1-3 (Junior),Communication|Customer Service
+031025015819,train,12.69158,325000.0,3.5,0.0,0.0,4.26268,3.9,1.0,Chennai,Production Engineer,other,3-6 (Mid),
+250925925343,train,13.764217,950000.0,7.5,0.0,1.0,0.0,3.7,0.0,Pune,Other,manager,6-10 (Senior),Sales
+250925024684,train,13.955273,1150000.0,4.0,0.0,4.0,0.0,3.7,0.0,Bengaluru,Front End Developer,other,3-6 (Mid),CSS|HTML|React|TypeScript
+290925013008,train,13.815511,1000000.0,6.5,0.0,3.0,0.0,3.7,0.0,Gurgaon,Other,senior,6-10 (Senior),Java|Microservices|Spring Boot
+260925023256,train,14.253765,1550000.0,12.5,0.0,1.0,6.098074,3.3,1.0,Navi Mumbai,Other,manager,10+ (Lead/Principal),Project Management
+260925029706,train,13.304685,600000.0,3.5,0.0,2.0,0.0,3.7,0.0,Pune,Area Sales Manager,manager,3-6 (Mid),Business Development|Sales
+011025020057,train,12.568978,287500.0,2.5,0.0,2.0,0.0,3.7,0.0,Aurangabad,Sales Officer Sales Manager Filed Sales Executive Marketing,manager,1-3 (Junior),Marketing|Sales
+290925016222,train,13.199324,540000.0,4.5,0.0,1.0,0.0,3.7,0.0,Lucknow,Other,lead,3-6 (Mid),Recruitment
+250925030560,train,13.384728,650000.0,3.5,0.0,1.0,0.0,3.7,0.0,Hyderabad,Other,other,3-6 (Mid),Sales
+240925015060,train,12.429216,250000.0,1.5,0.0,1.0,4.691348,3.9,1.0,Ahmedabad,Other,other,1-3 (Junior),Supply Chain
+290925013798,train,12.568978,287500.0,2.0,0.0,1.0,4.174387,4.8,1.0,Thane,Other,other,1-3 (Junior),Sales
+240925033732,train,14.077875,1300000.0,6.0,0.0,3.0,8.790117,3.4,1.0,Pune,Other,other,6-10 (Senior),JavaScript|Marketing|Salesforce
+031025005830,train,12.506177,270000.0,2.5,0.0,3.0,1.609438,4.3,1.0,Other,Other,other,1-3 (Junior),Accounting|Operations Management|Payroll
+250925021131,train,12.69158,325000.0,3.5,0.0,2.0,0.0,3.7,0.0,Hyderabad,Relationship Manager,manager,3-6 (Mid),Banking|Sales
+290925015614,train,14.508658,2000000.0,10.0,0.0,3.0,2.890372,3.4,1.0,Gurgaon,Other,senior,10+ (Lead/Principal),.NET|Angular|SQL
+270925009227,train,12.729321,337500.0,3.5,0.0,2.0,0.0,3.7,0.0,Ghaziabad,Other,manager,3-6 (Mid),Marketing|Sales
+300925023107,train,12.266697,212500.0,3.5,1.0,1.0,6.216606,3.4,1.0,Mumbai,Customer Service Executive,other,Unknown,Customer Service
+300925010350,train,12.478006,262500.0,2.0,0.0,2.0,0.0,3.7,0.0,Noida,Other,lead,1-3 (Junior),Business Development|Sales
+060825021272,train,14.626441,2250000.0,15.0,0.0,2.0,0.0,3.7,0.0,Hyderabad,Other,manager,10+ (Lead/Principal),Banking|Sales
+250925006750,train,12.69158,325000.0,3.0,0.0,3.0,0.0,3.7,0.0,Chennai,Senior Accounts Executive,senior,3-6 (Mid),Accounting|Tally|Taxation
+031025005802,train,14.615267,2225000.0,13.0,0.0,4.0,6.670766,3.6,1.0,Visakhapatnam,Other,manager,10+ (Lead/Principal),Java|Leadership|Project Management|Python
+260925031486,train,11.95118,155000.0,0.5,0.0,2.0,9.533872,3.3,1.0,Pune,Other,entry,0-1 (Fresher),Customer Service|Recruitment
+300925010281,train,13.262125,575000.0,10.5,0.0,1.0,0.0,3.7,0.0,Pune,Other,other,10+ (Lead/Principal),AutoCAD
+240925029667,train,12.524526,275000.0,1.0,0.0,2.0,3.218876,4.0,1.0,Thrissur,Other,other,1-3 (Junior),Communication|Leadership
+250925033721,train,12.89922,400000.0,1.5,0.0,1.0,0.0,3.7,0.0,Gurgaon,Other,other,1-3 (Junior),Customer Service
+300925926847,train,11.0021,60000.0,7.5,0.0,1.0,0.0,3.7,0.0,Raipur,Other,other,6-10 (Senior),Mechanical Engineering
+300925028900,train,10.819778,50000.0,0.0,0.0,1.0,0.0,3.7,0.0,Bengaluru,Other,other,0-1 (Fresher),Auditing
+290925017076,train,12.929991,412500.0,2.0,0.0,2.0,5.937536,3.5,1.0,Gurgaon,Other,other,1-3 (Junior),Auditing|Banking
+250925003310,train,13.017003,450000.0,3.5,0.0,1.0,0.0,3.7,0.0,Bengaluru,Other,other,3-6 (Mid),Customer Service
+270925009886,train,13.07107,475000.0,6.0,0.0,1.0,0.0,3.7,0.0,Noida,Graphic Designer,other,6-10 (Senior),Graphic Design
+300925925941,train,13.017003,450000.0,4.0,0.0,1.0,0.0,3.7,0.0,Mumbai,Other,other,3-6 (Mid),Quality Control
+100822000096,train,12.611538,300000.0,7.5,0.0,0.0,0.0,3.7,0.0,Kolkata,Other,other,6-10 (Senior),
+240925013767,train,12.729321,337500.0,2.0,0.0,1.0,3.610918,3.9,1.0,Hyderabad,Service Engineer,other,1-3 (Junior),Communication
+300925016307,train,12.611538,300000.0,2.5,0.0,0.0,5.402677,3.7,1.0,Gurgaon,Other,other,1-3 (Junior),
+020525008151,train,13.217674,550000.0,4.5,0.0,1.0,0.0,3.7,0.0,Noida,Other,lead,3-6 (Mid),Recruitment
+031025003812,train,11.998433,162500.0,3.5,1.0,2.0,5.852202,3.3,1.0,Hyderabad,Other,other,Unknown,Banking|Sales
+090925024182,train,12.765688,350000.0,2.0,0.0,2.0,0.0,3.7,0.0,Gurgaon,Other,other,1-3 (Junior),Banking|Sales
+011025016193,train,14.669926,2350000.0,11.5,0.0,1.0,0.0,3.7,0.0,Bengaluru,Other,manager,10+ (Lead/Principal),Recruitment
+110725017150,train,13.07107,475000.0,9.0,0.0,2.0,5.347108,3.8,1.0,Other,Other,other,6-10 (Senior),Accounting|Taxation
+031025003120,train,12.506177,270000.0,0.5,0.0,1.0,0.0,3.7,0.0,Other,Other,other,0-1 (Fresher),Civil Engineering
+260925031745,train,14.285514,1600000.0,5.0,0.0,1.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),Deep Learning
+190925008557,train,14.626441,2250000.0,8.5,0.0,5.0,0.0,3.7,0.0,Bengaluru,Other,other,6-10 (Senior),AWS|Azure|CI/CD|Data Modelling|Python
+011025022637,train,13.017003,450000.0,3.5,0.0,1.0,0.0,3.7,0.0,Noida,Customer Service Executive,other,3-6 (Mid),Customer Service
+290925903617,train,12.69158,325000.0,3.5,0.0,1.0,4.060443,4.1,1.0,Kadapa,Other,other,3-6 (Mid),Teaching
+011025020183,train,12.834681,375000.0,2.5,0.0,1.0,8.994793,3.5,1.0,Navi Mumbai,Customer Care Executive,other,1-3 (Junior),Customer Service
+190625012890,train,12.959844,425000.0,3.0,0.0,2.0,1.791759,3.9,1.0,Pune,Real Estate Sales Executive,other,3-6 (Mid),Communication|Sales
+240925027662,train,12.65236,312500.0,3.5,0.0,2.0,0.0,3.7,0.0,Vasai,Other,manager,3-6 (Mid),Banking|Sales
+230925031583,train,13.71015,900000.0,4.0,0.0,0.0,0.0,3.7,0.0,Remote,Other,other,3-6 (Mid),
+290925002118,train,12.388394,240000.0,3.0,0.0,2.0,0.0,3.7,0.0,Ludhiana,Account Executive,other,3-6 (Mid),Tally|Taxation
+011025015663,train,12.611538,300000.0,1.5,0.0,1.0,0.0,3.7,0.0,Ahmedabad,Merchandiser,other,1-3 (Junior),Recruitment
+260925028688,train,12.89922,400000.0,4.5,0.0,2.0,0.0,3.7,0.0,Hyderabad,Other,manager,3-6 (Mid),Banking|Sales
+300925018433,train,12.506177,270000.0,1.5,0.0,1.0,2.197225,3.9,1.0,Gurgaon,Human Resource Recruiter,other,1-3 (Junior),Recruitment
+290925004793,train,14.220976,1500000.0,11.5,0.0,2.0,0.0,3.7,0.0,Other,Other,leadership,10+ (Lead/Principal),Banking|Sales
+210725022987,train,12.524526,275000.0,3.5,1.0,3.0,8.566745,3.6,1.0,Hyderabad,Other,other,Unknown,Communication|Customer Service|Medical Coding
+180825021553,train,12.69158,325000.0,2.0,0.0,4.0,8.507749,3.7,1.0,Gurgaon,Sales Executive,other,1-3 (Junior),Communication|Customer Service|Marketing|Sales
+230925010725,train,13.217674,550000.0,2.5,0.0,3.0,0.0,3.7,0.0,Remote,Other,other,1-3 (Junior),Flutter|Hive|UI/UX Design
+260925026621,train,12.429216,250000.0,4.5,0.0,2.0,6.336826,3.5,1.0,Navi Mumbai,Other,other,3-6 (Mid),Data Entry|Operations Management
+011025011219,train,11.0021,60000.0,3.5,1.0,0.0,2.079442,3.3,1.0,Navi Mumbai,Other,entry,Unknown,
+230925013794,train,13.652992,850000.0,7.5,0.0,4.0,0.0,3.7,0.0,Hyderabad,Other,other,6-10 (Senior),Data Modelling|ETL|Excel|Power BI
+260925026463,train,12.323856,225000.0,21.5,0.0,3.0,0.0,3.7,0.0,Mumbai,Other,other,10+ (Lead/Principal),Accounting|Tally|Taxation
+160925020532,train,12.524526,275000.0,3.0,0.0,2.0,1.386294,4.0,1.0,Chennai,Sales Executive,other,3-6 (Mid),Sales|Supply Chain
+170325008020,train,12.988832,437500.0,2.0,0.0,1.0,8.609408,3.6,1.0,Ahmedabad,Assistant Sales Manager,manager,1-3 (Junior),Sales
+050225016649,train,12.89922,400000.0,3.5,0.0,4.0,3.135494,3.8,1.0,Vasai,Purchase Executive,other,3-6 (Mid),Communication|Excel|Supply Chain|Tally
+290925025871,train,13.122363,500000.0,4.0,0.0,0.0,6.539586,3.2,1.0,Mumbai,Other,other,3-6 (Mid),
+260925008517,train,13.304685,600000.0,5.5,0.0,4.0,4.204693,3.0,1.0,Hyderabad,Other,other,3-6 (Mid),Generative AI|Machine Learning|NLP|Python
+021025008565,train,13.345507,625000.0,4.5,0.0,3.0,0.0,3.7,0.0,Jamnagar,Other,other,3-6 (Mid),Banking|Operations Management|Sales
+130925007816,test,14.780591,2625000.0,8.5,0.0,3.0,0.0,3.7,0.0,Remote,Other,lead,6-10 (Senior),JavaScript|Node.js|React
+260924018055,test,12.568978,287500.0,5.5,0.0,0.0,0.0,3.7,0.0,Kolkata,Other,other,3-6 (Mid),
+260925032581,test,13.171154,525000.0,3.5,0.0,2.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),Excel|Safety Management
+260925028251,test,12.959844,425000.0,1.0,0.0,3.0,4.718499,3.6,1.0,Bengaluru,Business Development Associate,other,1-3 (Junior),Business Development|Communication|Sales
+290925012725,test,12.69158,325000.0,4.5,0.0,3.0,3.637586,4.8,1.0,Udaipur,Graphic Designer,other,3-6 (Mid),Communication|Graphic Design|UI/UX Design
+230925018707,test,13.910821,1100000.0,10.0,0.0,2.0,0.0,3.7,0.0,Mumbai,Other,manager,10+ (Lead/Principal),Civil Engineering|Project Management
+270925007022,test,12.867471,387500.0,4.5,0.0,1.0,4.060443,4.1,1.0,Anantapur,Other,other,3-6 (Mid),Operations Management
+280923010104,test,13.304685,600000.0,5.5,0.0,2.0,0.0,3.7,0.0,Bengaluru,Other,other,3-6 (Mid),Accounting|SAP
+240925016497,test,12.69158,325000.0,3.0,0.0,0.0,0.0,3.7,0.0,Bangalore Rural,Other,other,3-6 (Mid),
+250925032491,test,13.017003,450000.0,3.5,0.0,1.0,0.0,3.7,0.0,Mumbai,Other,other,3-6 (Mid),AutoCAD
+290925903645,test,12.765688,350000.0,3.5,0.0,1.0,4.060443,4.1,1.0,Anantapur,Other,other,3-6 (Mid),Teaching
+021025007800,test,13.017003,450000.0,4.5,0.0,0.0,0.0,3.7,0.0,Other,Other,other,3-6 (Mid),
+290925004591,test,12.478006,262500.0,1.0,0.0,1.0,4.174387,4.8,1.0,Pune,Other,other,1-3 (Junior),Customer Service
+230925930704,test,14.220976,1500000.0,7.5,0.0,4.0,0.0,3.7,0.0,Other,Sas Administrator,other,6-10 (Senior),Banking|Linux|Python|Shell Scripting
+290925016477,test,13.017003,450000.0,5.0,0.0,2.0,0.0,3.7,0.0,Vadodara,Other,other,3-6 (Mid),Operations Management|SAP
+290925015442,test,12.460715,258000.0,3.5,0.0,1.0,4.060443,4.1,1.0,Other,Other,other,3-6 (Mid),SAP
+011025022878,test,13.147056,512500.0,3.0,0.0,2.0,0.0,3.7,0.0,Hyderabad,Other,other,3-6 (Mid),Marketing|SEO
+140625009507,test,12.377923,237500.0,1.5,0.0,2.0,0.0,3.7,0.0,Hyderabad,Sales Executive,other,1-3 (Junior),Marketing|Sales
+011025020847,test,12.377923,237500.0,0.5,0.0,2.0,0.0,3.7,0.0,Vadodara,Other,other,0-1 (Fresher),Business Development|Communication
+280425008529,test,12.568978,287500.0,2.5,0.0,2.0,0.0,3.7,0.0,Bengaluru,Other,other,1-3 (Junior),Customer Service|Recruitment
+290925026949,test,14.253765,1550000.0,15.0,0.0,1.0,8.109526,3.6,1.0,Other,Other,manager,10+ (Lead/Principal),Sales
+011025020538,test,12.69158,325000.0,1.5,0.0,2.0,7.770223,3.0,1.0,Bangalore Rural,Other,other,1-3 (Junior),Communication|Sales
+040325016733,test,14.557448,2100000.0,7.5,0.0,6.0,0.0,3.7,0.0,Gurgaon,Other,other,6-10 (Senior),Azure|Data Modelling|Data Warehousing|Databricks|Power BI|SQL
+260925031597,test,13.217674,550000.0,4.0,0.0,1.0,0.0,3.7,0.0,Ahmedabad,Other,other,3-6 (Mid),Medical Coding
+021025008996,test,12.729321,337500.0,2.5,0.0,1.0,0.0,3.7,0.0,Hyderabad,Other,other,1-3 (Junior),Customer Service
+240925005563,test,11.0021,60000.0,2.0,0.0,7.0,0.0,3.7,0.0,Navi Mumbai,Other,other,1-3 (Junior),CI/CD|Docker|Git|Jenkins|Kubernetes|Linux|Shell Scripting
+230925023687,test,12.323856,225000.0,1.0,0.0,2.0,0.0,3.7,0.0,Madurai,Other,other,1-3 (Junior),Medical Coding|Pharmacy
+031025005225,test,12.478006,262500.0,2.5,0.0,2.0,7.493874,3.4,1.0,Gurgaon,Other,other,1-3 (Junior),Banking|Sales
+240925000105,test,13.527828,750000.0,3.5,0.0,0.0,4.174387,2.3,1.0,Remote,Other,other,3-6 (Mid),
+290925002697,test,11.995352,162000.0,2.5,0.0,0.0,0.0,3.7,0.0,Other,Other,other,1-3 (Junior),
+011025009896,test,12.834681,375000.0,6.0,0.0,2.0,0.0,3.7,0.0,Thane,Other,other,6-10 (Senior),HR Operations|Payroll
+300925010914,test,12.89922,400000.0,0.5,0.0,5.0,0.0,3.7,0.0,Pune,Other,other,0-1 (Fresher),Communication|Leadership|Marketing|Sales|Teamwork
+240925027110,test,13.217674,550000.0,0.5,0.0,0.0,1.791759,4.9,1.0,Other,Other,other,0-1 (Fresher),
+011025014089,test,12.478006,262500.0,2.5,0.0,0.0,10.596485,3.4,1.0,Noida,Other,other,1-3 (Junior),
+230925021389,test,14.375126,1750000.0,9.5,0.0,1.0,1.609438,3.6,1.0,Noida,Other,leadership,6-10 (Senior),Business Development
+290925008631,test,11.156251,70000.0,3.5,1.0,6.0,0.0,3.7,0.0,Varanasi,Sales Manager,manager,Unknown,CRM|Communication|Leadership|Problem Solving|Sales|Teamwork
+031025004955,test,12.611538,300000.0,3.5,1.0,0.0,4.962845,3.6,1.0,Gurgaon,Other,other,Unknown,
+130825033131,test,12.072541,175000.0,1.0,0.0,3.0,0.0,3.7,0.0,Navi Mumbai,Account Executive,other,1-3 (Junior),Accounting|Excel|Tally
+161024008406,test,12.206073,200000.0,3.5,1.0,0.0,0.0,3.7,0.0,Lucknow,Other,other,Unknown,
+031025015259,test,11.736069,125000.0,3.5,1.0,1.0,6.73578,3.0,1.0,Noida,Customer Support Executive,other,Unknown,Customer Service
+260925018373,test,12.611538,300000.0,4.0,0.0,3.0,0.0,3.7,0.0,Bengaluru,Team Lead,lead,3-6 (Mid),Communication|Leadership|Problem Solving
+011025010783,test,12.729321,337500.0,2.0,0.0,1.0,0.0,3.7,0.0,Gurgaon,Seo Executive,other,1-3 (Junior),SEO
+080925003008,test,14.994166,3250000.0,1.0,0.0,1.0,0.0,3.7,0.0,Siliguri,Other,other,1-3 (Junior),Recruitment
+260925027361,test,12.765688,350000.0,4.0,0.0,2.0,4.990433,3.7,1.0,Agra,Sales Executive,other,3-6 (Mid),Marketing|Sales
+011025022478,test,13.240146,562500.0,3.5,0.0,0.0,0.0,3.7,0.0,Bengaluru,Other,other,3-6 (Mid),
+300925030456,test,12.323856,225000.0,2.0,0.0,1.0,8.248267,4.2,1.0,Other,Other,other,1-3 (Junior),Electrical Engineering
+031025014680,test,12.650758,312000.0,0.5,0.0,1.0,2.944439,4.5,1.0,Pune,Human Resource Intern,entry,0-1 (Fresher),Recruitment
+250925032300,test,14.220976,1500000.0,15.0,0.0,2.0,0.0,3.7,0.0,Ahmedabad,Regional Sales Manager,manager,10+ (Lead/Principal),Banking|Sales
+240925010902,test,14.827111,2750000.0,5.5,0.0,1.0,0.0,3.7,0.0,Pune,Other,other,3-6 (Mid),Python
+250925928272,test,13.493927,725000.0,5.5,0.0,1.0,2.484907,2.5,1.0,Nashik,Us It Lead Recruiter,lead,3-6 (Mid),Recruitment
+300925927146,test,13.217674,550000.0,5.0,0.0,0.0,0.0,3.7,0.0,Pune,Production Manager,manager,3-6 (Mid),
+250925010991,test,12.69158,325000.0,2.0,0.0,3.0,0.0,3.7,0.0,Bengaluru,Other,lead,1-3 (Junior),AutoCAD|Communication|Project Management
+250925006219,test,13.71015,900000.0,3.5,0.0,3.0,3.637586,3.5,1.0,Jaipur,Chartered Accountant,other,3-6 (Mid),Accounting|Tally|Taxation
+270925006171,test,12.524526,275000.0,3.5,1.0,1.0,8.109526,3.6,1.0,Mumbai,Other,other,Unknown,Customer Service
+270925006969,test,11.736069,125000.0,0.5,0.0,4.0,5.655992,3.2,1.0,Chennai,Other,other,0-1 (Fresher),Banking|Communication|Data Entry|Excel
+270925007407,test,12.524526,275000.0,4.0,0.0,0.0,0.0,3.7,0.0,Mumbai,Other,other,3-6 (Mid),
+290925014364,test,14.316286,1650000.0,10.5,0.0,2.0,0.0,3.7,0.0,Hyderabad,Other,manager,10+ (Lead/Principal),Civil Engineering|Project Management
+230925027733,test,12.867471,387500.0,3.0,0.0,1.0,0.0,3.7,0.0,Chandigarh,Other,other,3-6 (Mid),Sales
+300925020589,test,14.569282,2125000.0,16.5,0.0,0.0,0.0,3.7,0.0,Pune,Other,manager,10+ (Lead/Principal),
+300925030952,test,13.017003,450000.0,7.5,0.0,1.0,0.0,3.7,0.0,Pune,Other,other,6-10 (Senior),Supply Chain
