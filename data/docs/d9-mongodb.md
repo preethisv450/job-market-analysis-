@@ -1,6 +1,6 @@
 # D9 — Results into MongoDB (Pragna)
 
-Generated 05 December 2026, 00:25 by `src/load_mongo_spark.py`. Status: **done**, 7/7 checks passed.
+Generated 05 December 2026, 01:24 by `src/load_mongo_spark.py`. Status: **done**, 7/7 checks passed.
 
 Spark writes every batch result, from MapReduce, Spark and Spark SQL, into MongoDB through the **MongoDB Spark connector**. The dashboard reads these small collections instead of running Hive queries while the examiners wait.
 
@@ -15,11 +15,11 @@ Spark writes every batch result, from MapReduce, Spark and Spark SQL, into Mongo
 | Start and stop | `cluster/start_cluster.sh` and `stop_cluster.sh`, with Hadoop |
 | Install | `cluster/setup_cluster.sh` downloads it and checks its SHA-256 |
 | Spark connector | `mongo-spark-connector_2.12` 10.7.0 with the MongoDB Java driver 5.1.4, five jars in `~/bigdata/jars`, passed with `--jars "$MONGO_SPARK_JARS"` |
-| This run | Spark 3.5.10 on `yarn`, application `application_1796410176245_0003`, 104 s in total |
+| This run | Spark 3.5.10 on `yarn`, application `application_1796410176245_0033`, 113 s in total |
 
 ## Collections
 
-One collection per result table, named as `src/load_results.py` names them, so Nishanth's dashboard needs no change. Each run **replaces** the collections (`mode("overwrite")`), so re-running never leaves duplicates; every document carries `_loaded_at` (2026-12-04 18:54:39 UTC for this run).
+One collection per result table, named as `src/load_results.py` names them, so Nishanth's dashboard needs no change. Each run **replaces** the collections (`mode("overwrite")`), so re-running never leaves duplicates; every document carries `_loaded_at` (2026-12-04 19:53:30 UTC for this run).
 
 | Collection | Documents | Source | Fields | Index |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ One collection per result table, named as `src/load_results.py` names them, so N
 | `top_skills` | 138 | Spark SQL (Preethi's D6-D8 queries): `out/results/res_top_skills.csv` | `skill`, `posting_count`, `pct_of_postings`, `avg_salary`, `salary_sample_size`, `avg_experience_required` | posting_count descending |
 | `meta` | 1 | this job | `_id: "last_load"`, `loaded_at`, `collections`, `sources` | — |
 
-Preethi's Spark SQL tables were re-computed for this load: her `src/run_queries_local.py` ran the queries in `src/hive_queries.sql` over the current D5 Parquet (24 s). Her committed copies in `data/docs/results/` still come from the older 88,171-row cleaning.
+Preethi's Spark SQL tables were re-computed for this load: her `src/run_queries_local.py` ran the queries in `src/hive_queries.sql` over the current D5 Parquet (25 s). Her committed copies in `data/docs/results/` still come from the older 88,171-row cleaning.
 
 ### What a document looks like
 
@@ -69,7 +69,7 @@ df.withColumn("_loaded_at", lit(now))
   .option("database", "jobmarket").option("collection", name).save()
 ```
 
-Each executor opens its own connection and inserts its partition's rows in batches, so the write is parallel like any other Spark output. `overwrite` drops the collection first. The connector only reads and writes documents, so the indexes and the `meta` document go through the MongoDB Java driver it ships with, called from the Spark driver.
+The connector inserts rows in batches over one connection per partition; `overwrite` drops the collection first. Each table is written as **one partition, in its ranked order**: MongoDB returns documents in the order they were stored when a reader does not sort, and the dashboard's tables do not sort, so a parallel write that interleaved partitions put 9-posting towns at the top of the city table (found when checking the dashboard in D10). The largest collection is 72k documents, so one writer costs nothing. The connector only reads and writes documents, so the indexes and the `meta` document go through the MongoDB Java driver it ships with, called from the Spark driver.
 
 ## Checks
 

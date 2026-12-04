@@ -103,7 +103,15 @@ bash cluster/setup_cluster.sh && source cluster/env.sh
 bash cluster/start_cluster.sh && bash cluster/smoke_test.sh
 ```
 
-Then:
+The whole batch pipeline, raw CSV to HDFS to Spark and MapReduce on YARN to
+MongoDB, is one command (D10, details in `data/docs/d10-pipeline.md`):
+
+```bash
+bash run_pipeline.sh            # every step, with the D3-D5 checks as gates
+bash run_pipeline.sh --quick    # faster demo run
+```
+
+Or step by step:
 
 ```bash
 # load the raw file into HDFS
@@ -153,6 +161,15 @@ import `parse_rules` and the job fails on its first task.
 | `src/test_parse_rules.py` | D4 | 37 assertions over those rules. |
 | `src/skills.py` | D5 | Skills dictionary, canonicalisation, co-occurrence pairs. |
 | `src/clean_jobs_spark.py` | D5 | Raw to cleaned Parquet. |
+| `src/normalise.py` | D4, D7 | Title and city rules, shared by Spark and MapReduce. |
+| `src/clean_audit.py` | D4 | Pragna: checks every cleaning step on YARN. |
+| `src/parquet_check.py` | D5 | Pragna: the Parquet against the Hive schema, skills coverage. |
+| `src/mapreduce/` | D6-D7 | Pragna: Hadoop Streaming mappers and reducers. |
+| `src/mr_skill_counts.py` | D6 | Pragna: MapReduce skill counts on YARN, checked against Spark. |
+| `src/mr_role_city_counts.py` | D7 | Pragna: MapReduce role, city and role x city counts. |
+| `src/location_salary_spark.py` | D8 | Pragna: salary mean and median by city in Spark. |
+| `src/load_mongo_spark.py` | D9 | Pragna: all results into MongoDB with the Spark connector, checked there. |
+| `src/run_pipeline.py`, `run_pipeline.sh` | D10 | Pragna: the whole pipeline in one repeatable run. |
 | `src/hive_queries.sql` | D6-D9 | Batch analytics and the reconciliation join. |
 | `src/run_queries_local.py` | D6-D8 | Runs that same SQL via Spark SQL, no cluster needed. |
 | `src/reconcile_counts.py` | D9 | Hive versus MapReduce counts, with likely causes. |
