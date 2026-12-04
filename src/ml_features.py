@@ -77,6 +77,28 @@ FEATURES = [  # name, kind, source, encoding
 ]
 
 
+# The raw inputs the D12 feature pipeline starts from: a cleaned posting plus the
+# company columns from the raw file. D11 derives its features from these, and D12
+# packs the same derivation into one fitted PipelineModel that D13 runs on every posting.
+PIPELINE_INPUTS = ["job_id", "job_title_norm", "company", "city", "exp_band", "exp_mid_raw",
+                   "skill_count", "skills", "salary_mid", "reviews", "rating"]
+
+
+def posting_inputs(spark: SparkSession, parquet: str, raw_csv: str) -> DataFrame:
+    """Every cleaned posting with the pipeline's raw inputs (salary or not)."""
+    raw = (spark.read.option("header", True).option("multiLine", True).option("escape", '"')
+           .csv(raw_csv)
+           .select(F.trim("jobId").alias("job_id"),
+                   F.col("ReviewsCount").cast("double").alias("reviews"),
+                   F.col("AggregateRating").cast("double").alias("rating"))
+           .dropDuplicates(["job_id"]))
+    return (spark.read.parquet(parquet)
+            .select("job_id", "job_title_norm", "company", "city", "exp_band",
+                    F.col("exp_mid").alias("exp_mid_raw"), "skill_count", "skills", "salary_mid")
+            .join(raw, "job_id", "left")
+            .select(*PIPELINE_INPUTS))
+
+
 def title_level(col):
     out = F.lit("other")
     for level, pattern in reversed(TITLE_LEVELS):
@@ -114,36 +136,29 @@ def main() -> int:
     pq = spark.read.parquet(args.parquet)
     n_clean = pq.count()
 
-    # ---- Company columns from the raw file, joined back by job ID ----
-    raw = (spark.read.option("header", True).option("multiLine", True).option("escape", '"')
-           .csv(args.raw)
-           .select(F.trim("jobId").alias("job_id"),
-                   F.col("ReviewsCount").cast("double").alias("reviews"),
-                   F.col("AggregateRating").cast("double").alias("rating"))
-           .dropDuplicates(["job_id"]))
-
-    base = (pq.filter(F.col("salary_mid").isNotNull() & (F.col("salary_mid") > 0))
-              .select("job_id", "job_title_norm", "company", "city", "exp_band", "exp_mid",
-                      "skill_count", "skills", "salary_mid")
-              .join(raw, "job_id", "left")
+    # ---- Cleaned postings plus the company columns from the raw file, by job ID ----
+    inputs = posting_inputs(spark, args.parquet, args.raw)
+    base = (inputs.filter(F.col("salary_mid").isNotNull() & (F.col("salary_mid") > 0))
               .withColumn("label", F.log("salary_mid"))
               .withColumn("title_level", title_level(F.col("job_title_norm"))))
     base = split_of(base).cache()
     n_pop = base.count()
     n_raw_matched = base.filter(F.col("reviews").isNotNull() | F.col("rating").isNotNull()).count()
-    n_join = base.join(raw.select("job_id"), "job_id", "left_semi").count()
+    n_join = base.join(spark.read.option("header", True).option("multiLine", True)
+                       .option("escape", '"').csv(args.raw).select(F.trim("jobId").alias("job_id")),
+                       "job_id", "left_semi").count()
 
     train_raw = base.filter("split = 'train'")
     # ---- Everything learned, learned from the training rows only ----
     cities = kept_levels(train_raw, "city", MIN_CITY)
     titles = kept_levels(train_raw, "job_title_norm", MIN_TITLE)
-    fill = train_raw.agg(F.percentile("exp_mid", 0.5).alias("exp"),
+    fill = train_raw.agg(F.percentile("exp_mid_raw", 0.5).alias("exp"),
                          F.percentile("rating", 0.5).alias("rating")).first()
     exp_fill, rating_fill = float(fill["exp"]), float(fill["rating"])
 
     feat = (base
-            .withColumn("exp_missing", F.col("exp_mid").isNull().cast("double"))
-            .withColumn("exp_mid", F.coalesce("exp_mid", F.lit(exp_fill)))
+            .withColumn("exp_missing", F.col("exp_mid_raw").isNull().cast("double"))
+            .withColumn("exp_mid", F.coalesce("exp_mid_raw", F.lit(exp_fill)))
             .withColumn("skill_count", F.col("skill_count").cast("double"))
             .withColumn("has_company_profile", F.col("reviews").isNotNull().cast("double"))
             .withColumn("log_company_reviews", F.coalesce(F.log1p("reviews"), F.lit(0.0)))
@@ -163,7 +178,9 @@ def main() -> int:
     cols = ["job_id", "split", "label", "salary_mid",
             "exp_mid", "exp_missing", "skill_count", "log_company_reviews", "company_rating",
             "has_company_profile", "city_cat", "title_cat", "title_level", "exp_band",
-            "skills", "skills_vec", "job_title_norm", "city", "company"]
+            "skills", "skills_vec", "job_title_norm", "city", "company",
+            # the raw inputs too, so D12's pipeline can be checked against these features
+            "exp_mid_raw", "reviews", "rating"]
     sets = cv.transform(feat).select(*cols).cache()
 
     # ---- Write ----
