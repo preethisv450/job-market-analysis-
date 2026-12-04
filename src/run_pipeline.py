@@ -74,6 +74,11 @@ def steps(run: Path, quick: bool) -> list[dict]:
         {"id": "d9", "day": "D9", "what": "Spark SQL results, then everything into MongoDB",
          "engine": "Spark + MongoDB",
          "cmd": ["spark-submit", "--jars", jars, "src/load_mongo_spark.py", "--doc", str(run / "d9.md")]},
+        {"id": "d11", "day": "D11", "what": "ML features and the train/test split",
+         "engine": "Spark on YARN",
+         "cmd": ["spark-submit", "src/ml_features.py", "--doc", str(run / "d11.md"),
+                 "--sample", str(run / "ml_features_sample.csv"),
+                 "--manifest", str(run / "ml_feature_manifest.json")]},
     ]
 
 
