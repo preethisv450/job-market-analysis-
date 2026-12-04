@@ -77,8 +77,10 @@ def streaming_jar() -> str:
 
 
 def run_streaming(name: str, inp: str, out: str, mapper: str, reducer: str, files: list[str],
-                  env: dict[str, str], combiner: str | None = None) -> dict:
-    """Run one Hadoop Streaming job on YARN; return its counters and timing."""
+                  env: dict[str, str], combiner: str | None = None,
+                  conf: dict[str, str] | None = None) -> dict:
+    """Run one Hadoop Streaming job on YARN; return its counters and timing.
+    `conf` adds -D settings, e.g. stream.num.map.output.key.fields for D7's two-field keys."""
     hdfs("-rm", "-r", "-f", "-skipTrash", out, check=False)
     cmd = ["hadoop", "jar", streaming_jar(),
            "-D", f"mapreduce.job.name={name}",
@@ -86,6 +88,7 @@ def run_streaming(name: str, inp: str, out: str, mapper: str, reducer: str, file
            # Streaming uses the old mapred API: it sizes splits as input size / mapreduce.job.maps
            # (capped at the block size) and ignores ...split.maxsize.
            "-D", f"mapreduce.job.maps={MAPS}",
+           *[a for k, v in (conf or {}).items() for a in ("-D", f"{k}={v}")],
            "-files", ",".join(files),
            "-mapper", f"python3 {mapper}", "-reducer", f"python3 {reducer}",
            "-input", inp, "-output", out]

@@ -16,7 +16,7 @@ Local test:
 
 On the cluster (source cluster/env.sh first), from the original file D2
 landed in HDFS, which keeps titles with line breaks intact:
-    spark-submit --py-files src/parse_rules.py,src/skills.py,src/config.py \
+    spark-submit --py-files src/parse_rules.py,src/skills.py,src/config.py,src/normalise.py \
         src/clean_jobs_spark.py \
         --input hdfs:///data/jobmarket/landing/jobs.csv \
         --output hdfs:///user/hive/warehouse/jobs_clean
@@ -34,6 +34,8 @@ from pyspark.sql import DataFrame, SparkSession, Window, functions as F, types a
 from config import C, resolve_columns
 from parse_rules import parse_salary, parse_experience, experience_band
 from skills import extract_skills
+from normalise import (CITY_ALIASES, CITY_SPLIT, PLACEHOLDERS, REMOTE_PREFIX,
+                       TITLE_REPLACEMENTS)
 
 # ---------------------------------------------------------------------------
 # UDF return schemas. Declared once so Spark does not have to infer them.
@@ -77,32 +79,13 @@ def band_udf(exp_mid):
 
 
 # ---------------------------------------------------------------------------
-# Title normalisation. "SR. SOFTWARE ENGINEER-II" and "Senior Software
-# Engineer II" must land in the same bucket or the D7 salary-by-role query
-# produces one row per typo.
+# Title and city normalisation. The rules live in src/normalise.py so the D7
+# MapReduce jobs apply exactly the same ones; here they become Spark columns.
 # ---------------------------------------------------------------------------
-
-# The optional dot sits AFTER the word boundary. With `\bsr\.?\b` the regex
-# cannot end on "." before a space (no boundary there), so it backtracks, matches
-# "sr" alone and leaves "Senior. Software Engineer" (D4 audit found 45 such rows).
-TITLE_REPLACEMENTS = [
-    (r"\bsr\b\.?", "senior"),
-    (r"\bjr\b\.?", "junior"),
-    (r"\bassoc\b\.?", "associate"),
-    (r"\bmgr\b\.?", "manager"),
-    (r"\bdev\b", "developer"),
-    (r"\bengg?\b\.?", "engineer"),
-    (r"\bi{2,3}\b", ""),       # trailing II / III level markers
-    (r"[-_/]+", " "),
-    (r"[^a-z0-9+#. ]+", " "),
-    # Dots are kept inside tokens (".net", "vue.js", "4.3 lpa", "b.tech") but a
-    # dot before a space or the end is sentence punctuation: "Key Accounts Manager."
-    (r"\.+(?=\s|$)", ""),
-    (r"\s+", " "),
-]
 
 
 def normalise_title(col):
+    """'SR. Software Engg-II' -> 'Senior Software Engineer'."""
     out = F.lower(F.trim(col))
     for pattern, replacement in TITLE_REPLACEMENTS:
         out = F.regexp_replace(out, pattern, replacement)
@@ -111,32 +94,21 @@ def normalise_title(col):
 
 def first_city(col):
     """'Bengaluru, Hyderabad' -> 'Bengaluru'. Postings list the primary city first."""
-    col = F.regexp_replace(col, r"(?i)^\s*(hybrid|remote|work from home|wfh)\s*-\s*", "")
-    city = F.trim(F.split(col, r"[,/(]")[0])
+    col = F.regexp_replace(col, REMOTE_PREFIX, "")
+    city = F.trim(F.split(col, CITY_SPLIT)[0])
     city = F.regexp_replace(city, r"\s+", " ")
     # Common aliases so the city breakdown does not split one city in two.
     city = F.initcap(city)
-    return (
-        F.when(city.isin("Bangalore", "Bengaluru", "Bangalore City"), F.lit("Bengaluru"))
-        .when(city.isin("Delhi", "New Delhi", "Delhi Ncr", "Ncr"), F.lit("Delhi NCR"))
-        .when(city.isin("Gurugram", "Gurgaon"), F.lit("Gurgaon"))
-        .when(city.isin("Bombay", "Mumbai", "Mumbai Suburban", "Mumbai City"), F.lit("Mumbai"))
-        .when(city.isin("Madras", "Chennai"), F.lit("Chennai"))
-        .when(city.isin("Calcutta", "Kolkata"), F.lit("Kolkata"))
-        .when(city.isin("Trivandrum", "Thiruvananthapuram"), F.lit("Thiruvananthapuram"))
-        .when(city == "", F.lit(None))
-        .otherwise(city)
-    )
+    out = None
+    for canonical, spellings in CITY_ALIASES.items():
+        cond = city.isin(*spellings)
+        out = F.when(cond, F.lit(canonical)) if out is None else out.when(cond, F.lit(canonical))
+    return out.when(city == "", F.lit(None)).otherwise(city)
 
 
 # ---------------------------------------------------------------------------
 # D4 cleaning helpers.
 # ---------------------------------------------------------------------------
-
-# Values that mean "nothing here" but are not empty. The dataset has company
-# names "NA" (4 rows) and "." (2 rows); left alone they become real companies.
-PLACEHOLDERS = ["", "NA", "N/A", "NULL", "NONE", "NIL", "-", "."]
-
 
 def blank_to_null(col):
     """Trim, and turn blanks and placeholder text into a real NULL."""
@@ -177,7 +149,8 @@ def ship_helpers(spark: SparkSession) -> None:
     _here = _os.path.dirname(_os.path.abspath(__file__))
     # clean_jobs_spark.py itself too: when clean_audit.py imports clean(), the
     # UDFs are pickled by module name and the executors must be able to import it.
-    for _module in ("config.py", "parse_rules.py", "skills.py", "clean_jobs_spark.py"):
+    for _module in ("config.py", "parse_rules.py", "skills.py", "normalise.py",
+                    "clean_jobs_spark.py"):
         _path = _os.path.join(_here, _module)
         if _os.path.exists(_path):
             try:
