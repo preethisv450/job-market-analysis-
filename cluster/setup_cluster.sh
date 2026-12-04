@@ -6,6 +6,7 @@
 #
 # Installs into $BIGDATA_HOME (default ~/bigdata):
 #   Java 11 (Eclipse Temurin)   Hadoop 3.4.3   Spark 3.5.10 (built for Hadoop 3)
+#   MongoDB 8.0.38 and the MongoDB Spark connector 10.7.0 (D9)
 # Every download is checked against its official checksum before it is unpacked.
 # Safe to re-run: finished steps are skipped. Works on macOS (Apple Silicon or Intel),
 # Linux and WSL.
@@ -15,6 +16,9 @@ set -euo pipefail
 HADOOP_VERSION=3.4.3
 SPARK_VERSION=3.5.10
 JAVA_MAJOR=11
+MONGO_VERSION=8.0.38
+MONGO_SPARK_VERSION=10.7.0     # Scala 2.12 build, for Spark 3.5
+MONGO_DRIVER_VERSION=5.1.4     # the Java driver the connector is built against
 
 REPO_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=env.sh
@@ -89,11 +93,48 @@ else
 fi
 ln -sfn "$SPARK_DIR" "$BIGDATA_HOME/spark"
 
+# ------------------------------------------------------------- MongoDB ----
+# The server runs from the tarball as the current user: no Homebrew, no admin.
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64)   mongo_pkg="osx/mongodb-macos-arm64-$MONGO_VERSION" ;;
+  Darwin-x86_64)  mongo_pkg="osx/mongodb-macos-x86_64-$MONGO_VERSION" ;;
+  Linux-x86_64)   mongo_pkg="linux/mongodb-linux-x86_64-ubuntu2204-$MONGO_VERSION" ;;   # also WSL
+  Linux-aarch64)  mongo_pkg="linux/mongodb-linux-aarch64-ubuntu2204-$MONGO_VERSION" ;;
+  *) echo "No MongoDB build for $(uname -s)-$(uname -m)"; exit 1 ;;
+esac
+mongo_tgz="$(basename "$mongo_pkg").tgz"
+if [[ ! -x "$BIGDATA_HOME/mongodb/bin/mongod" ]] || \
+   ! "$BIGDATA_HOME/mongodb/bin/mongod" --version | grep -q "v$MONGO_VERSION"; then
+  log "Installing MongoDB $MONGO_VERSION"
+  [[ -f "$DL/$mongo_tgz" ]] || curl -fL# -o "$DL/$mongo_tgz" "https://fastdl.mongodb.org/$mongo_pkg.tgz"
+  verify "$DL/$mongo_tgz" 256 "$(curl -fsS "https://fastdl.mongodb.org/$mongo_pkg.tgz.sha256" | cut -d' ' -f1)"
+  dir="$(tar -tzf "$DL/$mongo_tgz" | head -1 | cut -d/ -f1)"
+  tar -xzf "$DL/$mongo_tgz" -C "$BIGDATA_HOME"
+  ln -sfn "$dir" "$BIGDATA_HOME/mongodb"
+else
+  log "MongoDB $MONGO_VERSION already installed"
+fi
+
+# Spark's MongoDB connector and the Java driver it needs, from Maven Central.
+# Plain jars passed with --jars, so Spark needs no internet at run time.
+mkdir -p "$BIGDATA_HOME/jars"
+maven_get() {  # maven_get <group path> <artifact> <version>
+  local f="$2-$3.jar" url="https://repo1.maven.org/maven2/$1/$2/$3/$2-$3.jar"
+  [[ -f "$BIGDATA_HOME/jars/$f" ]] && return
+  curl -fsSL -o "$BIGDATA_HOME/jars/$f" "$url"
+  verify "$BIGDATA_HOME/jars/$f" 1 "$(curl -fsS "$url.sha1" | cut -c1-40)"
+}
+maven_get org/mongodb/spark mongo-spark-connector_2.12 "$MONGO_SPARK_VERSION"
+for a in mongodb-driver-sync mongodb-driver-core bson bson-record-codec; do
+  maven_get org/mongodb "$a" "$MONGO_DRIVER_VERSION"
+done
+
 # ----------------------------------------------------------- Configure ----
 log "Writing configuration to $BIGDATA_HOME/conf"
 mkdir -p "$HADOOP_CONF_DIR" "$SPARK_CONF_DIR" \
-         "$BIGDATA_HOME"/data/{namenode,datanode,tmp} \
-         "$HADOOP_LOG_DIR" "$SPARK_LOG_DIR" "$BIGDATA_HOME/logs/spark-events" "$HADOOP_PID_DIR"
+         "$BIGDATA_HOME"/data/{namenode,datanode,tmp,mongodb} \
+         "$HADOOP_LOG_DIR" "$SPARK_LOG_DIR" "$BIGDATA_HOME/logs/spark-events" "$HADOOP_PID_DIR" \
+         "$BIGDATA_HOME/logs/mongodb"
 
 # Start from Hadoop's stock config (log4j, env scripts, etc.), then overlay ours.
 cp -n "$HADOOP_HOME"/etc/hadoop/* "$HADOOP_CONF_DIR"/ 2>/dev/null || true
