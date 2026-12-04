@@ -1,14 +1,14 @@
 # D10 — First findings: skills, locations and salary
 
-Prepared for Nishanth, 03 December 2026. Numbers come straight from the Hive result tables; the wording is the interpretation we will carry into the report.
+Prepared for Nishanth, 04 December 2026. Numbers come straight from the Hive result tables; the wording is the interpretation we will carry into the report.
 
 ## What the dataset covers
 
-The cleaned dataset holds **88,171 postings** from **18,561 companies** across **1,273 cities**, covering **52,500 distinct normalised roles**. Average experience asked for is **5.8 years** and the average posting lists **2.1 skills**.
+The cleaned dataset holds **88,089 postings** from **18,559 companies** across **1,271 cities**, covering **52,327 distinct normalised roles**. Average experience asked for is **5.8 years** and the average posting lists **2.1 skills**.
 
-Only **37%** of postings (32,973 of 88,171) state a salary. This is the single biggest constraint on the project: every salary figure below describes the disclosing minority, and the model in week 3 can only train on those rows. We treat undisclosed pay as missing, never as zero, so the averages are not dragged down by silence.
+Only **37%** of postings (32,968 of 88,089) state a salary. This is the single biggest constraint on the project: every salary figure below describes the disclosing minority, and the model in week 3 can only train on those rows. We treat undisclosed pay as missing, never as zero, so the averages are not dragged down by silence.
 
-Among postings that do disclose, the median is **₹4.2L per annum** and the mean is **₹7.5L**. The mean sitting above the median is the usual right skew: a small number of senior and niche roles pull the average up, which is why the report quotes medians.
+Among postings that do disclose, the median is **₹4.2L per annum** and the mean is **₹7.6L**. The mean sitting above the median is the usual right skew: a small number of senior and niche roles pull the average up, which is why the report quotes medians.
 
 ## Finding 1 — Demand concentrates on a handful of skills
 
@@ -16,16 +16,16 @@ The five most demanded skills are **Sales** (20.1%), **Customer Service** (10.6%
 
 | Rank | Skill | Postings | % of postings | Avg salary | Avg experience |
 |------|-------|----------|---------------|------------|----------------|
-| 1 | Sales | 15,427 | 20.1% | ₹5.2L | 4.6 yrs |
-| 2 | Customer Service | 8,172 | 10.6% | ₹3.4L | 3.3 yrs |
-| 3 | Operations Management | 6,698 | 8.7% | ₹7.7L | 6.1 yrs |
-| 4 | Business Development | 6,396 | 8.3% | ₹5.8L | 4.7 yrs |
-| 5 | SAP | 6,235 | 8.1% | ₹11.0L | 7.4 yrs |
-| 6 | Marketing | 5,698 | 7.4% | ₹5.4L | 4.7 yrs |
-| 7 | Banking | 5,640 | 7.3% | ₹6.0L | 4.8 yrs |
-| 8 | Communication | 5,045 | 6.6% | ₹3.7L | 3.1 yrs |
-| 9 | Project Management | 4,876 | 6.3% | ₹13.9L | 7.8 yrs |
-| 10 | Recruitment | 4,609 | 6.0% | ₹5.7L | 5.1 yrs |
+| 1 | Sales | 15,440 | 20.1% | ₹5.2L | 4.6 yrs |
+| 2 | Customer Service | 8,165 | 10.6% | ₹3.4L | 3.3 yrs |
+| 3 | Operations Management | 6,699 | 8.7% | ₹7.7L | 6.1 yrs |
+| 4 | Business Development | 6,413 | 8.3% | ₹5.8L | 4.7 yrs |
+| 5 | SAP | 6,209 | 8.1% | ₹10.9L | 7.4 yrs |
+| 6 | Marketing | 5,696 | 7.4% | ₹5.4L | 4.7 yrs |
+| 7 | Banking | 5,635 | 7.3% | ₹6.0L | 4.8 yrs |
+| 8 | Communication | 5,054 | 6.6% | ₹3.7L | 3.1 yrs |
+| 9 | Project Management | 4,896 | 6.4% | ₹13.8L | 7.8 yrs |
+| 10 | Recruitment | 4,578 | 6.0% | ₹5.7L | 5.1 yrs |
 
 The top ten skills account for **38% of all skill mentions** across 138 distinct skills. Demand is concentrated rather than spread evenly, which is the practical takeaway for a student deciding what to learn: a short list covers most of the market.
 
@@ -35,9 +35,9 @@ The top ten skills account for **38% of all skill mentions** across 138 distinct
 |-------|----------------------|------------|--------------------|
 | NLP | 49 | ₹25.6L | +239.6% |
 | Generative AI | 115 | ₹25.1L | +231.8% |
-| PyTorch | 32 | ₹23.3L | +208.5% |
+| PyTorch | 32 | ₹23.3L | +208.4% |
 | TensorFlow | 41 | ₹22.6L | +199.3% |
-| Go | 71 | ₹22.4L | +196.2% |
+| Go | 71 | ₹22.4L | +196.1% |
 
 **NLP** pays the most on average yet ranks #86 by demand. The pattern to carry into the conclusion is that volume and price are different questions: the common skills get you shortlisted, the scarce ones get you paid. Each figure here rests on at least 30 salary-disclosing postings, so the ranking is not a single outlier.
 
@@ -45,14 +45,14 @@ The top ten skills account for **38% of all skill mentions** across 138 distinct
 
 | City | Postings | % | Avg salary | Median salary | Companies |
 |------|----------|---|------------|---------------|-----------|
-| Bengaluru | 15,676 | 17.8% | ₹8.8L | ₹4.6L | 3,456 |
-| Hyderabad | 11,091 | 12.6% | ₹10.0L | ₹5.5L | 2,571 |
-| Pune | 8,190 | 9.3% | ₹8.3L | ₹5.0L | 2,383 |
-| Chennai | 5,990 | 6.8% | ₹7.4L | ₹4.0L | 1,974 |
-| Mumbai | 5,907 | 6.7% | ₹6.3L | ₹4.0L | 1,851 |
-| Gurgaon | 4,908 | 5.6% | ₹7.6L | ₹4.5L | 1,718 |
-| Noida | 4,798 | 5.4% | ₹6.3L | ₹4.1L | 1,801 |
-| Ahmedabad | 2,383 | 2.7% | ₹5.6L | ₹3.6L | 1,091 |
+| Bengaluru | 15,648 | 17.8% | ₹8.8L | ₹4.6L | 3,456 |
+| Hyderabad | 11,074 | 12.6% | ₹10.0L | ₹5.5L | 2,571 |
+| Pune | 8,187 | 9.3% | ₹8.3L | ₹5.0L | 2,383 |
+| Mumbai | 6,671 | 7.6% | ₹6.3L | ₹4.0L | 2,111 |
+| Chennai | 5,985 | 6.8% | ₹7.4L | ₹4.0L | 1,974 |
+| Gurgaon | 4,904 | 5.6% | ₹7.6L | ₹4.5L | 1,717 |
+| Noida | 4,796 | 5.4% | ₹6.3L | ₹4.1L | 1,801 |
+| Ahmedabad | 2,382 | 2.7% | ₹5.6L | ₹3.6L | 1,090 |
 
 **Bengaluru** leads with 17.8% of all postings, and the top three cities together hold **40%** of the market. 
 The highest average pay is in **Remote** (₹10.1L), not in the city with the most openings, so volume and pay separate here too. This ranking counts only places with at least 200 salary-disclosing postings; without that floor a town with two disclosed salaries tops the table on a single outlier.
@@ -61,11 +61,11 @@ The highest average pay is in **Remote** (₹10.1L), not in the city with the mo
 
 | Experience band | Postings | Median salary | P25 | P75 | Skills asked |
 |-----------------|----------|---------------|-----|-----|--------------|
-| 0-1 (Fresher) | 2,547 | ₹2.2L | ₹1.6L | ₹3.0L | 1.8 |
-| 1-3 (Junior) | 16,734 | ₹3.0L | ₹2.2L | ₹3.8L | 1.8 |
-| 3-6 (Mid) | 31,129 | ₹4.2L | ₹3.2L | ₹5.9L | 2.0 |
-| 6-10 (Senior) | 24,650 | ₹10.0L | ₹6.0L | ₹16.0L | 2.4 |
-| 10+ (Lead/Principal) | 11,051 | ₹17.0L | ₹10.5L | ₹25.0L | 2.2 |
+| 0-1 (Fresher) | 2,546 | ₹2.2L | ₹1.6L | ₹3.0L | 1.8 |
+| 1-3 (Junior) | 16,727 | ₹3.0L | ₹2.2L | ₹3.8L | 1.8 |
+| 3-6 (Mid) | 31,097 | ₹4.2L | ₹3.2L | ₹5.9L | 2.0 |
+| 6-10 (Senior) | 24,614 | ₹10.0L | ₹6.0L | ₹16.0L | 2.4 |
+| 10+ (Lead/Principal) | 11,045 | ₹17.0L | ₹10.5L | ₹25.0L | 2.2 |
 
 Median pay moves from **₹2.2L** in the 0-1 (Fresher) band to **₹17.0L** in the 10+ (Lead/Principal) band, roughly **7.6x**. The interquartile range widens along the way, which says experience alone explains less at senior level: the same years of experience can mean very different pay. That is a useful warning for the week-3 model, which should not be expected to predict senior salaries as tightly as junior ones.
 
@@ -77,7 +77,7 @@ Median pay moves from **₹2.2L** in the 0-1 (Fresher) band to **₹17.0L** in t
 | Engineering Manager | 31 | ₹31.2L | ₹16.0L | ₹32.5L | 10.0 yrs |
 | Lead Data Engineer | 25 | ₹30.0L | ₹25.5L | ₹45.0L | 9.3 yrs |
 | Data Architect | 41 | ₹24.0L | ₹21.2L | ₹31.2L | 11.0 yrs |
-| Senior Product Manager | 25 | ₹27.5L | ₹27.5L | ₹27.5L | 7.8 yrs |
+| Senior Product Manager | 26 | ₹27.5L | ₹27.5L | ₹27.5L | 7.8 yrs |
 | Java Lead | 21 | ₹27.5L | ₹20.0L | ₹33.8L | 9.3 yrs |
 | Data Solution Architect | 38 | ₹25.0L | ₹25.0L | ₹25.0L | 14.8 yrs |
 | Technical Architect | 29 | ₹30.0L | ₹12.0L | ₹32.5L | 13.2 yrs |
