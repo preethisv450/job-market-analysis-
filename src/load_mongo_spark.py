@@ -133,7 +133,9 @@ def csv_frame(spark: SparkSession, path: Path) -> DataFrame:
 def mr_frame(spark: SparkSession, hdfs_dir: str, key_cols: list[str]) -> DataFrame:
     schema = T.StructType([T.StructField(c, T.StringType()) for c in key_cols]
                           + [T.StructField("posting_count", T.LongType())])
-    return spark.read.csv(f"hdfs://{hdfs_dir}", sep="\t", schema=schema, quote="")
+    # Biggest first, like every other result table: the reducers' part files are in key order.
+    return (spark.read.csv(f"hdfs://{hdfs_dir}", sep="\t", schema=schema, quote="")
+                 .orderBy(F.desc("posting_count"), *key_cols))
 
 
 def main() -> int:
@@ -175,8 +177,10 @@ def main() -> int:
         sources[name] = (mr_frame(spark, d, keys), "MapReduce (D6-D7)", d)
     for d, name in SPARK_TABLES.items():
         sources[name] = (spark.read.parquet(f"hdfs://{d}"), "Spark (D8)", d)
-    for path in sorted(RESULTS_DIR.glob("res_*.csv")):
-        name = path.stem[4:]
+    # Every CSV in out/results, as src/load_results.py does: res_* tables lose the prefix,
+    # others (Preethi's skill_nodes.csv, skill_edges.csv, ...) keep their name.
+    for path in sorted(RESULTS_DIR.glob("*.csv")):
+        name = path.stem[4:] if path.stem.startswith("res_") else path.stem
         if name in sources:
             continue  # location_salary: loaded from its Parquet, which keeps the types
         sources[name] = (csv_frame(spark, path), "Spark SQL (Preethi's D6-D8 queries)",
@@ -189,7 +193,11 @@ def main() -> int:
         df = df.cache()
         n = df.count()
         t0 = time.time()
-        (df.withColumn("_loaded_at", F.lit(loaded_at).cast("timestamp"))
+        # One writer, in the source table's order. MongoDB returns documents in the order they
+        # were stored when a reader does not sort, and the dashboard's tables do not: a parallel
+        # write interleaves partitions, which put 9-posting towns above Bengaluru (found in D10).
+        # coalesce(1) keeps the order and costs nothing at these sizes (the largest is 72k rows).
+        (df.coalesce(1).withColumn("_loaded_at", F.lit(loaded_at).cast("timestamp"))
            .write.format("mongodb").mode("overwrite")
            .option("database", args.db).option("collection", name).save())
         stats[name] = {"rows": n, "seconds": time.time() - t0, "origin": origin, "path": path,
@@ -362,8 +370,12 @@ def build_doc(stats, examples, checks, ok, run, refresh, server_version, args, l
     a("  .write.format(\"mongodb\").mode(\"overwrite\")")
     a("  .option(\"database\", \"jobmarket\").option(\"collection\", name).save()")
     a("```\n")
-    a("Each executor opens its own connection and inserts its partition's rows in batches, so the "
-      "write is parallel like any other Spark output. `overwrite` drops the collection first. The "
+    a("The connector inserts rows in batches over one connection per partition; `overwrite` drops "
+      "the collection first. Each table is written as **one partition, in its ranked order**: MongoDB "
+      "returns documents in the order they were stored when a reader does not sort, and the dashboard's "
+      "tables do not sort, so a parallel write that interleaved partitions put 9-posting towns at the "
+      "top of the city table (found when checking the dashboard in D10). The largest collection is "
+      "72k documents, so one writer costs nothing. The "
       "connector only reads and writes documents, so the indexes and the `meta` document go through "
       "the MongoDB Java driver it ships with, called from the Spark driver.\n")
 
