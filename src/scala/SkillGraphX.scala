@@ -56,8 +56,16 @@ object SkillGraphX {
       .select($"job_id", $"skills")
       .filter(size($"skills") > 1)
 
-    val skillLists: RDD[Array[String]] = postings.rdd.map { row =>
-      row.getAs[Seq[String]]("skills").distinct.sorted.toArray
+    // Seq, not Array. In Scala 2.13 Array is not IterableOnce, so
+    // flatMap(identity) on an RDD[Array[String]] does not compile. Seq keeps
+    // .indices, .length and apply(i) working exactly the same below.
+    val skillLists: RDD[Seq[String]] = postings.rdd.map { row =>
+      // Spark hands back an array column as scala.collection.mutable.ArraySeq,
+      // which in Scala 2.13 is NOT scala.collection.immutable.Seq - and plain
+      // "Seq" means the immutable one. Asking for Seq[String] here compiles
+      // but throws ClassCastException on the first row. Ask for the general
+      // collection.Seq and convert to an immutable List.
+      row.getAs[scala.collection.Seq[String]]("skills").toList.distinct.sorted
     }
     skillLists.cache()
 
