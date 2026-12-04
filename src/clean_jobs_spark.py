@@ -1,20 +1,24 @@
 """
-D5 — PySpark cleaning job: raw CSV in HDFS -> cleaned Parquet for Hive.
+D4-D5 — PySpark cleaning job: raw CSV in HDFS -> cleaned Parquet for Hive.
 
-This is the job that applies the D4 parsing rules and the D5 skills dictionary
-at scale. It is the single place where raw text becomes numbers, so Hive, the
-MLlib model and the dashboard all agree on what a row means.
+D4 (`clean()`): trim text and null out placeholders, drop untitled rows,
+remove identical rows and re-posts, make job_id unique, apply the D4 salary
+and experience parsing rules, standardise titles, cities and companies.
+D5 (`main()`): canonical skills from the skills dictionary, write Parquet.
 
-Local test (what you run first, on the sample CSV):
-    spark-submit --master local[*] src/clean_jobs_spark.py \
+It is the single place where raw text becomes numbers, so Hive, the MLlib
+model and the dashboard all agree on what a row means. `src/clean_audit.py`
+runs the same `clean()` and checks every step (D4 evidence).
+
+Local test:
+    spark-submit --master "local[*]" src/clean_jobs_spark.py \
         --input data/raw/jobs.csv --output out/jobs_clean --local
 
-On the cluster, reading from and writing to HDFS:
-    spark-submit --master yarn --deploy-mode client \
-        --num-executors 4 --executor-memory 2G \
-        --py-files src/parse_rules.py,src/skills.py,src/config.py \
+On the cluster (source cluster/env.sh first), from the original file D2
+landed in HDFS, which keeps titles with line breaks intact:
+    spark-submit --py-files src/parse_rules.py,src/skills.py,src/config.py \
         src/clean_jobs_spark.py \
-        --input hdfs:///user/hive/warehouse/jobs_raw \
+        --input hdfs:///data/jobmarket/landing/jobs.csv \
         --output hdfs:///user/hive/warehouse/jobs_clean
 
 --py-files matters: without it the executors cannot import parse_rules and the
@@ -25,7 +29,7 @@ from __future__ import annotations
 
 import argparse
 
-from pyspark.sql import SparkSession, functions as F, types as T
+from pyspark.sql import DataFrame, SparkSession, Window, functions as F, types as T
 
 from config import C, resolve_columns
 from parse_rules import parse_salary, parse_experience, experience_band
@@ -78,16 +82,22 @@ def band_udf(exp_mid):
 # produces one row per typo.
 # ---------------------------------------------------------------------------
 
+# The optional dot sits AFTER the word boundary. With `\bsr\.?\b` the regex
+# cannot end on "." before a space (no boundary there), so it backtracks, matches
+# "sr" alone and leaves "Senior. Software Engineer" (D4 audit found 45 such rows).
 TITLE_REPLACEMENTS = [
-    (r"\bsr\.?\b", "senior"),
-    (r"\bjr\.?\b", "junior"),
-    (r"\bassoc\.?\b", "associate"),
-    (r"\bmgr\.?\b", "manager"),
+    (r"\bsr\b\.?", "senior"),
+    (r"\bjr\b\.?", "junior"),
+    (r"\bassoc\b\.?", "associate"),
+    (r"\bmgr\b\.?", "manager"),
     (r"\bdev\b", "developer"),
-    (r"\bengg?\.?\b", "engineer"),
+    (r"\bengg?\b\.?", "engineer"),
     (r"\bi{2,3}\b", ""),       # trailing II / III level markers
     (r"[-_/]+", " "),
     (r"[^a-z0-9+#. ]+", " "),
+    # Dots are kept inside tokens (".net", "vue.js", "4.3 lpa", "b.tech") but a
+    # dot before a space or the end is sentence punctuation: "Key Accounts Manager."
+    (r"\.+(?=\s|$)", ""),
     (r"\s+", " "),
 ]
 
@@ -110,7 +120,7 @@ def first_city(col):
         F.when(city.isin("Bangalore", "Bengaluru", "Bangalore City"), F.lit("Bengaluru"))
         .when(city.isin("Delhi", "New Delhi", "Delhi Ncr", "Ncr"), F.lit("Delhi NCR"))
         .when(city.isin("Gurugram", "Gurgaon"), F.lit("Gurgaon"))
-        .when(city.isin("Bombay", "Mumbai"), F.lit("Mumbai"))
+        .when(city.isin("Bombay", "Mumbai", "Mumbai Suburban", "Mumbai City"), F.lit("Mumbai"))
         .when(city.isin("Madras", "Chennai"), F.lit("Chennai"))
         .when(city.isin("Calcutta", "Kolkata"), F.lit("Kolkata"))
         .when(city.isin("Trivandrum", "Thiruvananthapuram"), F.lit("Thiruvananthapuram"))
@@ -119,28 +129,55 @@ def first_city(col):
     )
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--input", required=True, help="raw CSV path or HDFS dir")
-    ap.add_argument("--output", required=True, help="Parquet output dir")
-    ap.add_argument("--local", action="store_true", help="run with a local master")
-    ap.add_argument("--partitions", type=int, default=8, help="output file count")
-    args = ap.parse_args()
+# ---------------------------------------------------------------------------
+# D4 cleaning helpers.
+# ---------------------------------------------------------------------------
 
-    builder = SparkSession.builder.appName("JobMarket-Clean-D5")
-    if args.local:
-        builder = builder.master("local[*]")
-    spark = builder.getOrCreate()
-    spark.sparkContext.setLogLevel("WARN")
+# Values that mean "nothing here" but are not empty. The dataset has company
+# names "NA" (4 rows) and "." (2 rows); left alone they become real companies.
+PLACEHOLDERS = ["", "NA", "N/A", "NULL", "NONE", "NIL", "-", "."]
 
-    # Ship the helper modules to the executors. Without this the UDFs fail with
-    # ModuleNotFoundError on the first task, because the executor JVMs start a
-    # fresh Python process that has never seen this repo. Doing it here means
-    # the job works whether or not you remembered --py-files.
+
+def blank_to_null(col):
+    """Trim, and turn blanks and placeholder text into a real NULL."""
+    trimmed = F.trim(col)
+    return F.when(trimmed.isNull() | F.upper(trimmed).isin(*PLACEHOLDERS), F.lit(None)).otherwise(trimmed)
+
+
+def match_key(col):
+    """Case- and whitespace-insensitive form of a text column, for duplicate matching."""
+    return F.coalesce(F.lower(F.regexp_replace(F.trim(col), r"\s+", " ")), F.lit(""))
+
+
+# Columns that identify one vacancy. Two rows that agree on all of these are
+# the same job re-posted, even if the job board gave them different IDs.
+REPOST_KEY = ["job_title", "company", "location", "experience_raw", "salary_raw"]
+
+
+def read_raw(spark: SparkSession, path: str) -> DataFrame:
+    """The raw CSV exactly as D3 reads it: quoted fields may span lines."""
+    return (
+        spark.read.option("header", True)
+        .option("multiLine", True)
+        .option("escape", '"')
+        .option("mode", "PERMISSIVE")
+        .csv(path)
+    )
+
+
+def ship_helpers(spark: SparkSession) -> None:
+    """
+    Ship the helper modules to the executors. Without this the UDFs fail with
+    ModuleNotFoundError on the first task, because the executor JVMs start a
+    fresh Python process that has never seen this repo. Doing it here means
+    the job works whether or not you remembered --py-files.
+    """
     import os as _os
 
     _here = _os.path.dirname(_os.path.abspath(__file__))
-    for _module in ("config.py", "parse_rules.py", "skills.py"):
+    # clean_jobs_spark.py itself too: when clean_audit.py imports clean(), the
+    # UDFs are pickled by module name and the executors must be able to import it.
+    for _module in ("config.py", "parse_rules.py", "skills.py", "clean_jobs_spark.py"):
         _path = _os.path.join(_here, _module)
         if _os.path.exists(_path):
             try:
@@ -148,15 +185,14 @@ def main() -> None:
             except Exception as exc:  # already shipped via --py-files
                 print(f"note: addPyFile({_module}) skipped - {exc}")
 
-    print(f"Reading {args.input}")
-    raw = (
-        spark.read.option("header", True)
-        .option("multiLine", True)
-        .option("escape", '"')
-        .option("mode", "PERMISSIVE")
-        .csv(args.input)
-    )
 
+def clean(raw: DataFrame) -> tuple[DataFrame, dict]:
+    """
+    D4: raw postings -> one clean row per vacancy. Returns the cleaned
+    DataFrame (not yet written anywhere) and the row counts after each step.
+
+    Cache `raw` before calling: the step counts each re-read it.
+    """
     cols = resolve_columns(raw.columns)
     missing = [k for k in (C.TITLE, C.SKILLS_RAW) if k not in cols]
     if missing:
@@ -165,48 +201,63 @@ def main() -> None:
             "Add the header to COLUMN_ALIASES in src/config.py."
         )
 
-    rows_in = raw.count()
-    print(f"Rows in: {rows_in:,}")
+    stats = {"rows_in": raw.count()}
 
     def col_or_null(key):
         return F.col(f"`{cols[key]}`") if key in cols else F.lit(None).cast("string")
 
+    # ---- Step 0: trim text; placeholders and blanks become NULL ----
     df = raw.select(
-        col_or_null(C.JOB_ID).alias("job_id_src"),
-        F.trim(col_or_null(C.TITLE)).alias("job_title"),
-        F.trim(col_or_null(C.COMPANY)).alias("company"),
-        F.trim(col_or_null(C.LOCATION)).alias("location"),
-        col_or_null(C.INDUSTRY).alias("industry"),
-        col_or_null(C.FUNCTIONAL_AREA).alias("functional_area"),
-        col_or_null(C.ROLE_CATEGORY).alias("role_category"),
+        F.trim(col_or_null(C.JOB_ID)).alias("job_id_src"),
+        blank_to_null(col_or_null(C.TITLE)).alias("job_title"),
+        blank_to_null(col_or_null(C.COMPANY)).alias("company"),
+        blank_to_null(col_or_null(C.LOCATION)).alias("location"),
+        blank_to_null(col_or_null(C.INDUSTRY)).alias("industry"),
+        blank_to_null(col_or_null(C.FUNCTIONAL_AREA)).alias("functional_area"),
+        blank_to_null(col_or_null(C.ROLE_CATEGORY)).alias("role_category"),
         col_or_null(C.POSTED_DATE).alias("posted_raw"),
-        col_or_null(C.SALARY_RAW).alias("salary_raw"),
-        col_or_null(C.EXPERIENCE_RAW).alias("experience_raw"),
-        col_or_null(C.SKILLS_RAW).alias("skills_raw"),
+        blank_to_null(col_or_null(C.SALARY_RAW)).alias("salary_raw"),
+        blank_to_null(col_or_null(C.EXPERIENCE_RAW)).alias("experience_raw"),
+        blank_to_null(col_or_null(C.SKILLS_RAW)).alias("skills_raw"),
     )
 
     # ---- Step 1: drop rows with no title, they carry no analytic value ----
-    df = df.filter(F.col("job_title").isNotNull() & (F.trim(F.col("job_title")) != ""))
-    after_title = df.count()
+    df = df.filter(F.col("job_title").isNotNull())
+    stats["after_title"] = df.count()
 
     # ---- Step 2: de-duplicate ----
     # Byte-identical rows first, then genuine re-posts of the same vacancy.
+    # Re-posts are matched ignoring case and spacing: "SENIOR SOFTWARE ENGINEER"
+    # and "Senior Software Engineer" at the same company, city and pay are one
+    # job (80 rows in this dataset that an exact-text match misses). The row
+    # with the smallest source ID is kept, so every run keeps the same one.
     df = df.dropDuplicates()
-    after_exact = df.count()
-    df = df.dropDuplicates(["job_title", "company", "location", "experience_raw", "salary_raw"])
-    after_repost = df.count()
+    stats["after_exact"] = df.count()
+    keys = [match_key(F.col(c)).alias(f"_k_{c}") for c in REPOST_KEY]
+    first = Window.partitionBy(*[f"_k_{c}" for c in REPOST_KEY]).orderBy(
+        F.col("job_id_src").asc_nulls_last(), *[F.col(c).asc_nulls_last() for c in REPOST_KEY])
+    df = (df.select("*", *keys)
+            .withColumn("_rn", F.row_number().over(first))
+            .filter("_rn = 1")
+            .drop("_rn", *[f"_k_{c}" for c in REPOST_KEY]))
+    stats["after_repost"] = df.count()
 
-    # ---- Step 3: stable surrogate key ----
+    # ---- Step 3: stable key, unique per row ----
     df = df.withColumn(
         "job_id",
-        F.when(F.col("job_id_src").isNotNull() & (F.trim(F.col("job_id_src")) != ""),
-               F.col("job_id_src"))
+        F.when(F.col("job_id_src").isNotNull() & (F.col("job_id_src") != ""), F.col("job_id_src"))
         .otherwise(F.sha2(F.concat_ws("||",
                                       F.coalesce(F.col("job_title"), F.lit("")),
                                       F.coalesce(F.col("company"), F.lit("")),
                                       F.coalesce(F.col("location"), F.lit("")),
                                       F.coalesce(F.col("salary_raw"), F.lit(""))), 256)),
     ).drop("job_id_src")
+    # A few source IDs label two slightly different rows (an edited re-post).
+    # MongoDB and every join downstream need one row per ID: keep the first.
+    by_id = Window.partitionBy("job_id").orderBy(*[F.col(c).asc_nulls_last() for c in REPOST_KEY])
+    df = (df.withColumn("_rn", F.row_number().over(by_id))
+            .filter("_rn = 1").drop("_rn"))
+    stats["after_id"] = df.count()
 
     # ---- Step 4: apply the D4 parsing rules ----
     df = (
@@ -237,7 +288,7 @@ def main() -> None:
     df = (
         df.withColumn("job_title_norm", normalise_title(F.col("job_title")))
           .withColumn("city", first_city(F.col("location")))
-          .withColumn("company", F.initcap(F.trim(F.col("company"))))
+          .withColumn("company", F.initcap(F.col("company")))
           .withColumn(
               "posted_date",
               F.coalesce(
@@ -257,6 +308,28 @@ def main() -> None:
         "experience_raw", "exp_min", "exp_max", "exp_mid", "exp_flag", "exp_band",
         "skills", "skill_count",
     )
+    return final, stats
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", required=True, help="raw CSV path or HDFS dir")
+    ap.add_argument("--output", required=True, help="Parquet output dir")
+    ap.add_argument("--local", action="store_true", help="run with a local master")
+    ap.add_argument("--partitions", type=int, default=8, help="output file count")
+    args = ap.parse_args()
+
+    builder = SparkSession.builder.appName("JobMarket-Clean-D5")
+    if args.local:
+        builder = builder.master("local[*]")
+    spark = builder.getOrCreate()
+    spark.sparkContext.setLogLevel("WARN")
+    ship_helpers(spark)
+
+    print(f"Reading {args.input}")
+    raw = read_raw(spark, args.input).cache()
+    final, s = clean(raw)
+    print(f"Rows in: {s['rows_in']:,}")
 
     print(f"Writing Parquet to {args.output}")
     (final.repartition(args.partitions)
@@ -264,19 +337,21 @@ def main() -> None:
           .parquet(args.output))
 
     # ---- Step 7: the numbers that go in the D5 hand-off note ----
-    rows_out = final.count()
-    with_salary = final.filter(F.col("salary_mid").isNotNull()).count()
-    with_skills = final.filter(F.col("skill_count") > 0).count()
-    avg_skills = final.agg(F.avg("skill_count")).collect()[0][0] or 0
-    cities = final.select("city").distinct().count()
+    written = spark.read.parquet(args.output)
+    rows_out = written.count()
+    with_salary = written.filter(F.col("salary_mid").isNotNull()).count()
+    with_skills = written.filter(F.col("skill_count") > 0).count()
+    avg_skills = written.agg(F.avg("skill_count")).collect()[0][0] or 0
+    cities = written.select("city").distinct().count()
 
     print("\n" + "=" * 62)
     print("D5 CLEANING SUMMARY")
     print("=" * 62)
-    print(f"  rows read                      {rows_in:,}")
-    print(f"  dropped: no job title          {rows_in - after_title:,}")
-    print(f"  dropped: identical rows        {after_title - after_exact:,}")
-    print(f"  dropped: duplicate re-posts    {after_exact - after_repost:,}")
+    print(f"  rows read                      {s['rows_in']:,}")
+    print(f"  dropped: no job title          {s['rows_in'] - s['after_title']:,}")
+    print(f"  dropped: identical rows        {s['after_title'] - s['after_exact']:,}")
+    print(f"  dropped: duplicate re-posts    {s['after_exact'] - s['after_repost']:,}")
+    print(f"  dropped: repeated job ID       {s['after_repost'] - s['after_id']:,}")
     print(f"  rows written                   {rows_out:,}")
     print(f"  with a usable salary           {with_salary:,} ({with_salary / max(rows_out,1) * 100:.1f}%)")
     print(f"  with at least one skill        {with_skills:,} ({with_skills / max(rows_out,1) * 100:.1f}%)")
