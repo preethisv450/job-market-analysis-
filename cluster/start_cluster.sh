@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start HDFS (NameNode, DataNode) and YARN (ResourceManager, NodeManager).
+# Start HDFS (NameNode, DataNode), YARN (ResourceManager, NodeManager) and MongoDB.
 #
 #     bash cluster/start_cluster.sh
 #
@@ -32,6 +32,22 @@ start yarn nodemanager NodeManager
 echo "History"
 start mapred historyserver JobHistoryServer
 
+echo "MongoDB"
+MONGO_PID="$HADOOP_PID_DIR/mongod.pid"
+if [[ ! -x "$MONGO_HOME/bin/mongod" ]]; then
+  echo "  not installed (needed from D9): bash cluster/setup_cluster.sh"
+elif [[ -f "$MONGO_PID" ]] && kill -0 "$(cat "$MONGO_PID")" 2>/dev/null; then
+  echo "  mongod already running"
+else
+  mkdir -p "$BIGDATA_HOME/data/mongodb" "$BIGDATA_HOME/logs/mongodb"
+  # Listens on this machine only. The cache is capped at 1 GB: by default
+  # WiredTiger takes half the RAM, which YARN's containers need.
+  "$MONGO_HOME/bin/mongod" --dbpath "$BIGDATA_HOME/data/mongodb" \
+      --bind_ip 127.0.0.1 --port 27017 --wiredTigerCacheSizeGB 1 \
+      --logpath "$BIGDATA_HOME/logs/mongodb/mongod.log" --logappend \
+      --pidfilepath "$MONGO_PID" --fork >/dev/null && echo "  started mongod"
+fi
+
 echo
 echo "Waiting for HDFS to leave safe mode..."
 hdfs dfsadmin -safemode wait >/dev/null
@@ -41,8 +57,10 @@ hdfs dfs -chmod 1777 /tmp
 
 echo
 jps | grep -vE 'Jps|^$' | sort -k2
+[[ -f "$MONGO_PID" ]] && kill -0 "$(cat "$MONGO_PID")" 2>/dev/null && echo "$(cat "$MONGO_PID") mongod"
 echo
 echo "Web UIs:"
 echo "  HDFS NameNode      http://localhost:9870"
 echo "  YARN ResourceMgr   http://localhost:8088"
 echo "  MR Job History     http://localhost:19888"
+echo "  MongoDB            $MONGO_URI  (database jobmarket)"
