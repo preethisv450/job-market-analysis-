@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <!--
+    One DataNode, so one replica is the only value that leaves no block
+    under-replicated. On a 3-node cluster this would be 3. D2 shows how to
+    raise it per file with `hdfs dfs -setrep` and what fsck reports.
+  -->
+  <property>
+    <name>dfs.replication</name>
+    <value>1</value>
+  </property>
+  <property>
+    <name>dfs.blocksize</name>
+    <value>134217728</value>
+    <description>128 MB, the Hadoop default, stated explicitly for the report.</description>
+  </property>
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file://@BIGDATA_HOME@/data/namenode</value>
+  </property>
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file://@BIGDATA_HOME@/data/datanode</value>
+  </property>
+  <!-- Course cluster on a laptop: permission checks only get in the way of Hive and Spark. -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+</configuration>
