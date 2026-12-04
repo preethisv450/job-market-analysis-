@@ -146,6 +146,8 @@ import `parse_rules` and the job fails on its first task.
 | `src/make_sample_data.py` | — | Generates realistic test data. |
 | `src/make_data_dictionary.py` | D1 | Writes the data dictionary. |
 | `src/profile_data.py` | D2 | Missing values, duplicates, salary and experience formats. |
+| `src/hdfs_load.py` | D2 | Pragna: raw CSV and Hive-safe copy into HDFS, verified, blocks and replication report. |
+| `src/spark_read_check.py` | D3 | Pragna: Spark on YARN reads both HDFS copies; schema and row-count checks. |
 | `src/hive_ddl.sql` | D3, D5 | External tables over raw CSV and cleaned Parquet, with row-count checks. |
 | `src/parse_rules.py` | D4 | Salary and experience parsing rules. |
 | `src/test_parse_rules.py` | D4 | 37 assertions over those rules. |
