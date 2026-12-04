@@ -70,6 +70,25 @@ CATEGORICAL = ["city", "industry", "job_title_norm", "exp_band"]
 NUMERIC = ["exp_mid", "skill_count"]
 
 
+def collapse_rare_categories(df, column: str, max_levels: int):
+    """Keep the top `max_levels` values of a column, relabel the rest "Other"."""
+    top = [
+        r[column]
+        for r in (
+            df.groupBy(column).count().orderBy(F.col("count").desc())
+            .limit(max_levels).select(column).collect()
+        )
+        if r[column] is not None
+    ]
+    kept, total = df.filter(F.col(column).isin(top)).count(), df.count()
+    print(f"  {column}: kept top {len(top):,} levels, covering "
+          f"{kept / max(total, 1) * 100:.1f}% of rows; rest -> 'Other'")
+    return df.withColumn(
+        column,
+        F.when(F.col(column).isin(top), F.col(column)).otherwise(F.lit("Other")),
+    )
+
+
 def build_pipeline_stages(df, use_skills: bool, max_skill_features: int):
     """Assemble the feature pipeline, skipping columns this dataset lacks."""
     stages = []
@@ -171,6 +190,10 @@ def main() -> None:
     ap.add_argument("--no-log-target", action="store_true", help="train on raw rupees")
     ap.add_argument("--no-skills", action="store_true", help="drop skill features")
     ap.add_argument("--max-skill-features", type=int, default=300)
+    ap.add_argument("--max-categories", type=int, default=300,
+                    help="cap the levels of each categorical feature")
+    ap.add_argument("--driver-memory", default="4g",
+                    help="JVM heap for local runs, e.g. 4g or 6g")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--local", action="store_true")
     ap.add_argument("--out", default=str(REPO_ROOT / "out"))
@@ -179,9 +202,16 @@ def main() -> None:
     log_target = not args.no_log_target
     wanted = [m.strip().lower() for m in args.models.split(",") if m.strip()]
 
+    import os as _os
+
+    if args.local:
+        _os.environ["PYSPARK_SUBMIT_ARGS"] = (
+            f"--driver-memory {args.driver_memory} pyspark-shell"
+        )
+
     builder = SparkSession.builder.appName("JobMarket-Salary-D11toD13")
     if args.local:
-        builder = builder.master("local[*]").config("spark.driver.memory", "4g")
+        builder = builder.master("local[*]")
     spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("ERROR")
 
@@ -208,6 +238,16 @@ def main() -> None:
             f"Only {usable} rows have a salary. Too few to train or trust. "
             "Check the D4 parsing rules against the real salary column first."
         )
+
+    print("\nCapping categorical levels:")
+    for _cat in CATEGORICAL:
+        if _cat in data.columns:
+            _n = data.select(_cat).distinct().count()
+            if _n > args.max_categories:
+                data = collapse_rare_categories(data, _cat, args.max_categories)
+            else:
+                print(f"  {_cat}: {_n:,} levels, under the cap, left as is")
+    data = data.cache()
 
     label_col = "label_value"
     if log_target:
