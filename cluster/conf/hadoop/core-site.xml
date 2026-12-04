@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!-- Single-node (pseudo-distributed) cluster. @BIGDATA_HOME@ is filled in by setup_cluster.sh. -->
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://localhost:9000</value>
+    <description>Every hdfs:/// path in the project resolves to this NameNode.</description>
+  </property>
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>@BIGDATA_HOME@/data/tmp</value>
+  </property>
+  <!-- Lets Hive (Preethi) and the Spark jobs impersonate the local user without Kerberos. -->
+  <property>
+    <name>hadoop.proxyuser.@USER@.hosts</name>
+    <value>*</value>
+  </property>
+  <property>
+    <name>hadoop.proxyuser.@USER@.groups</name>
+    <value>*</value>
+  </property>
+</configuration>
