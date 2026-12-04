@@ -79,6 +79,10 @@ def steps(run: Path, quick: bool) -> list[dict]:
          "cmd": ["spark-submit", "src/ml_features.py", "--doc", str(run / "d11.md"),
                  "--sample", str(run / "ml_features_sample.csv"),
                  "--manifest", str(run / "ml_feature_manifest.json")]},
+        {"id": "d12", "day": "D12", "what": "Fit and save the ML feature pipeline",
+         "engine": "Spark ML on YARN",
+         "cmd": ["spark-submit", "src/ml_pipeline.py", "--doc", str(run / "d12.md"),
+                 "--manifest", str(run / "ml_feature_manifest.json")]},
     ]
 
 
