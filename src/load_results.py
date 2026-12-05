@@ -38,6 +38,12 @@ def coerce(key: str, value: str):
     """Turn CSV strings into numbers where the column name says they are numbers."""
     if value is None or value == "":
         return None
+    # Spark writes booleans to CSV as True/False; keep them booleans, so the
+    # dashboard can filter on them (location_salary.reliable, D8).
+    if value in ("True", "true"):
+        return True
+    if value in ("False", "false"):
+        return False
     lowered = key.lower()
     if any(hint in lowered for hint in NUMERIC_HINTS):
         try:
