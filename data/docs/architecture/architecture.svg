@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1880" height="1080" viewBox="0 0 1880 1080" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<rect width="1880" height="1080" fill="#ffffff"/>
+<text x="30" y="36" font-size="22" font-weight="bold" fill="#222">Job Market &amp; Skill Demand Analytics — pipeline architecture</text>
+<path d="M220,205 L270,205" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M490,205 L540,205" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M760,205 L810,205" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1040,205 L1070,205 L1070,168 L1100,168" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1040,205 L1070,205 L1070,276 L1100,276" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1040,205 L1070,205 L1070,395 L1100,395" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1040,205 L1070,205 L1070,518 L1100,518" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1350,168 L1400,168" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1350,276 L1400,276" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1350,395 L1400,395" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1350,518 L1400,518" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1580,345 L1600,345 L1600,275 L1620,275" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1735,430 L1735,450" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M220,695 L270,695" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M490,695 L540,695" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1040,695 L1600,695 L1600,390 L1620,390" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1100,395 L1086,395 L1086,600 L980,600 L980,630" fill="none" stroke="#444" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<rect x="20" y="56" width="1840" height="44" rx="8" fill="#ffffff" stroke="#999999" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="32" y="76" font-size="13" font-weight="bold" fill="#222">run_pipeline.sh (D10): every step below in order, each day&#x27;s own script, a failed step or check stops the run; results fingerprinted, timings in out/pipeline/</text>
+<rect x="30" y="150" width="190" height="110" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="125.0" y="172" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Raw dataset</text>
+<text x="125.0" y="192.0" font-size="11.5" fill="#333" text-anchor="middle">data/raw/jobs.csv</text>
+<text x="125.0" y="207.5" font-size="11.5" fill="#333" text-anchor="middle">97,930 Naukri postings</text>
+<text x="125.0" y="223.0" font-size="11.5" fill="#333" text-anchor="middle">84 MB, 17 columns</text>
+<rect x="270" y="130" width="220" height="150" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="380.0" y="152" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">HDFS landing (D2)</text>
+<text x="380.0" y="172.0" font-size="11.5" fill="#333" text-anchor="middle">/data/jobmarket/landing/jobs.csv</text>
+<text x="380.0" y="187.5" font-size="11.5" fill="#333" text-anchor="middle">the original, multi-line CSV</text>
+<text x="380.0" y="203.0" font-size="11.5" fill="#333" text-anchor="middle">/user/hive/warehouse/jobs_raw</text>
+<text x="380.0" y="218.5" font-size="11.5" fill="#333" text-anchor="middle">Hive-safe copy (no descriptions)</text>
+<rect x="540" y="130" width="220" height="150" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="650.0" y="152" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Spark cleaning (D3–D5)</text>
+<text x="650.0" y="172.0" font-size="11.5" fill="#333" text-anchor="middle">clean_jobs_spark.py: D4 rules,</text>
+<text x="650.0" y="187.5" font-size="11.5" fill="#333" text-anchor="middle">dedupe, parse salary/experience,</text>
+<text x="650.0" y="203.0" font-size="11.5" fill="#333" text-anchor="middle">canonical skills (skills.py)</text>
+<text x="650.0" y="218.5" font-size="11.5" fill="#333" text-anchor="middle">audited (D4), schema-checked (D5)</text>
+<rect x="810" y="130" width="230" height="150" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="925.0" y="152" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">jobs_clean Parquet</text>
+<text x="925.0" y="172.0" font-size="11.5" fill="#333" text-anchor="middle">/user/hive/warehouse/jobs_clean</text>
+<text x="925.0" y="187.5" font-size="11.5" fill="#333" text-anchor="middle">88,089 postings, 23 columns</text>
+<text x="925.0" y="203.0" font-size="11.5" fill="#333" text-anchor="middle">Hive external table</text>
+<text x="925.0" y="218.5" font-size="11.5" fill="#333" text-anchor="middle">(src/hive_ddl.sql)</text>
+<text x="925.0" y="234.0" font-size="11.5" fill="#333" text-anchor="middle">the contract for every job below</text>
+<rect x="1100" y="120" width="250" height="96" rx="8" fill="#fff2cc" stroke="#b8a100" stroke-width="1.5"/>
+<text x="1225.0" y="142" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">MapReduce counts (D6–D7)</text>
+<text x="1225.0" y="162.0" font-size="11.5" fill="#333" text-anchor="middle">Hadoop Streaming, Python mappers</text>
+<text x="1225.0" y="177.5" font-size="11.5" fill="#333" text-anchor="middle">skills, roles, cities, role × city</text>
+<text x="1225.0" y="193.0" font-size="11.5" fill="#333" text-anchor="middle">→ /user/hive/warehouse/mr_*</text>
+<rect x="1100" y="228" width="250" height="96" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1225.0" y="250" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Spark SQL analytics (D6–D9)</text>
+<text x="1225.0" y="270.0" font-size="11.5" fill="#333" text-anchor="middle">Preethi&#x27;s src/hive_queries.sql via</text>
+<text x="1225.0" y="285.5" font-size="11.5" fill="#333" text-anchor="middle">run_queries_local.py: 10 res_* tables</text>
+<text x="1225.0" y="301.0" font-size="11.5" fill="#333" text-anchor="middle">+ D8 salary by city → res_location_salary</text>
+<rect x="1100" y="336" width="250" height="118" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1225.0" y="358" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Spark ML (D11–D13)</text>
+<text x="1225.0" y="378.0" font-size="11.5" fill="#333" text-anchor="middle">features + fixed split → /data/jobmarket/ml</text>
+<text x="1225.0" y="393.5" font-size="11.5" fill="#333" text-anchor="middle">feature pipeline (469 slots) and</text>
+<text x="1225.0" y="409.0" font-size="11.5" fill="#333" text-anchor="middle">salary model (random forest)</text>
+<text x="1225.0" y="424.5" font-size="11.5" fill="#333" text-anchor="middle">→ /data/jobmarket/models</text>
+<rect x="1100" y="466" width="250" height="104" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1225.0" y="488" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Skill graph (D14–D15)</text>
+<text x="1225.0" y="508.0" font-size="11.5" fill="#333" text-anchor="middle">co-occurrence pairs + lift</text>
+<text x="1225.0" y="523.5" font-size="11.5" fill="#333" text-anchor="middle">→ /user/hive/warehouse/skill_pairs</text>
+<text x="1225.0" y="539.0" font-size="11.5" fill="#333" text-anchor="middle">PageRank + clusters → skill_nodes,</text>
+<text x="1225.0" y="554.5" font-size="11.5" fill="#333" text-anchor="middle">skill_clusters</text>
+<rect x="1400" y="120" width="180" height="450" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="1490.0" y="142" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Spark → MongoDB</text>
+<text x="1490.0" y="162.0" font-size="11.5" fill="#333" text-anchor="middle">MongoDB Spark</text>
+<text x="1490.0" y="177.5" font-size="11.5" fill="#333" text-anchor="middle">connector 10.7</text>
+<text x="1490.0" y="193.0" font-size="11.5" fill="#333" text-anchor="middle"></text>
+<text x="1490.0" y="208.5" font-size="11.5" fill="#333" text-anchor="middle">D9: 16 result</text>
+<text x="1490.0" y="224.0" font-size="11.5" fill="#333" text-anchor="middle">collections</text>
+<text x="1490.0" y="239.5" font-size="11.5" fill="#333" text-anchor="middle">D13: predictions,</text>
+<text x="1490.0" y="255.0" font-size="11.5" fill="#333" text-anchor="middle">metrics, model run</text>
+<text x="1490.0" y="270.5" font-size="11.5" fill="#333" text-anchor="middle">D15: nodes, edges,</text>
+<text x="1490.0" y="286.0" font-size="11.5" fill="#333" text-anchor="middle">clusters</text>
+<text x="1490.0" y="301.5" font-size="11.5" fill="#333" text-anchor="middle"></text>
+<text x="1490.0" y="317.0" font-size="11.5" fill="#333" text-anchor="middle">each written whole,</text>
+<text x="1490.0" y="332.5" font-size="11.5" fill="#333" text-anchor="middle">checked by reading</text>
+<text x="1490.0" y="348.0" font-size="11.5" fill="#333" text-anchor="middle">it back</text>
+<rect x="1620" y="120" width="230" height="310" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="1735.0" y="142" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">MongoDB  jobmarket</text>
+<text x="1735.0" y="162.0" font-size="11.5" fill="#333" text-anchor="middle">127.0.0.1:27017</text>
+<text x="1735.0" y="177.5" font-size="11.5" fill="#333" text-anchor="middle"></text>
+<text x="1735.0" y="193.0" font-size="11.5" fill="#333" text-anchor="middle">analytics: top_skills,</text>
+<text x="1735.0" y="208.5" font-size="11.5" fill="#333" text-anchor="middle">skill_premium, city_demand,</text>
+<text x="1735.0" y="224.0" font-size="11.5" fill="#333" text-anchor="middle">location_salary, salary_by_role,</text>
+<text x="1735.0" y="239.5" font-size="11.5" fill="#333" text-anchor="middle">exp_vs_salary, … (15)</text>
+<text x="1735.0" y="255.0" font-size="11.5" fill="#333" text-anchor="middle">filters: skill_city_exp_counts</text>
+<text x="1735.0" y="270.5" font-size="11.5" fill="#333" text-anchor="middle">model: salary_predictions (88,089),</text>
+<text x="1735.0" y="286.0" font-size="11.5" fill="#333" text-anchor="middle">model_metrics, feature_importance</text>
+<text x="1735.0" y="301.5" font-size="11.5" fill="#333" text-anchor="middle">graph: skill_nodes, skill_edges,</text>
+<text x="1735.0" y="317.0" font-size="11.5" fill="#333" text-anchor="middle">skill_clusters</text>
+<text x="1735.0" y="332.5" font-size="11.5" fill="#333" text-anchor="middle">stream: stream_postings,</text>
+<text x="1735.0" y="348.0" font-size="11.5" fill="#333" text-anchor="middle">stream_batches, stream_live</text>
+<rect x="1620" y="450" width="230" height="120" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="1735.0" y="472" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Streamlit dashboard</text>
+<text x="1735.0" y="492.0" font-size="11.5" fill="#333" text-anchor="middle">src/dashboard/app.py, :8501</text>
+<text x="1735.0" y="507.5" font-size="11.5" fill="#333" text-anchor="middle">Skills · Locations · Salary</text>
+<text x="1735.0" y="523.0" font-size="11.5" fill="#333" text-anchor="middle">(with Predict) · Skill graph</text>
+<text x="1735.0" y="538.5" font-size="11.5" fill="#333" text-anchor="middle">falls back to data/docs/results/</text>
+<rect x="30" y="640" width="190" height="110" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="125.0" y="662" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Producer (D16)</text>
+<text x="125.0" y="682.0" font-size="11.5" fill="#333" text-anchor="middle">stream_postings.py produce</text>
+<text x="125.0" y="697.5" font-size="11.5" fill="#333" text-anchor="middle">one JSON message</text>
+<text x="125.0" y="713.0" font-size="11.5" fill="#333" text-anchor="middle">per posting, acks=all</text>
+<rect x="270" y="640" width="220" height="110" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="380.0" y="662" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Kafka 3.9 (KRaft)</text>
+<text x="380.0" y="682.0" font-size="11.5" fill="#333" text-anchor="middle">topic jobs-new, 3 partitions</text>
+<text x="380.0" y="697.5" font-size="11.5" fill="#333" text-anchor="middle">127.0.0.1:9092</text>
+<text x="380.0" y="713.0" font-size="11.5" fill="#333" text-anchor="middle">7-day retention</text>
+<rect x="540" y="630" width="500" height="130" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="790.0" y="652" font-size="14" font-weight="bold" fill="#222" text-anchor="middle">Spark Structured Streaming consumer (D16)</text>
+<text x="790.0" y="672.0" font-size="11.5" fill="#333" text-anchor="middle">micro-batch every 5 s: clean() — the same D4–D5 code as the batch job —</text>
+<text x="790.0" y="687.5" font-size="11.5" fill="#333" text-anchor="middle">skip postings already stored, price each with the saved D13 model,</text>
+<text x="790.0" y="703.0" font-size="11.5" fill="#333" text-anchor="middle">write HDFS and MongoDB idempotently; checkpoint gives exactly-once replay</text>
+<text x="790.0" y="718.5" font-size="11.5" fill="#333" text-anchor="middle">→ /data/jobmarket/stream/postings</text>
+<rect x="20" y="820" width="1840" height="116" rx="8" fill="#ffffff" stroke="#999999" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="32" y="840" font-size="13" font-weight="bold" fill="#222">One machine (macOS, Apple Silicon), native install in ~/bigdata, no Docker: started by cluster/start_cluster.sh</text>
+<text x="32" y="864" font-size="12.5" fill="#333">HDFS: NameNode :9870, DataNode, replication 1, 128 MB blocks</text>
+<text x="512" y="864" font-size="12.5" fill="#333">YARN: ResourceManager :8088, NodeManager, 6 GB and 4 vcores for containers</text>
+<text x="32" y="886" font-size="12.5" fill="#333">Spark 3.5.10 on YARN, client mode, 2 executors × 2 cores × 2 GB</text>
+<text x="512" y="886" font-size="12.5" fill="#333">Hadoop 3.4.3 · Java 11 · Python 3.9 on driver and executors</text>
+<text x="32" y="908" font-size="12.5" fill="#333">History: MapReduce :19888, Spark :18080 (Spark UI of finished jobs)</text>
+<text x="512" y="908" font-size="12.5" fill="#333">MongoDB 8.0 :27017 (1 GB cache) · Kafka :9092 (optional, 512 MB heap)</text>
+<rect x="1714" y="431" width="42" height="16" rx="3" fill="#ffffff" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="1735" y="443" font-size="11" fill="#333" text-anchor="middle">reads</text>
+<rect x="1289" y="686" width="61" height="16" rx="3" fill="#ffffff" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="1320" y="698" font-size="11" fill="#333" text-anchor="middle">stream_*</text>
+<rect x="993" y="591" width="80" height="16" rx="3" fill="#ffffff" stroke="#bbbbbb" stroke-width="0.8"/>
+<text x="1033" y="603" font-size="11" fill="#333" text-anchor="middle">saved model</text>
+<text x="30" y="985" font-size="12" font-weight="bold" fill="#222">Legend</text>
+<rect x="100" y="972" width="22" height="16" rx="3" fill="#dae8fc" stroke="#6c8ebf"/>
+<text x="130" y="985" font-size="12" fill="#333">HDFS storage</text>
+<rect x="310" y="972" width="22" height="16" rx="3" fill="#ffe6cc" stroke="#d79b00"/>
+<text x="340" y="985" font-size="12" fill="#333">Spark on YARN</text>
+<rect x="520" y="972" width="22" height="16" rx="3" fill="#fff2cc" stroke="#b8a100"/>
+<text x="550" y="985" font-size="12" fill="#333">MapReduce on YARN</text>
+<rect x="730" y="972" width="22" height="16" rx="3" fill="#d5e8d4" stroke="#82b366"/>
+<text x="760" y="985" font-size="12" fill="#333">MongoDB</text>
+<rect x="940" y="972" width="22" height="16" rx="3" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="970" y="985" font-size="12" fill="#333">Kafka (optional, D16)</text>
+<rect x="1150" y="972" width="22" height="16" rx="3" fill="#f8cecc" stroke="#b85450"/>
+<text x="1180" y="985" font-size="12" fill="#333">Dashboard</text>
+<line x1="1360" y1="980" x2="1390" y2="980" stroke="#444" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="1398" y="985" font-size="12" fill="#333">reads the saved model</text>
+<text x="30" y="1015" font-size="11.5" fill="#666">D-numbers are the project days that built each part. Source: src/architecture.py, checked against the running cluster.</text>
+</svg>

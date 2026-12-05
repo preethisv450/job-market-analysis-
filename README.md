@@ -13,6 +13,12 @@ Nishanth (dashboard, visualisation)
 See **RUNBOOK.md** for the day-by-day commands (D1 to D20). This file is the
 quick reference.
 
+![Pipeline architecture](data/docs/architecture/architecture.svg)
+
+How it fits together, stage by stage, with every HDFS path and MongoDB collection:
+**[data/docs/d18-architecture.md](data/docs/d18-architecture.md)**. The diagram is editable
+in draw.io: `data/docs/architecture/architecture.drawio`.
+
 ---
 
 ## Setup
@@ -212,6 +218,7 @@ python src/dashboard/test_dashboard.py   # every chart checked against its colle
 | `src/stream_postings.py` | D16 | Pragna: Kafka producer and Spark Structured Streaming consumer into HDFS and MongoDB. |
 | `src/spark_profile.py` | D17 | Pragna: reads Spark event logs, the numbers behind the Spark UI. |
 | `src/perf_tuning.py` | D17 | Pragna: partitioning and caching, before and after timings. |
+| `src/architecture.py` | D18 | Pragna: the architecture diagram (draw.io, SVG, PNG) and pipeline doc, checked against the cluster. |
 | `src/load_results.py` | — | Results into MongoDB for the dashboard. |
 | `src/dashboard/app.py` | D3 | Nishanth: dashboard entry point: sidebar, filters, headline, views. |
 | `src/dashboard/views/` | D3-D15 | Nishanth: Skills, Locations, Salary (with Predict), Skill graph. |
