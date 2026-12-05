@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from filters import Filters, note
 from store import lakhs, load, sample
 import charts
 from views.common import coming, missing, preview
@@ -16,7 +17,7 @@ BAND_ORDER = ["0-1 (Fresher)", "1-3 (Junior)", "3-6 (Mid)",
               "6-10 (Senior)", "10+ (Lead/Principal)"]
 
 
-def _experience() -> None:
+def _experience(f: Filters) -> None:
     exp = load("exp_vs_salary")
     if exp.empty:
         missing("exp_vs_salary", "Run the D8 query, then load the results.")
@@ -32,6 +33,15 @@ def _experience() -> None:
     banded["exp_band"] = pd.Categorical(banded["exp_band"], BAND_ORDER, ordered=True)
     banded = banded.sort_values("exp_band")
     st.bar_chart(banded.set_index("exp_band")["median_salary"])
+
+    if f.exp_band:
+        band = exp[exp["exp_band"] == f.exp_band]
+        if not band.empty:
+            b = band.iloc[0]
+            m1, m2, m3 = st.columns(3)
+            m1.metric(f"Median pay, {f.exp_band}", lakhs(b["median_salary"]))
+            m2.metric("Middle half", f"{lakhs(b['p25_salary'])} – {lakhs(b['p75_salary'])}")
+            m3.metric("Postings", f"{int(b['posting_count']):,}")
 
     show = exp.copy()
     for col in ("avg_salary", "median_salary", "p25_salary", "p75_salary",
@@ -49,7 +59,20 @@ def _experience() -> None:
     roles = load("salary_by_role")
     if not roles.empty:
         st.subheader("By role")
-        top = roles.nlargest(15, "median_salary").copy()
+        if f.role:
+            top = roles[roles["role"] == f.role].copy()
+            if not top.empty:
+                r = top.iloc[0]
+                overall = load("headline")
+                m1, m2, m3 = st.columns(3)
+                m1.metric(f"Median pay, {f.role}", lakhs(r["median_salary"]))
+                if not overall.empty:
+                    m2.metric("Median, all postings", lakhs(overall.iloc[0]["median_salary"]))
+                m3.metric("Postings", f"{int(r['posting_count']):,}")
+        else:
+            top = roles.nlargest(15, "median_salary").copy()
+            st.caption("The 15 best-paid roles by median. Pick a role in the "
+                       "sidebar to see any of the 50 most posted.")
         for col in ("avg_salary", "median_salary", "p25_salary", "p75_salary",
                     "min_salary", "max_salary"):
             if col in top:
@@ -96,9 +119,11 @@ def _predict() -> None:
     )
 
 
-def render() -> None:
+def render(f: Filters = Filters()) -> None:
+    note(f, applied={"experience", "role"},
+         reason="No salary data here is split by city; see the Locations view.")
     tab_exp, tab_predict = st.tabs(["Salary by experience", "Predict salary"])
     with tab_exp:
-        _experience()
+        _experience(f)
     with tab_predict:
         _predict()

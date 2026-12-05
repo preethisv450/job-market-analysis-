@@ -27,6 +27,7 @@ import plotly.graph_objects as go
 # Categorical slots, fixed order (blue, orange, aqua). Never cycled.
 SERIES = ["#257de0", "#f47230", "#00b894"]
 MUTED = "#b8b8b8"          # small-sample marks
+PICKED = "#f47230"         # the entity chosen in a sidebar filter (D8)
 GRID = "rgba(128,128,128,0.18)"
 TEXT_2 = "#666666"
 
@@ -62,18 +63,28 @@ def _style(fig: go.Figure, height: int, x_title: str = "", y_title: str = "") ->
 
 def hbar(df: pd.DataFrame, label: str, value: str, *, top: int = 15,
          value_title: str = "", hover: dict[str, str] | None = None,
-         muted: str | None = None) -> go.Figure:
+         muted: str | None = None, highlight: str | None = None) -> go.Figure:
     """
     Horizontal bar of the top N rows, largest at the top.
 
-    hover:  extra columns for the tooltip, {column: label}.
-    muted:  name of a boolean column; rows where it is False are drawn grey
-            (used for cities below the salary sample-size floor).
+    hover:      extra columns for the tooltip, {column: label}.
+    muted:      name of a boolean column; rows where it is False are drawn grey
+                (used for cities below the salary sample-size floor).
+    highlight:  a label chosen in a filter; its bar is drawn orange, and added
+                at the bottom if it is not in the top N.
     """
-    data = df.nlargest(top, value).iloc[::-1]
-    colors = SERIES[0]
+    data = df.nlargest(top, value)
+    if highlight and highlight not in set(data[label]):
+        data = pd.concat([data, df[df[label] == highlight]])
+    data = data.iloc[::-1]
+    colors = [SERIES[0]] * len(data)
     if muted and muted in data:
         colors = [SERIES[0] if bool(ok) else MUTED for ok in data[muted]]
+    if highlight:
+        colors = [PICKED if name == highlight else c
+                  for name, c in zip(data[label], colors)]
+    if len(set(colors)) == 1:
+        colors = colors[0]
 
     hover = hover or {}
     custom = data[list(hover)].to_numpy() if hover else None
@@ -112,7 +123,8 @@ def band_bar(df: pd.DataFrame, band: str, median: str, low: str, high: str,
 
 
 def range_dots(df: pd.DataFrame, label: str, median: str, low: str, high: str,
-               *, n: str | None = None, x_title: str = "") -> go.Figure:
+               *, n: str | None = None, x_title: str = "",
+               highlight: str | None = None) -> go.Figure:
     """
     One row per item: a dot at the median and a line from P25 to P75.
 
@@ -133,7 +145,10 @@ def range_dots(df: pd.DataFrame, label: str, median: str, low: str, high: str,
                    hoverinfo="skip"),
         go.Scatter(
             x=data[median] / 1e5, y=data[label], mode="markers",
-            marker=dict(size=10, color=SERIES[0], line=dict(width=2, color="white")),
+            marker=dict(size=[14 if c == highlight else 10 for c in data[label]],
+                        color=[PICKED if c == highlight else SERIES[0]
+                               for c in data[label]],
+                        line=dict(width=2, color="white")),
             customdata=np.stack([data[low] / 1e5, data[high] / 1e5, extra], axis=-1),
             hovertemplate=("<b>%{y}</b><br>median ₹%{x:.1f}L"
                            "<br>middle half ₹%{customdata[0]:.1f}L – ₹%{customdata[1]:.1f}L"

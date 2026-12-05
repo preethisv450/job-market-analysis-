@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 import charts
+from filters import Filters, note
 from store import lakhs, load
 from views.common import missing
 
@@ -39,7 +40,9 @@ def city_table():
     return cities
 
 
-def render() -> None:
+def render(f: Filters = Filters()) -> None:
+    note(f, applied={"city", "role"},
+         reason="No city data here is split by experience.")
     cities = city_table()
     if cities.empty:
         missing("city_demand", "Run the D7 query, then load the results.")
@@ -59,7 +62,7 @@ def render() -> None:
                                  key="cities_top_n")
         st.plotly_chart(
             charts.hbar(cities, "city", "posting_count", top=top_n,
-                        value_title="postings", muted="reliable",
+                        value_title="postings", muted="reliable", highlight=f.city,
                         hover={"share": "share of all postings",
                                "median_pay": "median advertised pay",
                                "salary_sample_size": "postings stating pay"}),
@@ -83,7 +86,8 @@ def render() -> None:
             st.plotly_chart(
                 charts.range_dots(ranked, "city", "median_salary", "p25_salary",
                                   "p75_salary", n="salary_sample_size",
-                                  x_title="advertised pay, lakhs a year"),
+                                  x_title="advertised pay, lakhs a year",
+                                  highlight=f.city),
                 key="city_pay", config={"displayModeBar": False},
             )
             st.caption(
@@ -91,12 +95,16 @@ def render() -> None:
                 f"the {len(ranked)} places with at least {PAY_FLOOR} postings that "
                 "state pay."
             )
+            if f.city and f.city not in set(ranked["city"]):
+                st.caption(f"**{f.city}** is not ranked: fewer than {PAY_FLOOR} of "
+                           "its postings state pay.")
 
     st.subheader("City table")
-    show = cities[["city", "posting_count", "share", "median_pay",
-                   "salary_sample_size", "reliable"]]
+    rows = cities[cities["city"] == f.city] if f.city else cities
+    show = rows[["city", "posting_count", "share", "median_pay",
+                 "salary_sample_size", "reliable"]]
     if "hiring_companies" in cities:
-        show = show.assign(hiring_companies=cities["hiring_companies"])
+        show = show.assign(hiring_companies=rows["hiring_companies"])
     st.dataframe(
         show.rename(columns={"posting_count": "postings", "share": "share",
                              "median_pay": "median pay",
@@ -111,6 +119,14 @@ def render() -> None:
     if role_city.empty:
         missing("role_city_salary", "Run the D7 role x city query.")
     else:
+        if f.role:
+            role_city = role_city[role_city["role"] == f.role]
+        if f.city:
+            role_city = role_city[role_city["city"] == f.city]
+        st.caption("Role and city pairs with enough postings to report "
+                   f"({len(load('role_city_salary'))} pairs in all).")
+        if role_city.empty:
+            st.caption("No pair matches the filters.")
         st.dataframe(
             role_city.assign(avg_salary=lambda d: d["avg_salary"].map(lakhs))
             .rename(columns={"posting_count": "postings",

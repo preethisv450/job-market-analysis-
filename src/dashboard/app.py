@@ -20,6 +20,7 @@ from __future__ import annotations
 import streamlit as st
 
 from store import lakhs, load, loaded_at, source_label
+import filters
 from views import VIEWS
 
 st.set_page_config(
@@ -39,11 +40,7 @@ with st.sidebar:
 
     st.divider()
     st.subheader("Filters")
-    st.selectbox("Role", ["All roles"], disabled=True, key="filter_role")
-    st.selectbox("City", ["All cities"], disabled=True, key="filter_city")
-    st.selectbox("Experience", ["All experience"], disabled=True, key="filter_exp")
-    st.caption("Filters arrive on D8. They need the `skill_city_exp_counts` "
-               "collection requested from Pragna on D2.")
+    chosen = filters.sidebar()
 
     st.divider()
     st.caption(f"Data: {source_label()}")
@@ -91,7 +88,7 @@ st.divider()
 # The chosen view
 # ---------------------------------------------------------------------------
 
-view.render()
+view.render(chosen)
 
 st.divider()
 st.caption(
