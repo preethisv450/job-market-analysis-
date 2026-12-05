@@ -180,6 +180,7 @@ import `parse_rules` and the job fails on its first task.
 | `src/salary_model.py` | D13 | Pragna: chooses and saves the salary model; predictions into MongoDB. |
 | `src/skill_pairs_spark.py` | D14 | Pragna: skill co-occurrence pairs with counts and lift, into HDFS. |
 | `src/skill_graph.py` | D14-D15 | Graph, PageRank, clusters, written insights. |
+| `src/skill_graph_export.py` | D15 | Pragna: the skill graph with PageRank and clusters into MongoDB. |
 | `src/scala/SkillGraphX.scala` | D14 | The GraphX implementation in Scala. |
 | `src/stream_jobs_kafka.py` | D16 | Optional Kafka producer and streaming consumer. |
 | `src/load_results.py` | — | Results into MongoDB for the dashboard. |
