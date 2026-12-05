@@ -17,6 +17,7 @@ BAND_ORDER = ["0-1 (Fresher)", "1-3 (Junior)", "3-6 (Mid)",
               "6-10 (Senior)", "10+ (Lead/Principal)"]
 
 
+ROLE_PAY_FLOOR = 20   # salary-disclosing postings a role needs to be ranked on pay
 BAND_YEARS = {                     # band -> (from, to) years, as parse_rules.experience_band
     "0-1 (Fresher)": (0, 1), "1-3 (Junior)": (1, 3), "3-6 (Mid)": (3, 6),
     "6-10 (Senior)": (6, 10), "10+ (Lead/Principal)": (10, None),
@@ -101,15 +102,25 @@ def _experience(f: Filters) -> None:
                 if not overall.empty:
                     m2.metric("Median, all postings", lakhs(overall.iloc[0]["median_salary"]))
                 m3.metric("Postings", f"{int(r['posting_count']):,}")
+            if not top.empty and top.iloc[0]["salary_sample_size"] < ROLE_PAY_FLOOR:
+                st.caption(f"Only {int(top.iloc[0]['salary_sample_size'])} of these "
+                           "postings state pay: read the median loosely.")
         else:
-            top = roles.nlargest(15, "median_salary").copy()
-            st.caption("The 15 best-paid roles by median. Pick a role in the "
-                       "sidebar to see any of the 50 most posted.")
+            ranked = roles[roles["salary_sample_size"] >= ROLE_PAY_FLOOR]
+            top = ranked.nlargest(15, "median_salary").copy()
+            st.caption(f"The 15 best-paid roles by median, among the {len(ranked)} "
+                       f"with at least {ROLE_PAY_FLOOR} postings stating pay (a median "
+                       "from 1 or 3 salaries would top the list on luck). Pick a role "
+                       "in the sidebar to see any of the 50 most posted.")
         for col in ("avg_salary", "median_salary", "p25_salary", "p75_salary",
                     "min_salary", "max_salary"):
             if col in top:
                 top[col] = top[col].map(lakhs)
-        st.dataframe(top, hide_index=True)
+        st.dataframe(top.rename(columns={
+            "posting_count": "postings", "salary_sample_size": "stating pay",
+            "avg_salary": "mean", "p25_salary": "P25", "median_salary": "median",
+            "p75_salary": "P75", "min_salary": "lowest", "max_salary": "highest",
+            "avg_experience": "average years"}), hide_index=True)
 
 
 def _form() -> "predict.Inputs | None":

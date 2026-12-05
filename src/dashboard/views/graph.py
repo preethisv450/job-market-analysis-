@@ -46,8 +46,9 @@ def render(f: Filters = Filters()) -> None:
                                        [5, 10, 25, 50, 100], value=10,
                                        format_func=lambda v: f"{v} postings",
                                        key="graph_min_together")
-        html, stats = charts.pyvis_network(nodes, edges, top_nodes=top_nodes,
-                                           min_together=min_together)
+        with st.spinner("Laying out the network…"):
+            html, stats = charts.pyvis_network(nodes, edges, top_nodes=top_nodes,
+                                               min_together=min_together)
         _embed(html, height=640)
         parts = ", ".join(f"{n} {name}" for name, n in
                           sorted(stats["clusters"].items(), key=lambda kv: -kv[1]))

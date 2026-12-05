@@ -1,0 +1,15 @@
+# Dashboard look (D16). Streamlit reads this when started from the repo root:
+#   streamlit run src/dashboard/app.py
+
+[theme]
+base = "light"
+primaryColor = "#257de0"            # the dashboard's single-series blue (charts.SERIES[0])
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f9"
+textColor = "#1f2328"
+
+[client]
+toolbarMode = "viewer"              # no developer menu during the demo
+
+[browser]
+gatherUsageStats = false
