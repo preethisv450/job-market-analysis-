@@ -1,0 +1,222 @@
+"""
+Plotly chart builders for every view (D4).
+
+Each function takes a DataFrame with the same column names as the MongoDB
+collection it will draw on D6-D15, and returns a plotly Figure. On D4 they
+are fed dummy data (dummy.py); on D6 onwards the same functions get the real
+collections, so the views change only the line that picks the data.
+
+Style, from the team's dataviz rules:
+- one colour per job: a single series is always SERIES[0]; clusters take the
+  first three categorical slots in fixed order (three is the most that stay
+  distinguishable for colour-blind readers in a scatter or network);
+- grey means "do not read too much into this" (small samples), never a series;
+- thin bars with rounded ends, recessive grid, one y-axis only;
+- every mark has a hover tooltip; no number printed on every bar.
+"""
+
+from __future__ import annotations
+
+import math
+
+import networkx as nx
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+
+# Categorical slots, fixed order (blue, orange, aqua). Never cycled.
+SERIES = ["#257de0", "#f47230", "#00b894"]
+MUTED = "#b8b8b8"          # small-sample marks
+GRID = "rgba(128,128,128,0.18)"
+TEXT_2 = "#666666"
+
+
+def lakhs(value: float) -> str:
+    return "n/a" if value is None or pd.isna(value) else f"₹{value / 1e5:.1f}L"
+
+
+def _style(fig: go.Figure, height: int, x_title: str = "", y_title: str = "") -> go.Figure:
+    """The look every chart shares."""
+    fig.update_layout(
+        height=height,
+        margin=dict(l=8, r=16, t=8, b=8),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(size=13),
+        hoverlabel=dict(font_size=13),
+        showlegend=False,
+        bargap=0.35,
+    )
+    fig.update_xaxes(title=x_title, gridcolor=GRID, zeroline=False,
+                     title_font=dict(color=TEXT_2))
+    fig.update_yaxes(title=y_title, gridcolor=GRID, zeroline=False,
+                     title_font=dict(color=TEXT_2))
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# Bars
+# ---------------------------------------------------------------------------
+
+def hbar(df: pd.DataFrame, label: str, value: str, *, top: int = 15,
+         value_title: str = "", hover: dict[str, str] | None = None,
+         muted: str | None = None) -> go.Figure:
+    """
+    Horizontal bar of the top N rows, largest at the top.
+
+    hover:  extra columns for the tooltip, {column: label}.
+    muted:  name of a boolean column; rows where it is False are drawn grey
+            (used for cities below the salary sample-size floor).
+    """
+    data = df.nlargest(top, value).iloc[::-1]
+    colors = SERIES[0]
+    if muted and muted in data:
+        colors = [SERIES[0] if bool(ok) else MUTED for ok in data[muted]]
+
+    hover = hover or {}
+    custom = data[list(hover)].to_numpy() if hover else None
+    template = f"<b>%{{y}}</b><br>{value_title or value}: %{{x:,}}"
+    for i, title in enumerate(hover.values()):
+        template += f"<br>{title}: %{{customdata[{i}]}}"
+
+    fig = go.Figure(go.Bar(
+        x=data[value], y=data[label], orientation="h",
+        marker=dict(color=colors, cornerradius=4),
+        customdata=custom, hovertemplate=template + "<extra></extra>",
+    ))
+    return _style(fig, height=max(280, 26 * len(data) + 40), x_title=value_title)
+
+
+def band_bar(df: pd.DataFrame, band: str, median: str, low: str, high: str,
+             order: list[str]) -> go.Figure:
+    """Median per experience band, with a P25-P75 whisker on each bar."""
+    data = df[df[band].isin(order)].copy()
+    data[band] = pd.Categorical(data[band], order, ordered=True)
+    data = data.sort_values(band)
+
+    fig = go.Figure(go.Bar(
+        x=data[band].astype(str), y=data[median] / 1e5,
+        marker=dict(color=SERIES[0], cornerradius=4),
+        error_y=dict(type="data", symmetric=False,
+                     array=(data[high] - data[median]) / 1e5,
+                     arrayminus=(data[median] - data[low]) / 1e5,
+                     color=TEXT_2, thickness=1.5, width=6),
+        customdata=np.stack([data[low] / 1e5, data[high] / 1e5], axis=-1),
+        hovertemplate=("<b>%{x}</b><br>median ₹%{y:.1f}L"
+                       "<br>middle half ₹%{customdata[0]:.1f}L – ₹%{customdata[1]:.1f}L"
+                       "<extra></extra>"),
+    ))
+    return _style(fig, height=380, y_title="salary, lakhs a year")
+
+
+# ---------------------------------------------------------------------------
+# Scatters
+# ---------------------------------------------------------------------------
+
+def demand_vs_pay(df: pd.DataFrame, label: str = "skill",
+                  demand: str = "posting_count", pay: str = "avg_salary",
+                  n: str = "salary_sample_size", min_n: int = 30) -> go.Figure:
+    """Each skill as a dot: how often it is asked for against what it pays."""
+    data = df.dropna(subset=[pay])
+    data = data[data[n] >= min_n] if n in data else data
+    fig = go.Figure(go.Scatter(
+        x=data[demand], y=data[pay] / 1e5, mode="markers",
+        marker=dict(size=9, color=SERIES[0], opacity=0.8,
+                    line=dict(width=1.5, color="white")),
+        text=data[label],
+        hovertemplate=("<b>%{text}</b><br>postings %{x:,}"
+                       "<br>average pay ₹%{y:.1f}L<extra></extra>"),
+    ))
+    fig = _style(fig, height=420, x_title="postings asking for the skill (log scale)",
+                 y_title="average advertised pay, lakhs")
+    fig.update_xaxes(type="log", dtick=1)
+    return fig
+
+
+def actual_vs_predicted(df: pd.DataFrame, actual: str = "advertised_salary",
+                        predicted: str = "predicted_salary") -> go.Figure:
+    """Held-out postings: advertised pay against the model's prediction."""
+    data = df.dropna(subset=[actual, predicted])
+    top = float(max(data[actual].max(), data[predicted].max())) / 1e5 * 1.05
+    fig = go.Figure([
+        go.Scatter(x=[0, top], y=[0, top], mode="lines",
+                   line=dict(color=TEXT_2, width=1.5, dash="dot"),
+                   hoverinfo="skip", name="perfect prediction"),
+        go.Scatter(x=data[actual] / 1e5, y=data[predicted] / 1e5, mode="markers",
+                   marker=dict(size=8, color=SERIES[0], opacity=0.6,
+                               line=dict(width=1, color="white")),
+                   hovertemplate=("advertised ₹%{x:.1f}L<br>predicted ₹%{y:.1f}L"
+                                  "<extra></extra>")),
+    ])
+    fig = _style(fig, height=420, x_title="advertised salary, lakhs",
+                 y_title="predicted salary, lakhs")
+    fig.add_annotation(x=top * 0.97, y=top * 0.97, text="perfect prediction",
+                       showarrow=False, xanchor="right", yanchor="bottom",
+                       font=dict(color=TEXT_2, size=12))
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# Network
+# ---------------------------------------------------------------------------
+
+def network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
+            max_edges: int = 150, min_together: int = 10,
+            labels: int = 20) -> go.Figure:
+    """
+    Skill network: node size = PageRank, colour = cluster, edge width = lift.
+
+    Shows the top_nodes skills by PageRank and, among them, the max_edges
+    pairs with the highest lift that appear together in at least min_together
+    postings. Restricting to central skills first keeps the picture readable:
+    the highest-lift pairs overall are mostly rare niche pairs that scatter
+    into small islands. Names are printed on the `labels` biggest nodes; the
+    rest show on hover. D14 swaps this static Plotly drawing for an
+    interactive PyVis graph with the same filters.
+    """
+    core = nodes.nlargest(top_nodes, "pagerank")
+    keep = set(core["skill"])
+    kept = edges[edges["skill_a"].isin(keep) & edges["skill_b"].isin(keep)
+                 & (edges["cooccurrence"] >= min_together) & (edges["lift"] > 1)]
+    kept = kept.nlargest(max_edges, "lift")
+
+    graph = nx.Graph()
+    graph.add_nodes_from(core["skill"])
+    for row in kept.itertuples():
+        graph.add_edge(row.skill_a, row.skill_b, lift=row.lift)
+    graph.remove_nodes_from([n for n in list(graph) if graph.degree(n) == 0])
+    pos = nx.spring_layout(graph, seed=7, weight="lift",
+                           k=1.6 / math.sqrt(max(len(graph), 1)), iterations=200)
+
+    traces = []
+    max_lift = max((d["lift"] for _, _, d in graph.edges(data=True)), default=1)
+    for a, b, d in graph.edges(data=True):
+        traces.append(go.Scatter(
+            x=[pos[a][0], pos[b][0]], y=[pos[a][1], pos[b][1]], mode="lines",
+            line=dict(width=0.5 + 2.5 * d["lift"] / max_lift,
+                      color="rgba(128,128,128,0.35)"),
+            hoverinfo="skip", showlegend=False))
+
+    shown = core[core["skill"].isin(graph.nodes)].copy()
+    named = set(shown.nlargest(labels, "pagerank")["skill"])
+    for i, cid in enumerate(sorted(shown["cluster_id"].unique())):
+        part = shown[shown["cluster_id"] == cid]
+        traces.append(go.Scatter(
+            x=[pos[s][0] for s in part["skill"]], y=[pos[s][1] for s in part["skill"]],
+            mode="markers+text",
+            text=[s if s in named else "" for s in part["skill"]],
+            textposition="top center", textfont=dict(size=11),
+            marker=dict(size=10 + 34 * part["pagerank"] / shown["pagerank"].max(),
+                        color=SERIES[i] if i < len(SERIES) else MUTED,
+                        line=dict(width=2, color="white")),
+            name=str(part["cluster_name"].iloc[0]),
+            customdata=np.stack([part["skill"], part["pagerank"],
+                                 part["cluster_name"]], axis=-1),
+            hovertemplate=("<b>%{customdata[0]}</b><br>PageRank %{customdata[1]:.4f}"
+                           "<br>%{customdata[2]}<extra></extra>")))
+
+    fig = _style(go.Figure(traces), height=560)
+    fig.update_layout(showlegend=True, legend=dict(orientation="h", y=-0.02))
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(visible=False)
+    return fig

@@ -5,7 +5,9 @@ from __future__ import annotations
 import streamlit as st
 
 from store import lakhs, load
-from views.common import coming, missing
+import charts
+import dummy
+from views.common import missing, preview
 
 TITLE = "Skills"
 QUESTION = "Which skills do employers ask for, and which of them pay?"
@@ -23,8 +25,11 @@ def render() -> None:
         st.subheader("Most demanded skills")
         top_n = st.select_slider("Skills to show", [10, 15, 25, 40], value=15,
                                  key="skills_top_n")
-        coming("D6", "this becomes a sorted horizontal Plotly bar with the "
-                     "share of postings on hover.")
+        preview("D6", "most demanded skills as a Plotly bar",
+                charts.hbar(dummy.top_skills(), "skill", "posting_count",
+                            top=top_n, value_title="postings",
+                            hover={"pct_of_postings": "% of postings"}),
+                key="preview_skills_bar")
         chart = skills.nlargest(top_n, "posting_count").set_index("skill")
         st.bar_chart(chart["posting_count"], height=max(300, top_n * 22))
 
@@ -45,8 +50,8 @@ def render() -> None:
             )
 
     st.subheader("Demand against pay")
-    coming("D6", "scatter of postings against average pay, log x-axis, "
-                 "skill name on hover.")
+    preview("D6", "postings against average pay, one dot per skill",
+            charts.demand_vs_pay(dummy.top_skills()), key="preview_skills_scatter")
 
     with st.expander("Full skill table"):
         st.dataframe(skills, hide_index=True)

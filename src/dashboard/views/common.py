@@ -13,3 +13,14 @@ def coming(day: str, what: str) -> None:
 def missing(collection: str, how: str) -> None:
     """Shown when a collection a view needs has no data yet."""
     st.warning(f"No `{collection}` data yet. {how}", icon="⚠️")
+
+
+def preview(day: str, what: str, fig, key: str) -> None:
+    """
+    A chart built on D4 with dummy data, shown in place of the part it will
+    replace. Collapsed, so the real tables stay the first thing on screen.
+    """
+    with st.expander(f"🛠️ {day}: {what} (preview, dummy data)"):
+        st.caption("Shape and style only. The names and numbers are made up; "
+                   f"the real data is wired in on {day}.")
+        st.plotly_chart(fig, key=key, config={"displayModeBar": False})

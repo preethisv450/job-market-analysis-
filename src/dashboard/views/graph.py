@@ -5,7 +5,9 @@ from __future__ import annotations
 import streamlit as st
 
 from store import load
-from views.common import coming, missing
+import charts
+import dummy
+from views.common import missing, preview
 
 TITLE = "Skill graph"
 QUESTION = "Which skills are asked for together?"
@@ -18,8 +20,11 @@ def render() -> None:
         return
 
     st.subheader("Skill network")
-    coming("D14", "interactive PyVis network: node size = PageRank, colour = "
-                  "cluster, edge width = lift, top 150 edges by default.")
+    dummy_nodes, dummy_edges = dummy.graph()
+    preview("D14", "the skill network: size = PageRank, colour = cluster, "
+                   "line width = lift",
+            charts.network(dummy_nodes, dummy_edges, min_together=1),
+            key="preview_network")
 
     st.subheader("Most central skills (PageRank)")
     a, b = st.columns([2, 3])
