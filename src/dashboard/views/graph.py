@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from filters import Filters, note
 from store import load, sample
 import charts
 from views.common import missing, preview
@@ -12,7 +13,8 @@ TITLE = "Skill graph"
 QUESTION = "Which skills are asked for together?"
 
 
-def render() -> None:
+def render(f: Filters = Filters()) -> None:
+    note(f, applied=set(), reason="The skill network is built from all postings.")
     nodes = load("skill_nodes")
     if nodes.empty:
         missing("skill_nodes", "Run the D14-D15 skill graph step.")

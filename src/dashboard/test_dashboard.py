@@ -109,6 +109,124 @@ def check_real_chart(key: str, spec: dict, load) -> str | None:
     return f"no check written for {key}"
 
 
+def _open(view: str, **picks):
+    """Open the app on one view with sidebar filters set, e.g. city="Pune"."""
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    at.sidebar.radio(key="view").set_value(view)
+    for key, value in picks.items():
+        at.sidebar.selectbox(key=f"filter_{key}").set_value(value)
+    return at.run()
+
+
+def _spec(at, key: str) -> dict:
+    for e in at.get("plotly_chart"):
+        if e.proto.id.endswith("-" + key):
+            return json.loads(e.proto.spec)
+    raise KeyError(key)
+
+
+def _fixture_scec(top_skills, folder: Path) -> Path:
+    """
+    A stand-in skill_city_exp_counts whose totals equal top_skills exactly:
+    each skill's postings split over three cities and two bands. Only used to
+    prove the Skills filter path works before Pragna's real collection exists.
+    """
+    import pandas as pd
+    rows = []
+    split = [("Bengaluru", "3-6 (Mid)", 0.4), ("Bengaluru", "6-10 (Senior)", 0.2),
+             ("Pune", "3-6 (Mid)", 0.15), ("Pune", "6-10 (Senior)", 0.1),
+             ("Mumbai", "3-6 (Mid)", 0.15)]
+    for row in top_skills.itertuples():
+        left, left_n = int(row.posting_count), int(row.salary_sample_size)
+        for i, (city, band, share) in enumerate(split):
+            last = i == len(split) - 1
+            n = left if last else int(row.posting_count * share)
+            k = left_n if last else int(row.salary_sample_size * share)
+            left, left_n = left - n, left_n - k
+            rows.append({"skill": row.skill, "city": city, "exp_band": band,
+                         "posting_count": n, "salary_sample_size": k,
+                         "avg_salary": row.avg_salary})
+    path = folder / "skill_city_exp_counts.csv"
+    pd.DataFrame(rows).to_csv(path, index=False)
+    return path
+
+
+def filter_checks(store) -> list[tuple[str, list[str]]]:
+    """Set filters in the sidebar and check that the charts and tables follow."""
+    import tempfile
+    import pandas as pd
+    out = []
+
+    # 1. City picked: that city's bar and dot turn orange, the city table shows it alone.
+    at = _open("Locations", city="Pune")
+    problems = [e.message for e in at.exception]
+    bar = _spec(at, "city_bar")["data"][0]
+    colors = dict(zip(bar["y"], bar["marker"]["color"]))
+    if colors.get("Pune") != "#f47230" or any(
+            c != "#257de0" for name, c in colors.items() if name != "Pune"):
+        problems.append(f"city_bar colours with Pune picked: {colors}")
+    dots = _spec(at, "city_pay")["data"][-1]
+    picked = [c for c, col in zip(dots["y"], dots["marker"]["color"]) if col == "#f47230"]
+    if picked != ["Pune"]:
+        problems.append(f"city_pay highlights {picked}")
+    if len(at.dataframe[0].value) != 1:
+        problems.append(f"city table has {len(at.dataframe[0].value)} rows, expected 1")
+    out.append(("Locations, city=Pune", problems))
+
+    # 2. Experience band picked: the Salary view shows that band's numbers.
+    band = "3-6 (Mid)"
+    at = _open("Salary", exp=band)
+    problems = [e.message for e in at.exception]
+    exp = store.load("exp_vs_salary").set_index("exp_band").loc[band]
+    metrics = {m.label: m.value for m in at.metric}
+    if metrics.get(f"Median pay, {band}") != store.lakhs(exp["median_salary"]):
+        problems.append(f"band metric {metrics.get(f'Median pay, {band}')}")
+    out.append((f"Salary, experience={band}", problems))
+
+    # 3. Role picked: the Salary view shows that role only.
+    role = "Data Engineer"
+    at = _open("Salary", role=role)
+    problems = [e.message for e in at.exception]
+    want = store.load("salary_by_role").set_index("role").loc[role]
+    metrics = {m.label: m.value for m in at.metric}
+    if metrics.get(f"Median pay, {role}") != store.lakhs(want["median_salary"]):
+        problems.append(f"role metric {metrics.get(f'Median pay, {role}')}")
+    out.append((f"Salary, role={role}", problems))
+
+    # 4. Skills with a city, before skill_city_exp_counts exists: says so, shows all.
+    at = _open("Skills", city="Pune")
+    problems = [e.message for e in at.exception]
+    if not any("skill_city_exp_counts" in i.value for i in at.info):
+        problems.append("no note that the Skills filter needs skill_city_exp_counts")
+    shown = list(reversed(_spec(at, "skills_bar")["data"][0]["y"]))
+    if shown != list(store.load("top_skills").nlargest(15, "posting_count")["skill"]):
+        problems.append("Skills bar changed without the data to filter it")
+    out.append(("Skills, city=Pune (collection not loaded)", problems))
+
+    # 5. Same, with a stand-in skill_city_exp_counts: the bar follows the filter.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _fixture_scec(store.load("top_skills"), Path(tmp))
+        store.RESULT_DIRS.insert(0, Path(tmp))
+        store.load.clear()
+        try:
+            at = _open("Skills", city="Pune", exp="3-6 (Mid)")
+            problems = [e.message for e in at.exception]
+            rows = pd.read_csv(path)
+            want = (rows[(rows["city"] == "Pune") & (rows["exp_band"] == "3-6 (Mid)")]
+                    .groupby("skill")["posting_count"].sum().nlargest(15))
+            bar = _spec(at, "skills_bar")["data"][0]
+            if list(reversed(bar["y"])) != list(want.index) or \
+                    list(reversed(_values(bar["x"]))) != [int(v) for v in want]:
+                problems.append("Skills bar does not match the filtered counts")
+        finally:
+            store.RESULT_DIRS.pop(0)
+            store.load.clear()
+    out.append(("Skills, city=Pune + 3-6 (with skill_city_exp_counts)", problems))
+    return out
+
+
 def _kind(source: str) -> str:
     """'MongoDB · jobmarket_sample.top_skills' -> 'MongoDB · jobmarket_sample'."""
     return source.rsplit(".", 1)[0] if source.startswith("MongoDB") else source
@@ -190,9 +308,18 @@ def main() -> int:
 
     if real_checked:
         print(f"Real-data charts matched against the source: {', '.join(real_checked)}")
+
+    print("\nFilters (D8)")
+    filter_results = filter_checks(store)
+    for case, problems in filter_results:
+        print(f"{'PASS' if not problems else 'FAIL':<5} {case}"
+              + ("" if not problems else "  " + "; ".join(problems)))
+
     passed = sum(1 for r in results if not r[1])
-    print(f"\n{passed} of {len(results)} views pass.")
-    return 0 if passed == len(results) else 1
+    f_passed = sum(1 for _, p in filter_results if not p)
+    print(f"\n{passed} of {len(results)} views pass, "
+          f"{f_passed} of {len(filter_results)} filter checks pass.")
+    return 0 if passed == len(results) and f_passed == len(filter_results) else 1
 
 
 if __name__ == "__main__":
