@@ -43,6 +43,15 @@ with st.sidebar:
     chosen = filters.sidebar()
 
     st.divider()
+    with st.expander("About this dashboard"):
+        st.markdown(
+            "Indian job postings (88,089 after cleaning), analysed with Hadoop, "
+            "Hive, Spark MLlib and GraphX. Every number here was computed by the "
+            "batch pipeline and stored in MongoDB; nothing is calculated live.\n\n"
+            "**Pay** is advertised annual pay, from the postings that state it "
+            "(about 37%). Undisclosed pay is missing, never zero.\n\n"
+            "Team: Preethi (analytics, ML, report) · Pragna (data engineering) · "
+            "Nishanth (dashboard).")
     st.caption(f"Data: {source_label()}")
     when = loaded_at()
     if when:
@@ -88,7 +97,8 @@ st.divider()
 # The chosen view
 # ---------------------------------------------------------------------------
 
-view.render(chosen)
+with st.spinner(f"Loading {view.TITLE}…"):
+    view.render(chosen)
 
 st.divider()
 st.caption(

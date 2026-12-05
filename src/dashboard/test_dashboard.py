@@ -466,6 +466,23 @@ def _kind(source: str) -> str:
     return source.rsplit(".", 1)[0] if source.startswith("MongoDB") else source
 
 
+def _quiet_streamlit() -> None:
+    """
+    Outside `streamlit run`, Streamlit logs "missing ScriptRunContext" and "No
+    runtime found" on every cached call. They are harmless and buried the
+    results (D16), and its own log-level setting doesn't reach them because
+    the test runner resets it, so these two messages are dropped here.
+    """
+    import logging
+    noise = ("missing ScriptRunContext", "No runtime found")
+    handle = logging.Logger.handle
+
+    def quiet(self, record):
+        if not any(n in record.getMessage() for n in noise):
+            handle(self, record)
+    logging.Logger.handle = quiet
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-mongo", action="store_true",
@@ -473,6 +490,7 @@ def main() -> int:
     args = ap.parse_args()
     if args.no_mongo:
         os.environ["JOBS_NO_MONGO"] = "1"
+    _quiet_streamlit()
 
     from streamlit.testing.v1 import AppTest
 
