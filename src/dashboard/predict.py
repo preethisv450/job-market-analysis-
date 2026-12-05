@@ -19,6 +19,10 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))          # src/, for parse_rules
@@ -125,3 +129,56 @@ def features(x: Inputs) -> dict:
         "skill_count": float(len(x.skills)),
         "skills": list(x.skills),
     }
+
+
+# ---------------------------------------------------------------------------
+# D12: the model's stored predictions
+# ---------------------------------------------------------------------------
+
+SAMPLE_CSV = HERE.parents[1] / "data" / "samples" / "salary_predictions_sample.csv"
+
+
+def predictions(load) -> tuple[pd.DataFrame, str]:
+    """
+    The model's stored predictions, and where they came from.
+
+    1. `salary_predictions` (MongoDB, written by Pragna's D13 job: one document
+       per posting, with predicted_salary, predicted_low/high and used_in);
+    2. data/samples/salary_predictions_sample.csv, a CSV export of it;
+    3. nothing: an empty frame, and the caller shows the D5 sample instead.
+    Skills come back as a list whichever source answered.
+    """
+    import pandas as pd
+
+    df, source = load("salary_predictions"), "salary_predictions"
+    if df.empty and SAMPLE_CSV.exists():
+        df, source = pd.read_csv(SAMPLE_CSV, dtype={"job_id": str}), SAMPLE_CSV.name
+    if df.empty:
+        return df, ""
+    if "skills" in df:
+        df["skills"] = df["skills"].map(
+            lambda v: list(v) if isinstance(v, (list, tuple))
+            else [s for s in str(v).split("|") if s] if isinstance(v, str) else [])
+    return df, source
+
+
+def held_out(df: pd.DataFrame) -> pd.DataFrame:
+    """Postings the model never trained on that state their pay: the honest test."""
+    data = df.dropna(subset=["advertised_salary", "predicted_salary"])
+    if "used_in" in data:
+        data = data[data["used_in"] == "test"]
+    return data
+
+
+def accuracy(test: pd.DataFrame) -> dict:
+    """How close the predictions came on held-out postings."""
+    err = (test["predicted_salary"] - test["advertised_salary"]).abs()
+    ratio = test["predicted_salary"] / test["advertised_salary"]
+    out = {"n": len(test),
+           "median_abs_error": float(err.median()),
+           "within_25pct": float(((ratio >= 0.75) & (ratio <= 1.25)).mean())}
+    if {"predicted_low", "predicted_high"} <= set(test.columns):
+        inside = ((test["advertised_salary"] >= test["predicted_low"])
+                  & (test["advertised_salary"] <= test["predicted_high"]))
+        out["in_range"] = float(inside.mean())
+    return out

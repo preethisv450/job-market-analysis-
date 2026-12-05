@@ -144,6 +144,38 @@ def _form() -> "predict.Inputs | None":
     return st.session_state.get("pf_valid")
 
 
+def _accuracy() -> None:
+    """D12: how close the model's predictions came on postings it never saw."""
+    st.subheader("How close the model gets")
+    preds, source = predict.predictions(load)
+    test = predict.held_out(preds) if not preds.empty else preds
+    if test.empty:
+        sample_predictions, sample_source = sample("salary_predictions")
+        preview("D12", "advertised against predicted salary",
+                charts.actual_vs_predicted(sample_predictions), key="preview_avp",
+                source=sample_source)
+        st.caption("Waiting for the model's predictions: `salary_predictions` in "
+                   "MongoDB, or `data/samples/salary_predictions_sample.csv` "
+                   "(requested from Pragna on D2).")
+        return
+
+    acc = predict.accuracy(test)
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Held-out postings", f"{acc['n']:,}")
+    m2.metric("Typical miss (median)", lakhs(acc["median_abs_error"]))
+    if "in_range" in acc:
+        m3.metric("Inside the 80% range", f"{acc['in_range']:.0%}")
+    else:
+        m3.metric("Within ±25%", f"{acc['within_25pct']:.0%}")
+    st.plotly_chart(charts.actual_vs_predicted(test, log=True), key="salary_avp",
+                    config={"displayModeBar": False})
+    st.caption(
+        f"Each dot is a posting the model never trained on (`used_in = test`), from "
+        f"`{source}`. On the dotted line the prediction equals the advertised pay; "
+        f"{acc['within_25pct']:.0%} of postings are within ±25% of it."
+    )
+
+
 def _predict() -> None:
     st.subheader("Predict a salary")
     x = _form()
@@ -157,10 +189,7 @@ def _predict() -> None:
         with st.expander("What the model receives"):
             st.json(feats)
         coming("D13", "the estimate and its 80% range for this input.")
-    sample_predictions, source = sample("salary_predictions")
-    preview("D12", "advertised against predicted salary",
-            charts.actual_vs_predicted(sample_predictions), key="preview_avp",
-            source=source)
+    _accuracy()
 
     metrics = load("model_metrics")
     if metrics.empty:

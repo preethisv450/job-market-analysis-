@@ -259,6 +259,30 @@ def filter_checks(store) -> list[tuple[str, list[str]]]:
     return out
 
 
+def _fixture_predictions(folder: Path) -> Path:
+    """
+    A stand-in salary_predictions built from the 300 real postings in
+    data/samples/ml_features_sample.csv: advertised pay is the real salary, the
+    "prediction" is that salary times a fixed factor between 0.6 and 1.5, and
+    the 80% range is the prediction × 0.58 to × 1.83 (Pragna's D13 factors).
+    Test-only: it lives in a temporary folder for the length of a check.
+    """
+    import pandas as pd
+    src = pd.read_csv(HERE.parents[1] / "data" / "samples" / "ml_features_sample.csv",
+                      dtype={"job_id": str})
+    factor = 0.6 + (src.index % 10) * 0.1
+    pred = (src["salary_mid"] * factor).round(-3)
+    out = pd.DataFrame({
+        "job_id": src["job_id"], "job_title": src["title_cat"], "city": src["city_cat"],
+        "exp_band": src["exp_band"], "exp_years": src["exp_mid"], "skills": src["skills"],
+        "advertised_salary": src["salary_mid"], "predicted_salary": pred,
+        "predicted_low": (pred * 0.58).round(-3), "predicted_high": (pred * 1.83).round(-3),
+        "used_in": src["split"], "model": "stand-in"})
+    path = folder / "salary_predictions.csv"
+    out.to_csv(path, index=False)
+    return path
+
+
 def predict_checks(store) -> list[tuple[str, list[str]]]:
     """The Predict Salary form (D11): what it accepts, refuses and passes on."""
     import predict
@@ -320,6 +344,41 @@ def predict_checks(store) -> list[tuple[str, list[str]]]:
     if not any("3-6 (Mid)" in m.value and "Pune" in m.value for m in at.success):
         problems.append("valid input not confirmed with its band")
     out.append(("Form in the app: empty refused, valid accepted", problems))
+
+    # D12: actual against predicted. Without predictions: the sample, said plainly.
+    at = _open("Salary")
+    problems = [e.message for e in at.exception]
+    if not any("Waiting for the model's predictions" in c.value for c in at.caption):
+        problems.append("no note that the predictions are not loaded")
+    out.append(("Accuracy chart without predictions: shows the sample and says so", problems))
+
+    # With a stand-in salary_predictions: the chart and numbers follow it.
+    import tempfile
+    import pandas as pd
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _fixture_predictions(Path(tmp))
+        store.RESULT_DIRS.insert(0, Path(tmp))
+        store.load.clear()
+        try:
+            at = _open("Salary")
+            problems = [e.message for e in at.exception]
+            data = pd.read_csv(path)
+            test = data[data["used_in"] == "test"]
+            dots = _spec(at, "salary_avp")["data"][1]
+            if len(_values(dots["x"])) != len(test):
+                problems.append(f"{len(_values(dots['x']))} dots, expected {len(test)} held-out postings")
+            inside = ((test["advertised_salary"] >= test["predicted_low"])
+                      & (test["advertised_salary"] <= test["predicted_high"])).mean()
+            metrics = {m.label: m.value for m in at.metric}
+            if metrics.get("Inside the 80% range") != f"{inside:.0%}":
+                problems.append(f"range metric {metrics.get('Inside the 80% range')}, expected {inside:.0%}")
+            miss = store.lakhs((test["predicted_salary"] - test["advertised_salary"]).abs().median())
+            if metrics.get("Typical miss (median)") != miss:
+                problems.append(f"miss metric {metrics.get('Typical miss (median)')}, expected {miss}")
+        finally:
+            store.RESULT_DIRS.pop(0)
+            store.load.clear()
+    out.append(("Accuracy chart with predictions: held-out dots and metrics match", problems))
     return out
 
 

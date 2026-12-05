@@ -238,12 +238,20 @@ def demand_vs_pay(df: pd.DataFrame, label: str = "skill",
 
 
 def actual_vs_predicted(df: pd.DataFrame, actual: str = "advertised_salary",
-                        predicted: str = "predicted_salary") -> go.Figure:
-    """Held-out postings: advertised pay against the model's prediction."""
+                        predicted: str = "predicted_salary", *,
+                        log: bool = False) -> go.Figure:
+    """
+    Held-out postings: advertised pay against the model's prediction.
+
+    log=True puts both axes on a log scale: advertised pay runs from under
+    ₹1L to over ₹1Cr, and on a linear scale everything below ₹10L, most
+    postings, is squashed into one corner.
+    """
     data = df.dropna(subset=[actual, predicted])
     top = float(max(data[actual].max(), data[predicted].max())) / 1e5 * 1.05
+    low = float(min(data[actual].min(), data[predicted].min())) / 1e5 * 0.95 if log else 0
     fig = go.Figure([
-        go.Scatter(x=[0, top], y=[0, top], mode="lines",
+        go.Scatter(x=[low, top], y=[low, top], mode="lines",
                    line=dict(color=TEXT_2, width=1.5, dash="dot"),
                    hoverinfo="skip", name="perfect prediction"),
         go.Scatter(x=data[actual] / 1e5, y=data[predicted] / 1e5, mode="markers",
@@ -254,9 +262,13 @@ def actual_vs_predicted(df: pd.DataFrame, actual: str = "advertised_salary",
     ])
     fig = _style(fig, height=420, x_title="advertised salary, lakhs",
                  y_title="predicted salary, lakhs")
-    fig.add_annotation(x=top * 0.97, y=top * 0.97, text="perfect prediction",
-                       showarrow=False, xanchor="right", yanchor="bottom",
-                       font=dict(color=TEXT_2, size=12))
+    fig.add_annotation(x=math.log10(top * 0.97) if log else top * 0.97,
+                       y=math.log10(top * 0.97) if log else top * 0.97,
+                       text="perfect prediction", showarrow=False, xanchor="right",
+                       yanchor="bottom", font=dict(color=TEXT_2, size=12))
+    if log:
+        fig.update_xaxes(type="log", title="advertised salary, lakhs (log scale)")
+        fig.update_yaxes(type="log", title="predicted salary, lakhs (log scale)")
     return fig
 
 
