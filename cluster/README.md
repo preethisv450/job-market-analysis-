@@ -10,7 +10,7 @@ Docker. Every daemon a real cluster has runs here, one of each, on one machine.
 | Hadoop HDFS | 3.4.3 | NameNode, DataNode |
 | Hadoop YARN | 3.4.3 | ResourceManager, NodeManager |
 | MapReduce | 3.4.3 | jobs on YARN, plus JobHistoryServer |
-| Spark (built for Hadoop 3) | 3.5.10 | jobs on YARN, `--master yarn` |
+| Spark (built for Hadoop 3) | 3.5.10 | jobs on YARN, `--master yarn`; History Server (from D17) |
 | MongoDB (from D9) | 8.0.38 | `mongod` on 127.0.0.1:27017, data in `~/bigdata/data/mongodb` |
 | MongoDB Spark connector | 10.7.0 (Java driver 5.1.4) | jars in `~/bigdata/jars`, `spark-submit --jars "$MONGO_SPARK_JARS"` |
 | Kafka (optional, D16) | 3.9.1, KRaft mode, no ZooKeeper | broker on 127.0.0.1:9092, data in `~/bigdata/data/kafka`, 512 MB heap |
@@ -49,6 +49,7 @@ repo's full path in quotes.
 | YARN ResourceManager | http://localhost:8088 | Watch MapReduce and Spark jobs run |
 | MapReduce Job History | http://localhost:19888 | Counters of finished MapReduce jobs |
 | Spark (while a job runs) | http://localhost:4040 | Stages, tasks, caching — used for D17 timings |
+| Spark History Server | http://localhost:18080 | The same Spark UI for finished jobs, from `~/bigdata/logs/spark-events` (D17) |
 
 MongoDB has no web UI: it listens on `mongodb://localhost:27017` (database `jobmarket`).
 Read it from Spark, see `data/docs/d9-mongodb.md`.

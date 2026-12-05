@@ -31,6 +31,15 @@ start yarn resourcemanager ResourceManager
 start yarn nodemanager NodeManager
 echo "History"
 start mapred historyserver JobHistoryServer
+# Spark History Server: the Spark UI of finished applications, from their event logs
+# (spark.eventLog.* in spark-defaults.conf). D17 compares runs with it.
+if jps | grep -qw HistoryServer; then
+  echo "  spark history server already running"
+else
+  mkdir -p "$BIGDATA_HOME/logs/spark-events"
+  SPARK_DAEMON_MEMORY=512m SPARK_PID_DIR="$HADOOP_PID_DIR" \
+    "$SPARK_HOME/sbin/start-history-server.sh" >/dev/null && echo "  started spark history server"
+fi
 
 echo "MongoDB"
 MONGO_PID="$HADOOP_PID_DIR/mongod.pid"
@@ -79,5 +88,6 @@ echo "Web UIs:"
 echo "  HDFS NameNode      http://localhost:9870"
 echo "  YARN ResourceMgr   http://localhost:8088"
 echo "  MR Job History     http://localhost:19888"
+echo "  Spark History      http://localhost:18080  (Spark UI of finished jobs)"
 echo "  MongoDB            $MONGO_URI  (database jobmarket)"
 jps | grep -qw Kafka && echo "  Kafka broker       $KAFKA_BROKERS" || true

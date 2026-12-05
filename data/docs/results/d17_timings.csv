@@ -1,0 +1,17 @@
+step,day,what,engine,before_s,after_s,change_pct
+cluster,D1,"Start HDFS, YARN, history server and MongoDB",Hadoop,4.3,8.7,102.3
+d2,D2,"Land the raw CSV and its Hive-safe copy in HDFS",HDFS,23.6,21.3,-9.7
+d3,D3,"Read both copies with Spark, check schema and row count",Spark on YARN,50.0,30.6,-38.8
+d4,D4–D5,"Clean, parse, canonical skills, write Parquet",Spark on YARN,111.4,59.1,-46.9
+d4-audit,D4,"Audit every cleaning step",Spark on YARN,143.0,74.3,-48.0
+d5,D5,"Check the Parquet against the Hive schema",Spark on YARN,70.2,46.8,-33.3
+d6,D6,"MapReduce skill counts",MapReduce on YARN,237.6,159.6,-32.8
+d7,D7,"MapReduce role, city and role x city counts",MapReduce on YARN,309.9,192.4,-37.9
+d8,D8,"Salary mean and median by city",Spark on YARN,66.8,30.5,-54.3
+d9,D9,"Spark SQL results, then everything into MongoDB",Spark + MongoDB,158.0,80.8,-48.9
+d11,D11,"ML features and the train/test split",Spark on YARN,70.9,46.6,-34.3
+d12,D12,"Fit and save the ML feature pipeline",Spark ML on YARN,133.5,51.1,-61.7
+d13,D13,"Choose and save the salary model, predictions into MongoDB",Spark ML + MongoDB,957.7,690.3,-27.9
+d14,D14,"Skill co-occurrence pairs with counts and lift",Spark on YARN,36.9,35.6,-3.5
+d15,D15,"Skill graph with PageRank and clusters into MongoDB",Spark + MongoDB,109.9,56.2,-48.9
+total,,Whole pipeline,,2483.0,1584.0,-36.2

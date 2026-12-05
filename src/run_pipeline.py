@@ -6,6 +6,7 @@ MapReduce on YARN -> MongoDB.
     bash run_pipeline.sh --quick         # skip the audits and raw-row comparison jobs
     bash run_pipeline.sh --from d6       # resume from a step after fixing it
     bash run_pipeline.sh --list          # show the steps
+    bash run_pipeline.sh --stream        # also the optional D16 Kafka stream (needs Kafka)
 
 Each step is the script that did that day's work, run exactly as on its day. A step
 that fails, or whose own checks fail, stops the run, so nothing downstream is
@@ -95,6 +96,12 @@ def steps(run: Path, quick: bool) -> list[dict]:
          "engine": "Spark + MongoDB",
          "cmd": ["spark-submit", "--jars", jars, "src/skill_graph_export.py", "--doc", str(run / "d15.md"),
                  "--docs-results", str(run)]},
+        # Optional (D16), only with --stream: needs Kafka, and its stream results are not
+        # fingerprinted because they depend on timing. Checked by its own 8 checks.
+        {"id": "d16", "day": "D16", "what": "Kafka stream of new postings into HDFS and MongoDB",
+         "engine": "Kafka + Spark Streaming", "optional": True,
+         "cmd": ["python3", "src/stream_postings.py", "run", "--doc", str(run / "d16.md"),
+                 "--log-dir", str(run / "stream")]},
     ]
 
 
@@ -155,6 +162,7 @@ def main() -> int:
     ap.add_argument("--quick", action="store_true", help="skip the check-only steps and raw-row jobs")
     ap.add_argument("--from", dest="start", help="start at this step id (see --list)")
     ap.add_argument("--list", action="store_true", help="list the steps and exit")
+    ap.add_argument("--stream", action="store_true", help="also run the optional D16 Kafka stream step")
     ap.add_argument("--doc", default=str(DOCS_DIR / "d10-pipeline.md"))
     args = ap.parse_args()
 
@@ -163,7 +171,8 @@ def main() -> int:
     plan = steps(run, args.quick)
     if args.list:
         for s in plan:
-            print(f"  {s['id']:<9} {s['day']:<6} {s['what']}{'  (check)' if s.get('check') else ''}")
+            print(f"  {s['id']:<9} {s['day']:<6} {s['what']}{'  (check)' if s.get('check') else ''}"
+                  f"{'  (optional: --stream)' if s.get('optional') else ''}")
         return 0
     ids = [s["id"] for s in plan]
     if args.start and args.start not in ids:
@@ -175,6 +184,7 @@ def main() -> int:
 
     todo = plan[ids.index(args.start):] if args.start else plan
     todo = [s for s in todo if not (args.quick and s.get("check"))]
+    todo = [s for s in todo if args.stream or not s.get("optional")]
     complete = not args.start and not args.quick
     run.mkdir(parents=True, exist_ok=True)
     print(f"Pipeline run {run.name}: {len(todo)} steps{' (quick)' if args.quick else ''}"

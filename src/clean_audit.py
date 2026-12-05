@@ -72,7 +72,8 @@ def main() -> int:
     print(f"Reading {path}")
 
     raw = read_raw(spark, path).cache()
-    final, s = clean(raw)
+    # D17: the same tuning as the cleaning job (cached steps, 8 even partitions for the UDFs).
+    final, s = clean(raw, cache_steps=True, parse_partitions=8)
     final = final.cache()
     n = final.count()
     print(f"Clean rows: {n:,}")

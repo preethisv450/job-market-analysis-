@@ -56,7 +56,11 @@ SANE = (50_000, 100_000_000)     # the D4 parsing rules' band for annual pay in 
 
 
 def candidates():
-    """Preethi's three models and her tuning grids (src/train_salary.py)."""
+    """Preethi's three models and her tuning grids (src/train_salary.py).
+
+    D17 tried cacheNodeIds=True on the tree models (Spark's cache for deep trees) and left
+    it off: the forest fitted faster but predicted different salaries, and the boosted
+    trees fitted slower (data/docs/d17-performance.md)."""
     lr = LinearRegression(featuresCol="features", labelCol="label", maxIter=50)
     rf = RandomForestRegressor(featuresCol="features", labelCol="label", maxBins=64, seed=SEED)
     gbt = GBTRegressor(featuresCol="features", labelCol="label", maxBins=64, stepSize=0.1, seed=SEED)
@@ -93,6 +97,8 @@ def main() -> int:
     ap.add_argument("--raw", default=f"hdfs://{LANDING}")
     ap.add_argument("--model", default=f"hdfs://{SALARY_MODEL}")
     ap.add_argument("--models", default="lr,rf,gbt", help="candidates to compare")
+    ap.add_argument("--cv-parallelism", type=int, default=4,
+                    help="grid settings fitted at once in cross-validation (D17; 2 before)")
     ap.add_argument("--choose", default=None, help="force this model (e.g. Preethi's pick) instead of the CV winner")
     ap.add_argument("--uri", default=os.environ.get("MONGO_URI", "mongodb://localhost:27017"))
     ap.add_argument("--results", default=str(OUT_DIR / "results"))
@@ -130,7 +136,8 @@ def main() -> int:
             continue
         t = time.time()
         cvm = CrossValidator(estimator=est, estimatorParamMaps=grid, evaluator=rmse_log,
-                             numFolds=FOLDS, foldCol="fold", parallelism=2, seed=SEED).fit(train)
+                             numFolds=FOLDS, foldCol="fold", parallelism=args.cv_parallelism,
+                             seed=SEED).fit(train)
         best_i = min(range(len(grid)), key=lambda i: cvm.avgMetrics[i])
         fitted[key] = cvm.bestModel
         m = evaluate(cvm.bestModel.transform(test))
