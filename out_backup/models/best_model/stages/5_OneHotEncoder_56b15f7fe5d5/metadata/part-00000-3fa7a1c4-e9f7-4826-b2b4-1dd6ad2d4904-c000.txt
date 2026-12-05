@@ -1,1 +1,0 @@
-{"class":"org.apache.spark.ml.feature.OneHotEncoderModel","timestamp":1796405944515,"sparkVersion":"4.0.5","uid":"OneHotEncoder_56b15f7fe5d5","paramMap":{"outputCols":["exp_band_vec"],"inputCols":["exp_band_idx"],"handleInvalid":"keep"},"defaultParamMap":{"handleInvalid":"error","dropLast":true,"outputCol":"OneHotEncoder_56b15f7fe5d5__output"}}

@@ -8,3 +8,4 @@ dist/
 spark-warehouse/
 metastore_db/
 derby.log
+out_backup/

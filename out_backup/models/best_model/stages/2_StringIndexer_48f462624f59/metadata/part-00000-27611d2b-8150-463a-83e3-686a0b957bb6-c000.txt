@@ -1,1 +1,0 @@
-{"class":"org.apache.spark.ml.feature.StringIndexerModel","timestamp":1796405944143,"sparkVersion":"4.0.5","uid":"StringIndexer_48f462624f59","paramMap":{"outputCol":"job_title_norm_idx","handleInvalid":"keep","inputCol":"job_title_norm"},"defaultParamMap":{"outputCol":"StringIndexer_48f462624f59__output","stringOrderType":"frequencyDesc","handleInvalid":"error"}}
