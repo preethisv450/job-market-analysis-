@@ -38,7 +38,7 @@ EXPECTED = {
 }
 
 # Plotly charts each view draws (D4: previews on dummy data).
-PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 3, "Skill graph": 1}
+PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 3, "Skill graph": 0}
 
 # Charts drawn from real data: chart key -> what its bars or dots must equal,
 # recomputed here from the same source the app read.
@@ -47,6 +47,27 @@ REAL_CHARTS = {
     "Locations": ["city_bar", "city_pay"],
     "Salary": ["salary_bands", "salary_years"],
 }
+
+
+def check_network(html: str, load) -> str | None:
+    """The PyVis page shows exactly the default selection: 40 skills, 150 pairs."""
+    import re
+    import charts
+    nodes, edges = load("skill_nodes"), load("skill_edges")
+    want_nodes, want_edges = charts.network_selection(nodes, edges)
+    found = re.search(r"nodes = new vis\.DataSet\((\[.*?\])\);", html, re.S)
+    found_e = re.search(r"edges = new vis\.DataSet\((\[.*?\])\);", html, re.S)
+    if not found or not found_e:
+        return "network page has no node or edge data"
+    shown = {n["id"] for n in json.loads(found.group(1))}
+    pairs = {frozenset((e["from"], e["to"])) for e in json.loads(found_e.group(1))}
+    if shown != set(want_nodes["skill"]):
+        return f"network shows {len(shown)} skills, expected {len(want_nodes)}"
+    if pairs != {frozenset(p) for p in zip(want_edges["skill_a"], want_edges["skill_b"])}:
+        return f"network shows {len(pairs)} pairs, expected {len(want_edges)}"
+    if re.search(r'(?:src|href)="https?://', html):
+        return "network page loads something from the internet"
+    return None
 
 
 def _values(v) -> list:
@@ -495,6 +516,16 @@ def main() -> int:
                 problems.append(wrong)
             else:
                 real_checked.append(key)
+
+        if name == "Skill graph":
+            frames = at.get("iframe")
+            if len(frames) != 1:
+                problems.append(f"{len(frames)} network frames, expected 1")
+            else:
+                wrong = check_network(frames[0].proto.srcdoc, store.load)
+                problems += [wrong] if wrong else []
+                if not wrong:
+                    real_checked.append("skill_network")
 
         source = next((c.value for c in at.sidebar.caption
                        if c.value.startswith("Data:")), source)

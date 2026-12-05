@@ -18,6 +18,7 @@ Style, from the team's dataviz rules:
 from __future__ import annotations
 
 import math
+import re
 
 import networkx as nx
 import numpy as np
@@ -336,3 +337,80 @@ def network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
     fig.update_xaxes(visible=False)
     fig.update_yaxes(visible=False)
     return fig
+
+
+# ---------------------------------------------------------------------------
+# Interactive network (D14)
+# ---------------------------------------------------------------------------
+
+def network_selection(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
+                      min_together: int = 10, max_edges: int = 150
+                      ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Which skills and pairs to draw: the top_nodes skills by PageRank, and among
+    them the max_edges pairs with the highest lift seen together in at least
+    min_together postings (lift > 1 only: pairs that co-occur more than chance).
+    Skills left with no pair are dropped. Shared by the Plotly and PyVis views.
+    """
+    core = nodes.nlargest(top_nodes, "pagerank")
+    keep = set(core["skill"])
+    kept = edges[edges["skill_a"].isin(keep) & edges["skill_b"].isin(keep)
+                 & (edges["cooccurrence"] >= min_together) & (edges["lift"] > 1)]
+    kept = kept.nlargest(max_edges, "lift")
+    linked = set(kept["skill_a"]) | set(kept["skill_b"])
+    return core[core["skill"].isin(linked)], kept
+
+
+def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
+                  min_together: int = 10, max_edges: int = 150,
+                  height: int = 620) -> tuple[str, dict]:
+    """
+    The skill network as an interactive PyVis page: drag, zoom, hover.
+
+    Node size = PageRank, colour = cluster (fixed order: blue, orange, aqua),
+    edge width = lift, tooltip = the numbers. Returns (html, stats). The
+    vis.js library is inlined, and pyvis's two Bootstrap links are removed,
+    so the graph draws with no internet: the demo room's wifi can't break it.
+    """
+    from pyvis.network import Network
+
+    shown, kept = network_selection(nodes, edges, top_nodes=top_nodes,
+                                    min_together=min_together, max_edges=max_edges)
+    clusters = sorted(shown["cluster_id"].unique())
+    colour = {cid: SERIES[i] if i < len(SERIES) else MUTED for i, cid in enumerate(clusters)}
+    top_pr = float(shown["pagerank"].max()) if not shown.empty else 1.0
+
+    net = Network(height=f"{height}px", width="100%", bgcolor="#ffffff",
+                  font_color="#333333", cdn_resources="in_line")
+    for row in shown.itertuples():
+        net.add_node(row.skill, label=row.skill, color=colour[row.cluster_id],
+                     size=10 + 30 * row.pagerank / top_pr,
+                     title=(f"{row.skill}\n{row.cluster_name}\nPageRank {row.pagerank:.4f}"
+                            f"\n{int(row.postings):,} postings"))
+    top_lift = float(kept["lift"].max()) if not kept.empty else 1.0
+    for row in kept.itertuples():
+        net.add_edge(row.skill_a, row.skill_b, value=float(row.lift),
+                     width=0.5 + 4 * row.lift / top_lift, color="rgba(128,128,128,0.45)",
+                     title=(f"{row.skill_a} + {row.skill_b}\n{int(row.cooccurrence):,} "
+                            f"postings together\nlift {row.lift:.2f}"))
+    # Labels: vis.js hides any label drawn smaller than 5 px, and the zoom that
+    # fits 40 skills on screen shrinks 14 px labels below that, so the graph
+    # showed dots with no names. A 20 px font and no draw threshold fix it.
+    net.set_options("""{
+      "nodes": {"font": {"size": 20, "color": "#333333", "strokeWidth": 3,
+                         "strokeColor": "#ffffff"},
+                "scaling": {"label": {"drawThreshold": 1}}},
+      "edges": {"smooth": {"type": "continuous"}},
+      "interaction": {"hover": true, "tooltipDelay": 100},
+      "physics": {"barnesHut": {"gravitationalConstant": -9000,
+                                "centralGravity": 0.4, "springLength": 120},
+                  "stabilization": {"iterations": 300}}
+    }""")
+    html = net.generate_html()
+    for tag in re.findall(r'<(?:link|script)[^>]+(?:href|src)="https?://[^"]+"[^>]*>(?:</script>)?',
+                          html):
+        html = html.replace(tag, "")
+    stats = {"skills": len(shown), "pairs": len(kept),
+             "clusters": {str(n): int((shown["cluster_name"] == n).sum())
+                          for n in shown["cluster_name"].unique()}}
+    return html, stats
