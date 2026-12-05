@@ -95,3 +95,22 @@ def graph(n_per_cluster: int = 8) -> tuple[pd.DataFrame, pd.DataFrame]:
                               "lift": float(rng.uniform(1.5, 4.0) if same
                                             else rng.uniform(0.8, 1.6))})
     return nodes, pd.DataFrame(edges)
+
+
+def samples() -> dict[str, pd.DataFrame]:
+    """
+    Every dummy frame under the name of the real collection it imitates.
+
+    D5 loads these into the MongoDB database `jobmarket_sample` with
+    load_samples.py, so the previews read from MongoDB the same way the real
+    charts will from D6, without touching the real `jobmarket` data.
+    """
+    nodes, edges = graph()
+    return {
+        "top_skills": top_skills(),
+        "city_demand": cities(),
+        "exp_vs_salary": exp_bands(),
+        "salary_predictions": predictions(),
+        "skill_nodes": nodes,
+        "skill_edges": edges,
+    }

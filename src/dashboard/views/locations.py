@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import streamlit as st
 
-from store import lakhs, load
+from store import lakhs, load, sample
 import charts
-import dummy
 from views.common import missing, preview
 
 TITLE = "Locations"
@@ -20,11 +19,12 @@ def render() -> None:
         return
 
     st.subheader("Postings by city")
+    sample_cities, source = sample("city_demand")
     preview("D7", "postings by city, small salary samples in grey",
-            charts.hbar(dummy.cities(), "city", "posting_count", top=12,
+            charts.hbar(sample_cities, "city", "posting_count", top=12,
                         value_title="postings", muted="reliable",
                         hover={"salary_sample_size": "postings stating pay"}),
-            key="preview_city_bar")
+            key="preview_city_bar", source=source)
     top = cities.nlargest(12, "posting_count").set_index("city")
     a, b = st.columns(2)
     with a:
