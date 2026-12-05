@@ -95,6 +95,9 @@ def render(f: Filters = Filters()) -> None:
                 f"the {len(ranked)} places with at least {PAY_FLOOR} postings that "
                 "state pay."
             )
+            if "Remote" in set(ranked["city"]):
+                st.caption("*Remote* is how postings without an office city are "
+                           "listed; it is ranked with the cities but is not one.")
             if f.city and f.city not in set(ranked["city"]):
                 st.caption(f"**{f.city}** is not ranked: fewer than {PAY_FLOOR} of "
                            "its postings state pay.")
