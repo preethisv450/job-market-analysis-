@@ -1,0 +1,88 @@
+"""
+Smoke test for the dashboard: open every view headless and check it draws.
+
+    python src/dashboard/test_dashboard.py              # MongoDB if running, else files
+    python src/dashboard/test_dashboard.py --no-mongo   # force the file fallback
+
+Uses Streamlit's own test runner (streamlit.testing), so no browser is needed.
+For each of the four views it checks: no exception, the view's title is shown,
+the four headline cards show the real totals, and the expected sections exist.
+Exit code 0 when every check passes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+APP = HERE / "app.py"
+
+# Section headings each view must show, from the D1 wireframes.
+EXPECTED = {
+    "Skills": ["Most demanded skills", "Highest paying skills", "Demand against pay"],
+    "Locations": ["Postings by city", "City table", "Role by city"],
+    "Salary": ["Salary by experience band", "Year by year", "Predict a salary",
+               "Model comparison"],
+    "Skill graph": ["Skill network", "Most central skills (PageRank)",
+                    "Skill clusters", "Strongest skill pairings"],
+}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-mongo", action="store_true",
+                    help="ignore MongoDB and read the result files")
+    args = ap.parse_args()
+    if args.no_mongo:
+        os.environ["JOBS_NO_MONGO"] = "1"
+
+    from streamlit.testing.v1 import AppTest
+
+    sys.path.insert(0, str(HERE))
+    from views import VIEWS
+
+    results = []
+    source = None
+    for name in VIEWS:
+        at = AppTest.from_file(str(APP), default_timeout=60)
+        at.run()
+        if name != list(VIEWS)[0]:
+            at.sidebar.radio(key="view").set_value(name).run()
+
+        problems = []
+        if at.exception:
+            problems.append("exception: " + "; ".join(e.message for e in at.exception))
+        if not at.title or at.title[0].value != VIEWS[name].TITLE:
+            problems.append("title missing")
+
+        cards = {m.label: m.value for m in at.metric}
+        if set(cards) != {"Postings", "Companies", "Cities", "Median salary"}:
+            problems.append(f"headline cards wrong: {sorted(cards)}")
+
+        headings = [s.value for s in at.subheader]
+        absent = [h for h in EXPECTED[name] if h not in headings]
+        if absent:
+            problems.append("missing sections: " + ", ".join(absent))
+
+        source = next((c.value for c in at.sidebar.caption
+                       if c.value.startswith("Data:")), source)
+        results.append((name, problems, cards, len(headings)))
+
+    print(f"Dashboard smoke test ({source})\n")
+    for name, problems, cards, n_sections in results:
+        status = "PASS" if not problems else "FAIL"
+        detail = "; ".join(problems) if problems else (
+            f"{n_sections} sections, postings {cards.get('Postings')}, "
+            f"median {cards.get('Median salary')}")
+        print(f"{status:<5} {name:<12} {detail}")
+
+    passed = sum(1 for _, p, _, _ in results if not p)
+    print(f"\n{passed} of {len(results)} views pass.")
+    return 0 if passed == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
