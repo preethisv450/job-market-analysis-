@@ -61,11 +61,19 @@ def render(f: Filters = Filters()) -> None:
     st.subheader("Most central skills (PageRank)")
     a, b = st.columns([2, 3])
     with a:
-        st.bar_chart(nodes.nlargest(15, "pagerank").set_index("skill")["pagerank"])
+        st.plotly_chart(
+            charts.hbar(nodes.assign(pr=nodes["pagerank"].map(lambda v: f"{v:.4f}")),
+                        "skill", "pagerank", top=15, value_title="PageRank",
+                        hover={"cluster_name": "cluster", "postings": "postings"}),
+            key="graph_pagerank", config={"displayModeBar": False})
     with b:
         cols = [c for c in ["skill", "pagerank", "degree", "postings",
                             "cluster_name"] if c in nodes]
-        st.dataframe(nodes.nlargest(20, "pagerank")[cols], hide_index=True)
+        st.dataframe(nodes.nlargest(20, "pagerank")[cols].rename(columns={
+            "degree": "skills linked", "cluster_name": "cluster"}), hide_index=True)
+    st.caption("PageRank rewards a skill that is linked to other well-linked "
+               "skills, so it measures how central a skill is in the network, not "
+               "just how common it is.")
 
     clusters = load("skill_clusters")
     if not clusters.empty:
