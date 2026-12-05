@@ -20,6 +20,8 @@ networkx>=3.0
 
 # Dashboard
 streamlit>=1.30
+plotly>=5.18
+pyvis>=0.3.2
 
 # Dashboard data store. Optional: the dashboard falls back to reading the
 # CSVs in out/results/ when MongoDB is unreachable.
