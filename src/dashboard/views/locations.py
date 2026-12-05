@@ -4,41 +4,105 @@ from __future__ import annotations
 
 import streamlit as st
 
-from store import lakhs, load, sample
 import charts
-from views.common import missing, preview
+from store import lakhs, load
+from views.common import missing
 
 TITLE = "Locations"
 QUESTION = "Where is the hiring, and what does each city pay?"
 
+PAY_FLOOR = 200   # salary-disclosing postings a city needs before its pay is ranked (D10)
+
+
+def city_table():
+    """
+    city_demand with the pay detail from location_salary (Pragna's D8).
+
+    Pay comes from location_salary because its median and quartiles are exact
+    (Spark `percentile`). city_demand's median is Hive's `percentile_approx`,
+    which differs for 695 of 1,271 cities (by up to 1.8% among the 25 ranked
+    ones), and mixing it with exact quartiles could put a dot outside its own
+    P25-P75 line.
+    """
+    cities = load("city_demand")
+    if cities.empty:
+        return cities
+    pay = load("location_salary")
+    if not pay.empty:
+        cols = [c for c in ["city", "median_salary", "p25_salary", "p75_salary",
+                            "pct_disclosed", "reliable"] if c in pay]
+        cities = cities.drop(columns=["median_salary"]).merge(
+            pay[cols], on="city", how="left")
+    if "reliable" not in cities:
+        cities["reliable"] = cities["salary_sample_size"] >= PAY_FLOOR
+    cities["reliable"] = cities["reliable"].fillna(False).astype(bool)
+    return cities
+
 
 def render() -> None:
-    cities = load("city_demand")
+    cities = city_table()
     if cities.empty:
         missing("city_demand", "Run the D7 query, then load the results.")
         return
 
-    st.subheader("Postings by city")
-    sample_cities, source = sample("city_demand")
-    preview("D7", "postings by city, small salary samples in grey",
-            charts.hbar(sample_cities, "city", "posting_count", top=12,
+    cities = cities.assign(
+        share=cities["pct_of_postings"].map(lambda v: f"{v:.1f}%"),
+        median_pay=cities["median_salary"].map(lakhs),
+    )
+    total = int(cities["posting_count"].sum())
+
+    left, right = st.columns([1, 1])
+
+    with left:
+        st.subheader("Postings by city")
+        top_n = st.select_slider("Cities to show", [12, 25, 40], value=12,
+                                 key="cities_top_n")
+        st.plotly_chart(
+            charts.hbar(cities, "city", "posting_count", top=top_n,
                         value_title="postings", muted="reliable",
-                        hover={"salary_sample_size": "postings stating pay"}),
-            key="preview_city_bar", source=source)
-    top = cities.nlargest(12, "posting_count").set_index("city")
-    a, b = st.columns(2)
-    with a:
-        st.bar_chart(top["posting_count"])
-    with b:
-        st.bar_chart(top["median_salary"], color="#4c9f70")
-        st.caption("Median salary, same cities as the left chart.")
+                        hover={"share": "share of all postings",
+                               "median_pay": "median advertised pay",
+                               "salary_sample_size": "postings stating pay"}),
+            key="city_bar", config={"displayModeBar": False},
+        )
+        top = cities.nlargest(top_n, "posting_count")
+        st.caption(
+            f"The top {top_n} cities hold {top['posting_count'].sum() / total:.0%} of "
+            f"all {total:,} postings, across {len(cities):,} places. Grey bars: "
+            f"fewer than {PAY_FLOOR} postings state pay, so that city's pay is "
+            "not ranked."
+        )
+
+    with right:
+        st.subheader("What each city pays")
+        ranked = cities[cities["reliable"]].dropna(subset=["p25_salary", "p75_salary"]) \
+            if "p25_salary" in cities else cities.iloc[0:0]
+        if ranked.empty:
+            missing("location_salary", "Run Pragna's D8 location salary job.")
+        else:
+            st.plotly_chart(
+                charts.range_dots(ranked, "city", "median_salary", "p25_salary",
+                                  "p75_salary", n="salary_sample_size",
+                                  x_title="advertised pay, lakhs a year"),
+                key="city_pay", config={"displayModeBar": False},
+            )
+            st.caption(
+                f"Dot: median. Line: the middle half of postings (P25 to P75). Only "
+                f"the {len(ranked)} places with at least {PAY_FLOOR} postings that "
+                "state pay."
+            )
 
     st.subheader("City table")
+    show = cities[["city", "posting_count", "share", "median_pay",
+                   "salary_sample_size", "reliable"]]
+    if "hiring_companies" in cities:
+        show = show.assign(hiring_companies=cities["hiring_companies"])
     st.dataframe(
-        cities.assign(
-            avg_salary=lambda d: d["avg_salary"].map(lakhs),
-            median_salary=lambda d: d["median_salary"].map(lakhs),
-        ),
+        show.rename(columns={"posting_count": "postings", "share": "share",
+                             "median_pay": "median pay",
+                             "salary_sample_size": "stating pay",
+                             "reliable": f"≥ {PAY_FLOOR} stating pay",
+                             "hiring_companies": "companies hiring"}),
         hide_index=True,
     )
 
@@ -48,6 +112,8 @@ def render() -> None:
         missing("role_city_salary", "Run the D7 role x city query.")
     else:
         st.dataframe(
-            role_city.assign(avg_salary=lambda d: d["avg_salary"].map(lakhs)),
+            role_city.assign(avg_salary=lambda d: d["avg_salary"].map(lakhs))
+            .rename(columns={"posting_count": "postings",
+                             "avg_salary": "average pay"}),
             hide_index=True,
         )

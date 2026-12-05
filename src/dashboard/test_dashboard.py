@@ -29,7 +29,8 @@ APP = HERE / "app.py"
 # Section headings each view must show, from the D1 wireframes.
 EXPECTED = {
     "Skills": ["Most demanded skills", "Highest paying skills", "Demand against pay"],
-    "Locations": ["Postings by city", "City table", "Role by city"],
+    "Locations": ["Postings by city", "What each city pays", "City table",
+                  "Role by city"],
     "Salary": ["Salary by experience band", "Year by year", "Predict a salary",
                "Model comparison"],
     "Skill graph": ["Skill network", "Most central skills (PageRank)",
@@ -37,12 +38,13 @@ EXPECTED = {
 }
 
 # Plotly charts each view draws (D4: previews on dummy data).
-PLOTLY_CHARTS = {"Skills": 2, "Locations": 1, "Salary": 2, "Skill graph": 1}
+PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 2, "Skill graph": 1}
 
 # Charts drawn from real data: chart key -> what its bars or dots must equal,
 # recomputed here from the same source the app read.
 REAL_CHARTS = {
     "Skills": ["skills_bar", "skills_scatter"],
+    "Locations": ["city_bar", "city_pay"],
 }
 
 
@@ -56,7 +58,10 @@ def _values(v) -> list:
 
 def check_real_chart(key: str, spec: dict, load) -> str | None:
     """None when a chart shows exactly the expected rows, else what is wrong."""
-    trace = {k: _values(v) if k in ("x", "y") else v for k, v in spec["data"][0].items()}
+    def decoded(t: dict) -> dict:
+        return {k: _values(v) if k in ("x", "y") else v for k, v in t.items()}
+
+    trace = decoded(spec["data"][0])
     if key == "skills_bar":
         expected = load("top_skills").nlargest(15, "posting_count")
         shown = list(reversed(trace["y"]))
@@ -70,6 +75,36 @@ def check_real_chart(key: str, spec: dict, load) -> str | None:
         expected = int((skills["salary_sample_size"] >= 30).sum())
         if len(trace["x"]) != expected:
             return f"skills_scatter has {len(trace['x'])} dots, expected {expected}"
+        return None
+    if key == "city_bar":
+        cities = load("city_demand")
+        pay = load("location_salary")
+        expected = cities.nlargest(12, "posting_count")
+        if list(reversed(trace["y"])) != list(expected["city"]):
+            return f"city_bar shows {list(reversed(trace['y']))[:3]}..., expected {list(expected['city'])[:3]}..."
+        if list(reversed(trace["x"])) != [int(v) for v in expected["posting_count"]]:
+            return "city_bar counts differ from city_demand"
+        colors = trace["marker"]["color"]
+        colors = colors if isinstance(colors, list) else [colors] * len(trace["y"])
+        reliable = set(pay.loc[pay["reliable"].astype(bool), "city"])
+        wrong = [c for c, col in zip(trace["y"], colors)
+                 if (c in reliable) != (col == "#257de0")]
+        if wrong:
+            return f"city_bar colours wrong for {wrong}"
+        return None
+    if key == "city_pay":
+        dots = decoded(spec["data"][-1])
+        pay = load("location_salary")
+        reliable = pay[pay["reliable"].astype(bool)]
+        if set(dots["y"]) != set(reliable["city"]):
+            return f"city_pay shows {len(dots['y'])} cities, expected the {len(reliable)} reliable ones"
+        medians = dict(zip(reliable["city"], reliable["median_salary"] / 1e5))
+        if any(abs(x - medians[c]) > 1e-9 for c, x in zip(dots["y"], dots["x"])):
+            return "city_pay medians differ from location_salary"
+        outside = reliable[(reliable["median_salary"] < reliable["p25_salary"])
+                           | (reliable["median_salary"] > reliable["p75_salary"])]
+        if not outside.empty:
+            return f"city_pay median outside P25-P75 for {list(outside['city'])}"
         return None
     return f"no check written for {key}"
 
