@@ -54,6 +54,15 @@ SEED = 42
 INTERVAL = (0.10, 0.90)          # an 80% range around each prediction
 SANE = (50_000, 100_000_000)     # the D4 parsing rules' band for annual pay in INR
 
+# The dashboard's fallback when MongoDB is not running (Nishanth's D2 request): 2,000 stored
+# predictions. 500 are held-out test postings with an advertised salary, enough for his
+# actual-vs-predicted chart (a plain random 2,000 would hold only about 150); the other 1,500
+# are drawn from the rest. Picked by a hash of job_id, so each run picks the same postings.
+SAMPLE_CSV = DOCS_DIR.parent / "samples" / "salary_predictions_sample.csv"
+SAMPLE_TEST, SAMPLE_OTHER = 500, 1_500
+SAMPLE_FIELDS = ["job_id", "job_title", "company", "city", "exp_band", "exp_years", "skills",
+                 "advertised_salary", "predicted_salary", "predicted_low", "predicted_high", "used_in", "model"]
+
 
 def candidates():
     """Preethi's three models and her tuning grids (src/train_salary.py).
@@ -89,6 +98,30 @@ def evaluate(pred: DataFrame) -> dict:
     return out
 
 
+def export_prediction_sample(uri: str, path: Path) -> dict:
+    """Write the dashboard's predictions sample from salary_predictions in MongoDB."""
+    import csv
+    import hashlib
+    from pymongo import MongoClient
+
+    client = MongoClient(uri, serverSelectionTimeoutMS=3000)
+    docs = list(client[DB]["salary_predictions"].find({}, {"_id": 0, **{f: 1 for f in SAMPLE_FIELDS}}))
+    client.close()
+    docs.sort(key=lambda d: hashlib.md5(d["job_id"].encode()).hexdigest())
+    test = [d for d in docs if d.get("used_in") == "test" and d.get("advertised_salary") is not None][:SAMPLE_TEST]
+    picked = {d["job_id"] for d in test}
+    other = [d for d in docs if d["job_id"] not in picked][:SAMPLE_OTHER]
+    rows = sorted(test + other, key=lambda d: d["job_id"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=SAMPLE_FIELDS)
+        w.writeheader()
+        for d in rows:
+            # skills as "A|B|C": the dashboard's predictions() splits on "|"
+            w.writerow({f: ("|".join(d.get(f) or []) if f == "skills" else d.get(f)) for f in SAMPLE_FIELDS})
+    return {"rows": len(rows), "test": len(test), "other": len(other)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sets", default=f"hdfs://{ML_DIR}")
@@ -104,7 +137,17 @@ def main() -> int:
     ap.add_argument("--results", default=str(OUT_DIR / "results"))
     ap.add_argument("--docs-results", default=str(DOCS_DIR / "results"))
     ap.add_argument("--doc", default=str(DOCS_DIR / "d13-salary-model.md"))
+    ap.add_argument("--sample", default=str(SAMPLE_CSV),
+                    help="where to write the dashboard's predictions sample (Nishanth's D2 request)")
+    ap.add_argument("--sample-only", action="store_true",
+                    help="only export the sample from the predictions already in MongoDB, no training")
     args = ap.parse_args()
+
+    if args.sample_only:
+        s = export_prediction_sample(args.uri, Path(args.sample))
+        print(f"Wrote {args.sample}: {s['rows']:,} rows ({s['test']:,} held-out test postings with an "
+              f"advertised salary, {s['other']:,} others)")
+        return 0
 
     t0 = time.time()
     spark = (SparkSession.builder.appName("d13-salary-model")
@@ -302,6 +345,7 @@ def main() -> int:
                  .filter(F.col("b").isNull() | F.col("predicted_salary").isNull()
                          | (F.col("b") != F.col("predicted_salary"))).count())
     spark.stop()
+    sample = export_prediction_sample(args.uri, Path(args.sample))
     run["seconds"] = time.time() - t0
 
     base_r2 = results.get("lr", {}).get("r2_model_scale")
@@ -327,6 +371,9 @@ def main() -> int:
          f"`salary_predictions`: {n_db:,} documents, unique index on job_id, {roundtrip} differ from Spark's"),
         ("The dashboard's model collections are filled", n_metrics == len(results) and n_chosen == 1 and n_imp > 0,
          f"`model_metrics` {n_metrics} models (1 marked chosen), `model_run` 1, `feature_importance` {n_imp} features"),
+        ("The dashboard's predictions sample is written", sample["rows"] == SAMPLE_TEST + SAMPLE_OTHER,
+         f"{sample['rows']:,} rows from MongoDB ({sample['test']:,} held-out test postings with an advertised "
+         f"salary, {sample['other']:,} others) in `{Path(args.sample).name}`"),
     ]
     for name, ok, detail in checks:
         print(f"  [{'PASS' if ok else 'FAIL'}] {name}: {detail}")

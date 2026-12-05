@@ -130,6 +130,34 @@ def csv_frame(spark: SparkSession, path: Path) -> DataFrame:
     return spark.createDataFrame([tuple(r[c] for c in cols) for r in rows], schema)
 
 
+def skill_city_exp_counts(pq: DataFrame) -> DataFrame:
+    """
+    Nishanth's D2 request, for the dashboard's city and experience filters on the Skills view:
+    every skill split by city and experience band, from the D5 Parquet. The same rules as
+    Preethi's top_skills query (one row per posting and skill, blank skills dropped, average
+    pay rounded to the rupee), so summed over city and band each skill gives top_skills back.
+    Postings with no city are kept, under city = null: dropping them (as the request's SQL did)
+    would make those totals fall short of top_skills; a city filter never matches them anyway.
+    """
+    return (pq.select(F.explode("skills").alias("skill"), "city", "exp_band", "salary_mid")
+              .filter(F.col("skill").isNotNull() & (F.col("skill") != ""))
+              .groupBy("skill", "city", "exp_band")
+              .agg(F.count(F.lit(1)).alias("posting_count"),
+                   F.count("salary_mid").alias("salary_sample_size"),
+                   F.round(F.avg("salary_mid"), 0).alias("avg_salary"))
+              .orderBy(F.desc("posting_count"), "skill", F.col("city").asc_nulls_last(), "exp_band"))
+
+
+def write_csv(df: DataFrame, paths: list[Path]) -> None:
+    rows = df.collect()
+    for path in paths:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(df.columns)
+            w.writerows([["" if v is None else v for v in r] for r in rows])
+
+
 def mr_frame(spark: SparkSession, hdfs_dir: str, key_cols: list[str]) -> DataFrame:
     schema = T.StructType([T.StructField(c, T.StringType()) for c in key_cols]
                           + [T.StructField("posting_count", T.LongType())])
@@ -145,6 +173,8 @@ def main() -> int:
     ap.add_argument("--skip-refresh", action="store_true",
                     help="load out/results as it is, without re-running the SQL queries")
     ap.add_argument("--doc", default=str(DOCS_DIR / "d9-mongodb.md"))
+    ap.add_argument("--docs-results", default=str(DOCS_DIR / "results"),
+                    help="where to write skill_city_exp_counts.csv for the dashboard's CSV fallback")
     args = ap.parse_args()
 
     if not mongo_up(args.uri):
@@ -177,6 +207,10 @@ def main() -> int:
         sources[name] = (mr_frame(spark, d, keys), "MapReduce (D6-D7)", d)
     for d, name in SPARK_TABLES.items():
         sources[name] = (spark.read.parquet(f"hdfs://{d}"), "Spark (D8)", d)
+    scx = skill_city_exp_counts(spark.read.parquet(f"hdfs://{HDFS_CLEAN_DIR}")).cache()
+    sources["skill_city_exp_counts"] = (scx, "Spark (D9, for the dashboard's filters)", HDFS_CLEAN_DIR)
+    write_csv(scx, [RESULTS_DIR / "skill_city_exp_counts.csv",
+                    Path(args.docs_results) / "skill_city_exp_counts.csv"])
     # Every CSV in out/results, as src/load_results.py does: res_* tables lose the prefix,
     # others (Preethi's skill_nodes.csv, skill_edges.csv, ...) keep their name.
     for path in sorted(RESULTS_DIR.glob("*.csv")):
@@ -212,6 +246,11 @@ def main() -> int:
         if name in sources:
             db.getCollection(name).createIndex(Document(field, -1))
             stats[name]["index"] = f"{field} descending"
+    # The indexes Nishanth asked for: by skill, and by the two filters together.
+    scx_coll = db.getCollection("skill_city_exp_counts")
+    scx_coll.createIndex(Document("skill", 1))
+    scx_coll.createIndex(Document("city", 1).append("exp_band", 1))
+    stats["skill_city_exp_counts"]["index"] = "skill; city + exp_band"
     meta = {"_id": "last_load", "loaded_at": {"$date": loaded_at.isoformat().replace("+00:00", "Z")},
             "loaded_by": "src/load_mongo_spark.py", "spark_application": run["app_id"],
             "collections": {k: v["rows"] for k, v in stats.items()},
@@ -266,6 +305,18 @@ def main() -> int:
     loc_diff = [k for k in set(loc) | set(dem) if k not in loc or k not in dem
                 or loc[k]["posting_count"] != dem[k]["posting_count"]
                 or (loc[k]["avg_salary"] or 0) != (dem[k]["avg_salary"] or 0)]
+    # skill_city_exp_counts adds back up to top_skills: Nishanth's check, from MongoDB.
+    top = {r["skill"]: r for r in from_mongo("top_skills")
+           .select("skill", "posting_count", "salary_sample_size", "avg_salary").collect()} \
+        if "top_skills" in sources else {}
+    sums = {r["skill"]: r for r in from_mongo("skill_city_exp_counts").groupBy("skill").agg(
+        F.sum("posting_count").alias("n"), F.sum("salary_sample_size").alias("s"),
+        (F.sum(F.col("avg_salary") * F.col("salary_sample_size")) / F.sum("salary_sample_size")).alias("avg"))
+        .collect()}
+    scx_diff = [k for k in set(top) | set(sums) if k not in top or k not in sums
+                or top[k]["posting_count"] != sums[k]["n"] or top[k]["salary_sample_size"] != sums[k]["s"]
+                or (top[k]["avg_salary"] is None) != (sums[k]["avg"] is None)
+                or (top[k]["avg_salary"] is not None and abs(top[k]["avg_salary"] - sums[k]["avg"]) > 1)]
     headline = examples.get("headline", {})
     n_clean = spark.read.parquet(f"hdfs://{HDFS_CLEAN_DIR}").count()
     names_in_db = set(db.listCollectionNames().into(jvm.java.util.ArrayList()))
@@ -299,6 +350,10 @@ def main() -> int:
         ("City salaries: Spark (D8) = Spark SQL, in MongoDB", bool(dem) and not loc_diff,
          f"location_salary vs city_demand: posting_count and avg_salary identical in "
          f"{len(loc) - len(loc_diff)} of {len(loc)} cities" + (f"; differ: {loc_diff[:4]}" if loc_diff else "")),
+        ("Skills by city and band add up to top_skills, in MongoDB", bool(top) and not scx_diff,
+         f"skill_city_exp_counts ({stats['skill_city_exp_counts']['rows']:,} documents) summed over city and "
+         f"band: posting_count and salary_sample_size equal top_skills for {len(top) - len(scx_diff)} of "
+         f"{len(top)} skills, average pay within ₹1" + (f"; differ: {scx_diff[:4]}" if scx_diff else "")),
     ]
     for name, ok, detail in checks:
         print(f"  [{'PASS' if ok else 'FAIL'}] {name}: {detail}")
