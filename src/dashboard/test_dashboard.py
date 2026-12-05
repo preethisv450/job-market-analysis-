@@ -7,15 +7,18 @@ Smoke test for the dashboard: open every view headless and check it draws.
 Uses Streamlit's own test runner (streamlit.testing), so no browser is needed.
 For each of the four views it checks: no exception, the view's title is shown,
 the four headline cards show the real totals, the expected sections exist,
-the expected number of Plotly charts is drawn, and the chart previews all
-read their sample data from one place (MongoDB jobmarket_sample after D5,
-or the in-memory fallback).
+the expected number of Plotly charts is drawn, the chart previews all read
+their sample data from one place (MongoDB jobmarket_sample after D5, or the
+in-memory fallback), and every chart drawn from real data shows exactly the
+rows its collection says it should (D6 onwards).
 Exit code 0 when every check passes.
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
+import json
 import os
 import sys
 from pathlib import Path
@@ -35,6 +38,40 @@ EXPECTED = {
 
 # Plotly charts each view draws (D4: previews on dummy data).
 PLOTLY_CHARTS = {"Skills": 2, "Locations": 1, "Salary": 2, "Skill graph": 1}
+
+# Charts drawn from real data: chart key -> what its bars or dots must equal,
+# recomputed here from the same source the app read.
+REAL_CHARTS = {
+    "Skills": ["skills_bar", "skills_scatter"],
+}
+
+
+def _values(v) -> list:
+    """Plotly stores number arrays as base64 ({'dtype', 'bdata'}); decode either form."""
+    if isinstance(v, dict) and "bdata" in v:
+        import numpy as np
+        return np.frombuffer(base64.b64decode(v["bdata"]), dtype=v["dtype"]).tolist()
+    return list(v)
+
+
+def check_real_chart(key: str, spec: dict, load) -> str | None:
+    """None when a chart shows exactly the expected rows, else what is wrong."""
+    trace = {k: _values(v) if k in ("x", "y") else v for k, v in spec["data"][0].items()}
+    if key == "skills_bar":
+        expected = load("top_skills").nlargest(15, "posting_count")
+        shown = list(reversed(trace["y"]))
+        if shown != list(expected["skill"]):
+            return f"skills_bar shows {shown[:3]}..., expected {list(expected['skill'])[:3]}..."
+        if list(reversed(trace["x"])) != [int(v) for v in expected["posting_count"]]:
+            return "skills_bar counts differ from top_skills"
+        return None
+    if key == "skills_scatter":
+        skills = load("top_skills")
+        expected = int((skills["salary_sample_size"] >= 30).sum())
+        if len(trace["x"]) != expected:
+            return f"skills_scatter has {len(trace['x'])} dots, expected {expected}"
+        return None
+    return f"no check written for {key}"
 
 
 def _kind(source: str) -> str:
@@ -58,6 +95,8 @@ def main() -> int:
     results = []
     source = None
     preview_sources: set[str] = set()
+    real_checked: list[str] = []
+    import store
     for name in VIEWS:
         at = AppTest.from_file(str(APP), default_timeout=60)
         at.run()
@@ -85,9 +124,21 @@ def main() -> int:
 
         previews = sorted({_kind(c.value.removeprefix("Sample data: "))
                            for c in at.caption if c.value.startswith("Sample data:")})
-        if len(previews) != 1:
+        if len(previews) > 1:
             problems.append(f"chart previews read from {len(previews)} sources: {previews}")
         preview_sources.update(previews)
+
+        charts_by_key = {e.proto.id.rsplit("-", 1)[-1]: json.loads(e.proto.spec)
+                         for e in at.get("plotly_chart")}
+        for key in REAL_CHARTS.get(name, []):
+            if key not in charts_by_key:
+                problems.append(f"chart {key} missing")
+                continue
+            wrong = check_real_chart(key, charts_by_key[key], store.load)
+            if wrong:
+                problems.append(wrong)
+            else:
+                real_checked.append(key)
 
         source = next((c.value for c in at.sidebar.caption
                        if c.value.startswith("Data:")), source)
@@ -102,6 +153,8 @@ def main() -> int:
             f"{cards.get('Postings')}, median {cards.get('Median salary')}")
         print(f"{status:<5} {name:<12} {detail}")
 
+    if real_checked:
+        print(f"Real-data charts matched against the source: {', '.join(real_checked)}")
     passed = sum(1 for r in results if not r[1])
     print(f"\n{passed} of {len(results)} views pass.")
     return 0 if passed == len(results) else 1

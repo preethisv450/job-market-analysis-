@@ -47,10 +47,12 @@ def _style(fig: go.Figure, height: int, x_title: str = "", y_title: str = "") ->
         showlegend=False,
         bargap=0.35,
     )
+    # automargin: room for long names like "Operations Management" and for
+    # tick labels, however tight the margins above are.
     fig.update_xaxes(title=x_title, gridcolor=GRID, zeroline=False,
-                     title_font=dict(color=TEXT_2))
+                     title_font=dict(color=TEXT_2), automargin=True)
     fig.update_yaxes(title=y_title, gridcolor=GRID, zeroline=False,
-                     title_font=dict(color=TEXT_2))
+                     title_font=dict(color=TEXT_2), automargin=True)
     return fig
 
 
@@ -115,19 +117,33 @@ def band_bar(df: pd.DataFrame, band: str, median: str, low: str, high: str,
 
 def demand_vs_pay(df: pd.DataFrame, label: str = "skill",
                   demand: str = "posting_count", pay: str = "avg_salary",
-                  n: str = "salary_sample_size", min_n: int = 30) -> go.Figure:
-    """Each skill as a dot: how often it is asked for against what it pays."""
+                  n: str = "salary_sample_size", min_n: int = 30,
+                  named: list[str] | None = None) -> go.Figure:
+    """
+    Each skill as a dot: how often it is asked for against what it pays.
+
+    Skills with fewer than min_n salary-disclosing postings are left out, so
+    one outlier salary cannot put a rare skill at the top. `named` skills get
+    their name printed next to the dot; every dot has a hover tooltip.
+    """
     data = df.dropna(subset=[pay])
     data = data[data[n] >= min_n] if n in data else data
+    named = set(named or [])
+    sample = data[n] if n in data else pd.Series(0, index=data.index)
     fig = go.Figure(go.Scatter(
-        x=data[demand], y=data[pay] / 1e5, mode="markers",
+        x=data[demand], y=data[pay] / 1e5,
+        mode="markers+text" if named else "markers",
         marker=dict(size=9, color=SERIES[0], opacity=0.8,
                     line=dict(width=1.5, color="white")),
-        text=data[label],
-        hovertemplate=("<b>%{text}</b><br>postings %{x:,}"
-                       "<br>average pay ₹%{y:.1f}L<extra></extra>"),
+        text=[s if s in named else "" for s in data[label]],
+        textposition="top center", textfont=dict(size=11, color=TEXT_2),
+        customdata=np.stack([data[label], sample], axis=-1),
+        hovertemplate=("<b>%{customdata[0]}</b><br>postings %{x:,}"
+                       "<br>average pay ₹%{y:.1f}L"
+                       "<br>from %{customdata[1]:,} postings stating pay"
+                       "<extra></extra>"),
     ))
-    fig = _style(fig, height=420, x_title="postings asking for the skill (log scale)",
+    fig = _style(fig, height=460, x_title="postings asking for the skill (log scale)",
                  y_title="average advertised pay, lakhs")
     fig.update_xaxes(type="log", dtick=1)
     return fig
