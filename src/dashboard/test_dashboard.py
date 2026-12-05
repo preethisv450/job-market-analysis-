@@ -7,7 +7,9 @@ Smoke test for the dashboard: open every view headless and check it draws.
 Uses Streamlit's own test runner (streamlit.testing), so no browser is needed.
 For each of the four views it checks: no exception, the view's title is shown,
 the four headline cards show the real totals, the expected sections exist,
-and the expected number of Plotly charts is drawn.
+the expected number of Plotly charts is drawn, and the chart previews all
+read their sample data from one place (MongoDB jobmarket_sample after D5,
+or the in-memory fallback).
 Exit code 0 when every check passes.
 """
 
@@ -35,6 +37,11 @@ EXPECTED = {
 PLOTLY_CHARTS = {"Skills": 2, "Locations": 1, "Salary": 2, "Skill graph": 1}
 
 
+def _kind(source: str) -> str:
+    """'MongoDB · jobmarket_sample.top_skills' -> 'MongoDB · jobmarket_sample'."""
+    return source.rsplit(".", 1)[0] if source.startswith("MongoDB") else source
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-mongo", action="store_true",
@@ -50,6 +57,7 @@ def main() -> int:
 
     results = []
     source = None
+    preview_sources: set[str] = set()
     for name in VIEWS:
         at = AppTest.from_file(str(APP), default_timeout=60)
         at.run()
@@ -75,11 +83,18 @@ def main() -> int:
         if n_plotly != PLOTLY_CHARTS[name]:
             problems.append(f"{n_plotly} Plotly charts, expected {PLOTLY_CHARTS[name]}")
 
+        previews = sorted({_kind(c.value.removeprefix("Sample data: "))
+                           for c in at.caption if c.value.startswith("Sample data:")})
+        if len(previews) != 1:
+            problems.append(f"chart previews read from {len(previews)} sources: {previews}")
+        preview_sources.update(previews)
+
         source = next((c.value for c in at.sidebar.caption
                        if c.value.startswith("Data:")), source)
         results.append((name, problems, cards, len(headings), n_plotly))
 
-    print(f"Dashboard smoke test ({source})\n")
+    print(f"Dashboard smoke test ({source})")
+    print(f"Chart previews read sample data from: {', '.join(sorted(preview_sources))}\n")
     for name, problems, cards, n_sections, n_plotly in results:
         status = "PASS" if not problems else "FAIL"
         detail = "; ".join(problems) if problems else (

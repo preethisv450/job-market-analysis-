@@ -5,9 +5,8 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from store import lakhs, load
+from store import lakhs, load, sample
 import charts
-import dummy
 from views.common import coming, missing, preview
 
 TITLE = "Salary"
@@ -24,10 +23,11 @@ def _experience() -> None:
         return
 
     st.subheader("Salary by experience band")
+    sample_bands, source = sample("exp_vs_salary")
     preview("D9", "median pay per band with the middle half as whiskers",
-            charts.band_bar(dummy.exp_bands(), "exp_band", "median_salary",
+            charts.band_bar(sample_bands, "exp_band", "median_salary",
                             "p25_salary", "p75_salary", BAND_ORDER),
-            key="preview_band_bar")
+            key="preview_band_bar", source=source)
     banded = exp[exp["exp_band"].isin(BAND_ORDER)].copy()
     banded["exp_band"] = pd.Categorical(banded["exp_band"], BAND_ORDER, ordered=True)
     banded = banded.sort_values("exp_band")
@@ -62,8 +62,10 @@ def _predict() -> None:
     coming("D11", "form for role, skills, experience and city, with input checks.")
     coming("D13", "the form returns an estimate and an 80% range from the "
                   "saved model or `salary_predictions`.")
+    sample_predictions, source = sample("salary_predictions")
     preview("D12", "advertised against predicted salary",
-            charts.actual_vs_predicted(dummy.predictions()), key="preview_avp")
+            charts.actual_vs_predicted(sample_predictions), key="preview_avp",
+            source=source)
 
     metrics = load("model_metrics")
     if metrics.empty:

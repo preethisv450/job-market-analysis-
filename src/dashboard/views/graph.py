@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import streamlit as st
 
-from store import load
+from store import load, sample
 import charts
-import dummy
 from views.common import missing, preview
 
 TITLE = "Skill graph"
@@ -20,11 +19,12 @@ def render() -> None:
         return
 
     st.subheader("Skill network")
-    dummy_nodes, dummy_edges = dummy.graph()
+    sample_nodes, source = sample("skill_nodes")
+    sample_edges, _ = sample("skill_edges")
     preview("D14", "the skill network: size = PageRank, colour = cluster, "
                    "line width = lift",
-            charts.network(dummy_nodes, dummy_edges, min_together=1),
-            key="preview_network")
+            charts.network(sample_nodes, sample_edges, min_together=1),
+            key="preview_network", source=source)
 
     st.subheader("Most central skills (PageRank)")
     a, b = st.columns([2, 3])

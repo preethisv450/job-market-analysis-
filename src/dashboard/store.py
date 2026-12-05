@@ -24,6 +24,7 @@ import streamlit as st
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MONGO_URI = os.environ.get("JOBS_MONGO_URI", "mongodb://localhost:27017")
 MONGO_DB = os.environ.get("JOBS_MONGO_DB", "jobmarket")
+SAMPLE_DB = os.environ.get("JOBS_SAMPLE_DB", "jobmarket_sample")
 
 RESULT_DIRS = [
     REPO_ROOT / "out" / "results",
@@ -34,8 +35,8 @@ if os.environ.get("JOBS_RESULTS"):
 
 
 @st.cache_resource(show_spinner=False)
-def mongo_db():
-    """The jobmarket database, or None when MongoDB cannot be reached."""
+def _client():
+    """One MongoDB connection for the whole app, or None when it cannot be reached."""
     if os.environ.get("JOBS_NO_MONGO"):
         return None
     try:
@@ -43,11 +44,32 @@ def mongo_db():
 
         client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=1500)
         client.admin.command("ping")
+        return client
+    except Exception:
+        return None
+
+
+def mongo_db():
+    """The real jobmarket database, or None when MongoDB is down or not loaded."""
+    client = _client()
+    if client is None:
+        return None
+    try:
         db = client[MONGO_DB]
         # An empty database is no better than none: fall through to the files.
-        if "headline" not in db.list_collection_names():
-            return None
-        return db
+        return db if "headline" in db.list_collection_names() else None
+    except Exception:
+        return None
+
+
+def sample_db():
+    """The jobmarket_sample database (D5), or None when it is not loaded."""
+    client = _client()
+    if client is None:
+        return None
+    try:
+        db = client[SAMPLE_DB]
+        return db if "top_skills" in db.list_collection_names() else None
     except Exception:
         return None
 
@@ -93,6 +115,29 @@ def load(collection: str) -> pd.DataFrame:
             pass
     frame, _ = _from_files(collection)
     return frame
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def sample(collection: str) -> tuple[pd.DataFrame, str]:
+    """
+    Sample documents for a chart preview, and where they came from.
+
+    Reads `jobmarket_sample` in MongoDB when load_samples.py has filled it,
+    so the previews exercise the same MongoDB -> DataFrame path as the real
+    charts. Without it, falls back to the same frames built in memory.
+    """
+    db = sample_db()
+    if db is not None:
+        try:
+            rows = list(db[collection].find({}, {"_id": 0, "_sample": 0,
+                                                 "_loaded_at": 0}))
+            if rows:
+                return pd.DataFrame(rows), f"MongoDB · {SAMPLE_DB}.{collection}"
+        except Exception:
+            pass
+    import dummy
+
+    return dummy.samples()[collection], "built in memory (dummy.py)"
 
 
 def source_label() -> str:

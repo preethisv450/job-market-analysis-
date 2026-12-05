@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import streamlit as st
 
-from store import lakhs, load
+from store import lakhs, load, sample
 import charts
-import dummy
 from views.common import missing, preview
 
 TITLE = "Skills"
@@ -19,6 +18,8 @@ def render() -> None:
         missing("top_skills", "Run the D6 query, then load the results.")
         return
 
+    sample_skills, source = sample("top_skills")
+
     left, right = st.columns([3, 2])
 
     with left:
@@ -26,10 +27,10 @@ def render() -> None:
         top_n = st.select_slider("Skills to show", [10, 15, 25, 40], value=15,
                                  key="skills_top_n")
         preview("D6", "most demanded skills as a Plotly bar",
-                charts.hbar(dummy.top_skills(), "skill", "posting_count",
+                charts.hbar(sample_skills, "skill", "posting_count",
                             top=top_n, value_title="postings",
                             hover={"pct_of_postings": "% of postings"}),
-                key="preview_skills_bar")
+                key="preview_skills_bar", source=source)
         chart = skills.nlargest(top_n, "posting_count").set_index("skill")
         st.bar_chart(chart["posting_count"], height=max(300, top_n * 22))
 
@@ -51,7 +52,8 @@ def render() -> None:
 
     st.subheader("Demand against pay")
     preview("D6", "postings against average pay, one dot per skill",
-            charts.demand_vs_pay(dummy.top_skills()), key="preview_skills_scatter")
+            charts.demand_vs_pay(sample_skills), key="preview_skills_scatter",
+            source=source)
 
     with st.expander("Full skill table"):
         st.dataframe(skills, hide_index=True)
