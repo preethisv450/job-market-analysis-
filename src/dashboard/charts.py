@@ -101,15 +101,16 @@ def hbar(df: pd.DataFrame, label: str, value: str, *, top: int = 15,
 
 
 def band_bar(df: pd.DataFrame, band: str, median: str, low: str, high: str,
-             order: list[str]) -> go.Figure:
+             order: list[str], highlight: str | None = None) -> go.Figure:
     """Median per experience band, with a P25-P75 whisker on each bar."""
     data = df[df[band].isin(order)].copy()
     data[band] = pd.Categorical(data[band], order, ordered=True)
     data = data.sort_values(band)
+    colors = [PICKED if str(b) == highlight else SERIES[0] for b in data[band]]
 
     fig = go.Figure(go.Bar(
         x=data[band].astype(str), y=data[median] / 1e5,
-        marker=dict(color=SERIES[0], cornerradius=4),
+        marker=dict(color=colors if highlight else SERIES[0], cornerradius=4),
         error_y=dict(type="data", symmetric=False,
                      array=(data[high] - data[median]) / 1e5,
                      arrayminus=(data[median] - data[low]) / 1e5,
@@ -157,6 +158,44 @@ def range_dots(df: pd.DataFrame, label: str, median: str, low: str, high: str,
     ])
     fig = _style(fig, height=max(300, 24 * len(data) + 60), x_title=x_title)
     fig.update_xaxes(range=[0, float(data[high].max()) / 1e5 * 1.05], rangemode="tozero")
+    return fig
+
+
+def year_lines(df: pd.DataFrame, x: str = "years_experience",
+               median: str = "median_salary", mean: str = "avg_salary",
+               n: str = "posting_count", *, small: int = 100,
+               shade: tuple[float, float, str] | None = None) -> go.Figure:
+    """
+    Median and mean pay for each whole year of experience: two lines, one axis.
+
+    Years backed by fewer than `small` salary-disclosing postings are drawn as
+    hollow points, so a jump at 24 years (13 postings) is not read like one at
+    5 years (2,832). `shade` marks a band chosen in the filter: (from, to, label).
+    """
+    data = df.sort_values(x)
+    solid = data[n] >= small
+    fig = go.Figure()
+    for col, name, color, dash in ((median, "median", SERIES[0], "solid"),
+                                   (mean, "mean", SERIES[1], "dot")):
+        fig.add_trace(go.Scatter(
+            x=data[x], y=data[col] / 1e5, mode="lines+markers", name=name,
+            line=dict(color=color, width=2, dash=dash),
+            marker=dict(size=8, color=[color if s else "white" for s in solid],
+                        line=dict(width=2, color=color)),
+            customdata=data[n],
+            hovertemplate=(f"<b>%{{x}} years</b><br>{name} ₹%{{y:.1f}}L"
+                           "<br>from %{customdata:,} postings stating pay<extra></extra>")))
+        last = data.iloc[-1]
+        fig.add_annotation(x=last[x], y=last[col] / 1e5, text=name, showarrow=False,
+                           xanchor="left", xshift=8, font=dict(color=TEXT_2, size=12))
+    if shade:
+        lo, hi, label = shade
+        fig.add_vrect(x0=lo, x1=hi, fillcolor=PICKED, opacity=0.10, line_width=0,
+                      annotation_text=label, annotation_position="top left",
+                      annotation_font=dict(color=TEXT_2, size=12))
+    fig = _style(fig, height=400, x_title="years of experience asked for",
+                 y_title="advertised pay, lakhs a year")
+    fig.update_layout(showlegend=True, legend=dict(orientation="h", y=1.08, x=0))
     return fig
 
 

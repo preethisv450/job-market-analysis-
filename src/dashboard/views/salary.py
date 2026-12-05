@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pandas as pd
 import streamlit as st
 
 from filters import Filters, note
@@ -17,6 +16,12 @@ BAND_ORDER = ["0-1 (Fresher)", "1-3 (Junior)", "3-6 (Mid)",
               "6-10 (Senior)", "10+ (Lead/Principal)"]
 
 
+BAND_YEARS = {                     # band -> (from, to) years, as parse_rules.experience_band
+    "0-1 (Fresher)": (0, 1), "1-3 (Junior)": (1, 3), "3-6 (Mid)": (3, 6),
+    "6-10 (Senior)": (6, 10), "10+ (Lead/Principal)": (10, None),
+}
+
+
 def _experience(f: Filters) -> None:
     exp = load("exp_vs_salary")
     if exp.empty:
@@ -24,15 +29,24 @@ def _experience(f: Filters) -> None:
         return
 
     st.subheader("Salary by experience band")
-    sample_bands, source = sample("exp_vs_salary")
-    preview("D9", "median pay per band with the middle half as whiskers",
-            charts.band_bar(sample_bands, "exp_band", "median_salary",
-                            "p25_salary", "p75_salary", BAND_ORDER),
-            key="preview_band_bar", source=source)
-    banded = exp[exp["exp_band"].isin(BAND_ORDER)].copy()
-    banded["exp_band"] = pd.Categorical(banded["exp_band"], BAND_ORDER, ordered=True)
-    banded = banded.sort_values("exp_band")
-    st.bar_chart(banded.set_index("exp_band")["median_salary"])
+    st.plotly_chart(
+        charts.band_bar(exp, "exp_band", "median_salary", "p25_salary",
+                        "p75_salary", BAND_ORDER, highlight=f.exp_band),
+        key="salary_bands", config={"displayModeBar": False},
+    )
+    banded = exp.set_index("exp_band")
+    caption = "Bar: median advertised pay. Whisker: the middle half (P25 to P75)."
+    if BAND_ORDER[0] in banded.index and BAND_ORDER[-1] in banded.index:
+        first, last = banded.loc[BAND_ORDER[0]], banded.loc[BAND_ORDER[-1]]
+        caption += (
+            f" Median pay rises from {lakhs(first['median_salary'])} for freshers "
+            f"to {lakhs(last['median_salary'])} at 10+ years, "
+            f"{last['median_salary'] / first['median_salary']:.1f}× as much, and "
+            "the middle half widens with it: experience explains less at the top.")
+    if "Unknown" in banded.index:
+        caption += (f" {int(banded.loc['Unknown', 'posting_count']):,} postings with "
+                    "no experience stated are in the table, not the chart.")
+    st.caption(caption)
 
     if f.exp_band:
         band = exp[exp["exp_band"] == f.exp_band]
@@ -48,13 +62,30 @@ def _experience(f: Filters) -> None:
                 "salary_stddev"):
         if col in show:
             show[col] = show[col].map(lakhs)
-    st.dataframe(show, hide_index=True)
+    st.dataframe(show.rename(columns={
+        "exp_band": "experience", "posting_count": "postings",
+        "salary_sample_size": "stating pay", "avg_salary": "mean",
+        "median_salary": "median", "p25_salary": "P25", "p75_salary": "P75",
+        "salary_stddev": "std dev", "avg_skills_demanded": "skills asked"}),
+        hide_index=True)
 
     by_year = load("salary_by_exp_year")
     if not by_year.empty:
         st.subheader("Year by year")
-        st.line_chart(by_year.set_index("years_experience")
-                      [["median_salary", "avg_salary"]])
+        shade = None
+        if f.exp_band in BAND_YEARS:
+            lo, hi = BAND_YEARS[f.exp_band]
+            hi = hi if hi is not None else float(by_year["years_experience"].max())
+            shade = (lo, hi, f.exp_band)
+        st.plotly_chart(charts.year_lines(by_year, shade=shade),
+                        key="salary_years", config={"displayModeBar": False})
+        above = by_year[by_year["avg_salary"] > by_year["median_salary"]]
+        st.caption(
+            "Each whole year of experience asked for, with at least 10 postings "
+            "stating pay. Hollow points: fewer than 100, so read them loosely. "
+            f"The mean is above the median in {len(above)} of {len(by_year)} years: "
+            "a few very high salaries pull it up."
+        )
 
     roles = load("salary_by_role")
     if not roles.empty:
