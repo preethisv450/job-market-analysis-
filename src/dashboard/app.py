@@ -36,7 +36,11 @@ st.set_page_config(
 
 with st.sidebar:
     st.title("Job Market Analytics")
-    view_name = st.radio("View", list(VIEWS), key="view")
+    # ?view=Locations opens that view directly: handy for demo links and the
+    # D18 screenshots. Ignored if it names no view.
+    asked = st.query_params.get("view")
+    start = list(VIEWS).index(asked) if asked in VIEWS else 0
+    view_name = st.radio("View", list(VIEWS), index=start, key="view")
 
     st.divider()
     st.subheader("Filters")
