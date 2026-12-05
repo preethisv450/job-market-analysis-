@@ -91,6 +91,10 @@ def steps(run: Path, quick: bool) -> list[dict]:
          "engine": "Spark on YARN",
          "cmd": ["spark-submit", "src/skill_pairs_spark.py", "--doc", str(run / "d14.md"),
                  "--sample", str(run / "skill_pairs_sample.csv"), "--docs-results", str(run)]},
+        {"id": "d15", "day": "D15", "what": "Skill graph with PageRank and clusters into MongoDB",
+         "engine": "Spark + MongoDB",
+         "cmd": ["spark-submit", "--jars", jars, "src/skill_graph_export.py", "--doc", str(run / "d15.md"),
+                 "--docs-results", str(run)]},
     ]
 
 
@@ -123,6 +127,9 @@ def fingerprints() -> dict[str, dict]:
     if pairs.exists():
         h, n = _hash_lines(pairs.read_text(encoding="utf-8").splitlines()[1:])
         out["out/skill_pairs.csv"] = {"hash": h, "rows": n}
+    for path in sorted((OUT_DIR / "graph").glob("*.csv")):  # D15; the same rows as MongoDB
+        h, n = _hash_lines(path.read_text(encoding="utf-8").splitlines()[1:])
+        out[f"out/graph/{path.name}"] = {"hash": h, "rows": n}
     return out
 
 
