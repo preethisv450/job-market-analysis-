@@ -144,6 +144,24 @@ def _form() -> "predict.Inputs | None":
     return st.session_state.get("pf_valid")
 
 
+FEATURE_NAMES = {
+    "exp_mid": "Years of experience", "exp_missing": "Experience not stated",
+    "skill_count": "Number of skills", "company_rating": "Company rating",
+    "log_company_reviews": "Company reviews (log)",
+    "has_company_profile": "Company has a profile",
+}
+FEATURE_PREFIXES = {"exp_band": "Experience", "skill": "Skill", "city": "City",
+                    "title": "Role", "title_level": "Title level"}
+
+
+def readable_feature(name: str) -> str:
+    """'exp_band: 10+ (Lead/Principal)' -> 'Experience: 10+ (Lead/Principal)'."""
+    if name in FEATURE_NAMES:
+        return FEATURE_NAMES[name]
+    prefix, _, value = name.partition(": ")
+    return f"{FEATURE_PREFIXES.get(prefix, prefix)}: {value}" if value else name
+
+
 def _accuracy() -> None:
     """D12: how close the model's predictions came on postings it never saw."""
     st.subheader("How close the model gets")
@@ -242,8 +260,18 @@ def _predict() -> None:
     importance = load("feature_importance")
     if not importance.empty:
         st.subheader("What drives the prediction")
-        st.bar_chart(importance.nlargest(15, "importance")
-                     .set_index("feature")["importance"])
+        named = importance.assign(feature_name=importance["feature"].map(readable_feature))
+        st.plotly_chart(
+            charts.hbar(named, "feature_name", "importance", top=15,
+                        value_title="share of the model's decisions"),
+            key="model_importance", config={"displayModeBar": False})
+        top = named.nlargest(1, "importance").iloc[0]
+        band = named[named["feature"].str.startswith("exp_")]["importance"].sum()
+        st.caption(
+            f"Feature importance from the chosen model. **{top['feature_name']}** "
+            f"alone accounts for {top['importance']:.0%}; all experience features "
+            f"together for {band:.0%}. Skills, city and role add the rest, which is "
+            "why the same skills pay so differently at different seniority.")
 
     st.warning(
         "The model predicts advertised pay for postings that disclose it. It is "

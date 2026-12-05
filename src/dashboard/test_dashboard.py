@@ -38,14 +38,15 @@ EXPECTED = {
 }
 
 # Plotly charts each view draws (D4: previews on dummy data).
-PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 3, "Skill graph": 0}
+PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 4, "Skill graph": 1}
 
 # Charts drawn from real data: chart key -> what its bars or dots must equal,
 # recomputed here from the same source the app read.
 REAL_CHARTS = {
     "Skills": ["skills_bar", "skills_scatter"],
     "Locations": ["city_bar", "city_pay"],
-    "Salary": ["salary_bands", "salary_years"],
+    "Salary": ["salary_bands", "salary_years", "model_importance"],
+    "Skill graph": ["graph_pagerank"],
 }
 
 
@@ -151,6 +152,15 @@ def check_real_chart(key: str, spec: dict, load) -> str | None:
         mean = decoded(spec["data"][1])
         if any(abs(a - b) > 1e-9 for a, b in zip(mean["y"], years["avg_salary"] / 1e5)):
             return "salary_years means differ"
+        return None
+    if key in ("graph_pagerank", "model_importance"):
+        coll, label, value = (("skill_nodes", "skill", "pagerank") if key == "graph_pagerank"
+                              else ("feature_importance", "feature", "importance"))
+        expected = load(coll).nlargest(15, value)
+        if list(reversed(trace["x"])) != [float(v) for v in expected[value]]:
+            return f"{key} values differ from {coll}"
+        if key == "graph_pagerank" and list(reversed(trace["y"])) != list(expected[label]):
+            return f"{key} names differ from {coll}"
         return None
     return f"no check written for {key}"
 
