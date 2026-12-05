@@ -6,7 +6,8 @@ Smoke test for the dashboard: open every view headless and check it draws.
 
 Uses Streamlit's own test runner (streamlit.testing), so no browser is needed.
 For each of the four views it checks: no exception, the view's title is shown,
-the four headline cards show the real totals, and the expected sections exist.
+the four headline cards show the real totals, the expected sections exist,
+and the expected number of Plotly charts is drawn.
 Exit code 0 when every check passes.
 """
 
@@ -29,6 +30,9 @@ EXPECTED = {
     "Skill graph": ["Skill network", "Most central skills (PageRank)",
                     "Skill clusters", "Strongest skill pairings"],
 }
+
+# Plotly charts each view draws (D4: previews on dummy data).
+PLOTLY_CHARTS = {"Skills": 2, "Locations": 1, "Salary": 2, "Skill graph": 1}
 
 
 def main() -> int:
@@ -67,19 +71,23 @@ def main() -> int:
         if absent:
             problems.append("missing sections: " + ", ".join(absent))
 
+        n_plotly = len(at.get("plotly_chart"))
+        if n_plotly != PLOTLY_CHARTS[name]:
+            problems.append(f"{n_plotly} Plotly charts, expected {PLOTLY_CHARTS[name]}")
+
         source = next((c.value for c in at.sidebar.caption
                        if c.value.startswith("Data:")), source)
-        results.append((name, problems, cards, len(headings)))
+        results.append((name, problems, cards, len(headings), n_plotly))
 
     print(f"Dashboard smoke test ({source})\n")
-    for name, problems, cards, n_sections in results:
+    for name, problems, cards, n_sections, n_plotly in results:
         status = "PASS" if not problems else "FAIL"
         detail = "; ".join(problems) if problems else (
-            f"{n_sections} sections, postings {cards.get('Postings')}, "
-            f"median {cards.get('Median salary')}")
+            f"{n_sections} sections, {n_plotly} Plotly, postings "
+            f"{cards.get('Postings')}, median {cards.get('Median salary')}")
         print(f"{status:<5} {name:<12} {detail}")
 
-    passed = sum(1 for _, p, _, _ in results if not p)
+    passed = sum(1 for r in results if not r[1])
     print(f"\n{passed} of {len(results)} views pass.")
     return 0 if passed == len(results) else 1
 

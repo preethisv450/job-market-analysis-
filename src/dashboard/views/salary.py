@@ -6,7 +6,9 @@ import pandas as pd
 import streamlit as st
 
 from store import lakhs, load
-from views.common import coming, missing
+import charts
+import dummy
+from views.common import coming, missing, preview
 
 TITLE = "Salary"
 QUESTION = "How does pay grow with experience, and what would a job pay?"
@@ -22,7 +24,10 @@ def _experience() -> None:
         return
 
     st.subheader("Salary by experience band")
-    coming("D9", "Plotly bar with P25-P75 whiskers per band.")
+    preview("D9", "median pay per band with the middle half as whiskers",
+            charts.band_bar(dummy.exp_bands(), "exp_band", "median_salary",
+                            "p25_salary", "p75_salary", BAND_ORDER),
+            key="preview_band_bar")
     banded = exp[exp["exp_band"].isin(BAND_ORDER)].copy()
     banded["exp_band"] = pd.Categorical(banded["exp_band"], BAND_ORDER, ordered=True)
     banded = banded.sort_values("exp_band")
@@ -57,7 +62,8 @@ def _predict() -> None:
     coming("D11", "form for role, skills, experience and city, with input checks.")
     coming("D13", "the form returns an estimate and an 80% range from the "
                   "saved model or `salary_predictions`.")
-    coming("D12", "actual against predicted salary on held-out postings.")
+    preview("D12", "advertised against predicted salary",
+            charts.actual_vs_predicted(dummy.predictions()), key="preview_avp")
 
     metrics = load("model_metrics")
     if metrics.empty:

@@ -5,7 +5,9 @@ from __future__ import annotations
 import streamlit as st
 
 from store import lakhs, load
-from views.common import coming, missing
+import charts
+import dummy
+from views.common import missing, preview
 
 TITLE = "Locations"
 QUESTION = "Where is the hiring, and what does each city pay?"
@@ -18,8 +20,11 @@ def render() -> None:
         return
 
     st.subheader("Postings by city")
-    coming("D7", "Plotly bar of the top cities, with median pay from "
-                 "`location_salary` alongside and small-sample cities greyed out.")
+    preview("D7", "postings by city, small salary samples in grey",
+            charts.hbar(dummy.cities(), "city", "posting_count", top=12,
+                        value_title="postings", muted="reliable",
+                        hover={"salary_sample_size": "postings stating pay"}),
+            key="preview_city_bar")
     top = cities.nlargest(12, "posting_count").set_index("city")
     a, b = st.columns(2)
     with a:
