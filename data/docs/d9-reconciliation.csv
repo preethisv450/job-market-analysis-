@@ -1,0 +1,139 @@
+skill,hive_count,mapreduce_count,difference,status,likely_cause
+SAP,6209,8378,-2169,count differs,MapReduce is higher by 2169. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+CSS,2319,4421,-2102,count differs,MapReduce is higher by 2102. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+C#,1474,2998,-1524,count differs,MapReduce is higher by 1524. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Python,4515,5950,-1435,count differs,MapReduce is higher by 1435. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Project Management,4896,6075,-1179,count differs,MapReduce is higher by 1179. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+REST API,1527,2485,-958,count differs,MapReduce is higher by 958. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+SQL,3586,4436,-850,count differs,MapReduce is higher by 850. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Customer Service,8165,9011,-846,count differs,MapReduce is higher by 846. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Java,3623,4446,-823,count differs,MapReduce is higher by 823. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Operations Management,6699,7489,-790,count differs,MapReduce is higher by 790. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Oracle,1957,2671,-714,count differs,MapReduce is higher by 714. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Recruitment,4578,5256,-678,count differs,MapReduce is higher by 678. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+JavaScript,2465,3125,-660,count differs,MapReduce is higher by 660. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Accounting,3799,4376,-577,count differs,MapReduce is higher by 577. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Marketing,5696,6254,-558,count differs,MapReduce is higher by 558. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Agile,2647,3189,-542,count differs,MapReduce is higher by 542. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+C++,1537,2065,-528,count differs,MapReduce is higher by 528. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Sales,15440,15934,-494,count differs,MapReduce is higher by 494. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+CI/CD,1933,2374,-441,count differs,MapReduce is higher by 441. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Supply Chain,4023,4463,-440,count differs,MapReduce is higher by 440. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Leadership,2542,2957,-415,count differs,MapReduce is higher by 415. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Azure,1921,2312,-391,count differs,MapReduce is higher by 391. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+HTML,1361,1749,-388,count differs,MapReduce is higher by 388. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Content Writing,798,1179,-381,count differs,MapReduce is higher by 381. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Git,1605,1971,-366,count differs,MapReduce is higher by 366. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Spring Boot,1636,1979,-343,count differs,MapReduce is higher by 343. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Data Analysis,2001,2342,-341,count differs,MapReduce is higher by 341. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+ETL,642,972,-330,count differs,MapReduce is higher by 330. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+AWS,1973,2293,-320,count differs,MapReduce is higher by 320. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Data Modelling,714,997,-283,count differs,MapReduce is higher by 283. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Kubernetes,1259,1538,-279,count differs,MapReduce is higher by 279. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Salesforce,616,895,-279,count differs,MapReduce is higher by 279. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Teamwork,2206,2467,-261,count differs,MapReduce is higher by 261. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Manual Testing,890,1144,-254,count differs,MapReduce is higher by 254. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Business Development,6413,6657,-244,count differs,MapReduce is higher by 244. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Banking,5635,5874,-239,count differs,MapReduce is higher by 239. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Automation Testing,931,1167,-236,count differs,MapReduce is higher by 236. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Quality Control,2731,2967,-236,count differs,MapReduce is higher by 236. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Microservices,1368,1592,-224,count differs,MapReduce is higher by 224. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Data Warehousing,497,720,-223,count differs,MapReduce is higher by 223. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+React,1269,1478,-209,count differs,MapReduce is higher by 209. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Financial Analysis,2220,2420,-200,count differs,MapReduce is higher by 200. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Machine Learning,1197,1393,-196,count differs,MapReduce is higher by 196. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Hive,491,678,-187,count differs,MapReduce is higher by 187. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Spark,793,928,-135,count differs,MapReduce is higher by 135. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+CRM,1034,1168,-134,count differs,MapReduce is higher by 134. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Angular,992,1123,-131,count differs,MapReduce is higher by 131. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Communication,5054,5177,-123,count differs,MapReduce is higher by 123. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+.NET,1172,1291,-119,count differs,MapReduce is higher by 119. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Linux,1641,1757,-116,count differs,MapReduce is higher by 116. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Computer Vision,175,289,-114,count differs,MapReduce is higher by 114. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Android,370,476,-106,count differs,MapReduce is higher by 106. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Docker,701,807,-106,count differs,MapReduce is higher by 106. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Selenium,735,836,-101,count differs,MapReduce is higher by 101. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Power BI,802,902,-100,count differs,MapReduce is higher by 100. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Auditing,1913,2010,-97,count differs,MapReduce is higher by 97. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+GCP,939,1033,-94,count differs,MapReduce is higher by 94. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+NLP,409,503,-94,count differs,MapReduce is higher by 94. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+TensorFlow,189,283,-94,count differs,MapReduce is higher by 94. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Electrical Engineering,1642,1731,-89,count differs,MapReduce is higher by 89. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+SQL Server,585,674,-89,count differs,MapReduce is higher by 89. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+HR Operations,1159,1247,-88,count differs,MapReduce is higher by 88. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Mainframe,239,327,-88,count differs,MapReduce is higher by 88. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Node.js,571,653,-82,count differs,MapReduce is higher by 82. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+PL/SQL,375,456,-81,count differs,MapReduce is higher by 81. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+PyTorch,124,205,-81,count differs,MapReduce is higher by 81. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Snowflake,372,451,-79,count differs,MapReduce is higher by 79. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Mechanical Engineering,1543,1614,-71,count differs,MapReduce is higher by 71. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+AutoCAD,1729,1799,-70,count differs,MapReduce is higher by 70. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+JUnit,625,693,-68,count differs,MapReduce is higher by 68. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Payroll,829,897,-68,count differs,MapReduce is higher by 68. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Scala,524,589,-65,count differs,MapReduce is higher by 65. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Excel,1835,1899,-64,count differs,MapReduce is higher by 64. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Deep Learning,239,302,-63,count differs,MapReduce is higher by 63. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Tableau,344,405,-61,count differs,MapReduce is higher by 61. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Taxation,1816,1877,-61,count differs,MapReduce is higher by 61. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+PostgreSQL,619,675,-56,count differs,MapReduce is higher by 56. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Kafka,352,407,-55,count differs,MapReduce is higher by 55. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Medical Coding,591,645,-54,count differs,MapReduce is higher by 54. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Databricks,317,369,-52,count differs,MapReduce is higher by 52. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Data Visualisation,241,289,-48,count differs,MapReduce is higher by 48. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Pharmacy,523,569,-46,count differs,MapReduce is higher by 46. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+JIRA,560,605,-45,count differs,MapReduce is higher by 45. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+API Testing,294,335,-41,count differs,MapReduce is higher by 41. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Graphic Design,768,809,-41,count differs,MapReduce is higher by 41. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Statistics,147,188,-41,count differs,MapReduce is higher by 41. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Safety Management,932,972,-40,count differs,MapReduce is higher by 40. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+UI/UX Design,350,388,-38,count differs,MapReduce is higher by 38. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+MySQL,635,672,-37,count differs,MapReduce is higher by 37. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+C,605,641,-36,count differs,MapReduce is higher by 36. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Nursing,829,864,-35,count differs,MapReduce is higher by 35. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Data Entry,766,800,-34,count differs,MapReduce is higher by 34. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Terraform,357,391,-34,count differs,MapReduce is higher by 34. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Hadoop,334,366,-32,count differs,MapReduce is higher by 32. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Problem Solving,946,978,-32,count differs,MapReduce is higher by 32. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Redshift,100,132,-32,count differs,MapReduce is higher by 32. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+BigQuery,142,171,-29,count differs,MapReduce is higher by 29. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+React Native,115,144,-29,count differs,MapReduce is higher by 29. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Shell Scripting,406,435,-29,count differs,MapReduce is higher by 29. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Go,280,308,-28,count differs,MapReduce is higher by 28. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+System Design,463,491,-28,count differs,MapReduce is higher by 28. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Teaching,1112,1140,-28,count differs,MapReduce is higher by 28. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+R,229,256,-27,count differs,MapReduce is higher by 27. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Airflow,260,286,-26,count differs,MapReduce is higher by 26. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+TypeScript,468,494,-26,count differs,MapReduce is higher by 26. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Ruby,82,104,-22,count differs,MapReduce is higher by 22. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+SEO,952,974,-22,count differs,MapReduce is higher by 22. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Django,276,295,-19,count differs,MapReduce is higher by 19. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+iOS,167,186,-19,count differs,MapReduce is higher by 19. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Swift,105,123,-18,count differs,MapReduce is higher by 18. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Flutter,74,91,-17,count differs,MapReduce is higher by 17. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Jenkins,431,448,-17,count differs,MapReduce is higher by 17. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Flask,155,171,-16,count differs,MapReduce is higher by 16. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+MongoDB,332,348,-16,count differs,MapReduce is higher by 16. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Civil Engineering,1274,1289,-15,count differs,MapReduce is higher by 15. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Kotlin,143,157,-14,count differs,MapReduce is higher by 14. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Social Media,1016,1030,-14,count differs,MapReduce is higher by 14. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+scikit-learn,88,102,-14,count differs,MapReduce is higher by 14. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Generative AI,346,359,-13,count differs,MapReduce is higher by 13. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Express.js,93,104,-11,count differs,MapReduce is higher by 11. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Vue.js,103,114,-11,count differs,MapReduce is higher by 11. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+GraphQL,86,96,-10,count differs,MapReduce is higher by 10. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+NumPy,60,68,-8,count differs,MapReduce is higher by 8. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Redis,63,70,-7,count differs,MapReduce is higher by 7. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Elasticsearch,84,90,-6,count differs,MapReduce is higher by 6. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+PHP,249,255,-6,count differs,MapReduce is higher by 6. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Next.js,96,101,-5,count differs,MapReduce is higher by 5. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Tally,833,838,-5,count differs,MapReduce is higher by 5. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Pig,17,21,-4,count differs,MapReduce is higher by 4. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+FastAPI,107,109,-2,count differs,MapReduce is higher by 2. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Pandas,94,96,-2,count differs,MapReduce is higher by 2. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Cassandra,49,50,-1,count differs,MapReduce is higher by 1. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+HDFS,16,17,-1,count differs,MapReduce is higher by 1. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+MapReduce,5,6,-1,count differs,MapReduce is higher by 1. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Sqoop,3,4,-1,count differs,MapReduce is higher by 1. Most likely the duplicate re-posts the D5 cleaning drops are still present in her input.
+Flink,7,7,0,match,
+HBase,6,6,0,match,
+Looker,21,21,0,match,

@@ -48,8 +48,21 @@ def load_counts(path: Path) -> dict[str, int]:
             for i, name in enumerate(lowered):
                 if "skill" in name:
                     skill_idx = i
-                elif "count" in name or "posting" in name:
+                    break
+            # Take the FIRST genuine count column and stop. The old loop kept
+            # overwriting, so in a header like
+            #   skill,posting_count,pct_of_postings,avg_salary,salary_sample_size
+            # pct_of_postings replaced posting_count and every Hive "count"
+            # became a percentage - Sales read as 20 instead of 15,440.
+            for i, name in enumerate(lowered):
+                if i == skill_idx:
+                    continue
+                looks_like_count = "count" in name or "postings" in name
+                is_decoy = any(bad in name for bad in
+                               ("pct", "percent", "%", "sample", "avg", "mean"))
+                if looks_like_count and not is_decoy:
                     count_idx = i
+                    break
 
         for row in reader:
             if len(row) <= max(skill_idx, count_idx):
