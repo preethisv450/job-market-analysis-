@@ -8,7 +8,7 @@ from filters import Filters, note
 from store import lakhs, load, sample
 import charts
 import predict
-from views.common import coming, missing, preview
+from views.common import missing, preview
 
 TITLE = "Salary"
 QUESTION = "How does pay grow with experience, and what would a job pay?"
@@ -176,6 +176,39 @@ def _accuracy() -> None:
     )
 
 
+def _estimate(x: "predict.Inputs") -> None:
+    """D13: the estimate for a valid input, from the model's stored predictions."""
+    preds, source = predict.predictions(load)
+    est = predict.estimate(x, preds)
+    if est is None:
+        st.info("The estimate needs the model's stored predictions: "
+                "`salary_predictions` in MongoDB, or "
+                "`data/samples/salary_predictions_sample.csv`. They are not "
+                "loaded on this machine, so no number is shown.", icon="⏳")
+        return
+    m1, m2 = st.columns(2)
+    m1.metric("Estimated advertised salary", lakhs(est.salary))
+    if est.low is not None:
+        m2.metric("80% range", f"{lakhs(est.low)} – {lakhs(est.high)}")
+    n = len(est.used)
+    st.caption(
+        f"The median of the model's predictions for the {n} postings most like "
+        f"this one ({source}): {est.same_role} with the same role, "
+        f"{est.same_city} in {x.city}, "
+        + ("from all experience levels, as this band has too few postings."
+           if est.widened else f"all in the {predict.experience_band(x.years)} band.")
+    )
+    with st.expander(f"The {n} postings behind this estimate"):
+        cols = [c for c in ["job_id", "job_title", "city", "exp_years", "skills",
+                            "predicted_salary", "advertised_salary"] if c in est.used]
+        table = est.used[cols].copy()
+        table["skills"] = table["skills"].map(", ".join)
+        for col in ("predicted_salary", "advertised_salary"):
+            if col in table:
+                table[col] = table[col].map(lakhs)
+        st.dataframe(table, hide_index=True)
+
+
 def _predict() -> None:
     st.subheader("Predict a salary")
     x = _form()
@@ -188,7 +221,7 @@ def _predict() -> None:
             icon="✅")
         with st.expander("What the model receives"):
             st.json(feats)
-        coming("D13", "the estimate and its 80% range for this input.")
+        _estimate(x)
     _accuracy()
 
     metrics = load("model_metrics")
