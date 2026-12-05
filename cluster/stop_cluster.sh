@@ -6,6 +6,14 @@
 set -uo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/env.sh"
 
+# Kafka first: a clean shutdown writes its log end offsets and skips recovery next start.
+kpid="$(jps | awk '$2 == "Kafka" {print $1}')"
+if [[ -n "$kpid" ]]; then
+  kill "$kpid"
+  for _ in $(seq 30); do kill -0 "$kpid" 2>/dev/null || break; sleep 1; done
+  kill -0 "$kpid" 2>/dev/null && echo "  kafka still stopping" || echo "  stopped kafka"
+fi
+
 mapred --daemon stop historyserver   2>/dev/null && echo "  stopped historyserver"
 yarn   --daemon stop nodemanager     2>/dev/null && echo "  stopped nodemanager"
 yarn   --daemon stop resourcemanager 2>/dev/null && echo "  stopped resourcemanager"

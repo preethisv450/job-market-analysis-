@@ -48,6 +48,22 @@ else
       --pidfilepath "$MONGO_PID" --fork >/dev/null && echo "  started mongod"
 fi
 
+echo "Kafka"
+if [[ ! -x "$KAFKA_HOME/bin/kafka-server-start.sh" ]]; then
+  echo "  not installed (optional, D16): bash cluster/setup_cluster.sh"
+elif jps | grep -qw Kafka; then
+  echo "  kafka already running"
+else
+  # 512 MB is plenty for one broker and leaves the memory to YARN.
+  KAFKA_HEAP_OPTS="-Xms512m -Xmx512m" LOG_DIR="$BIGDATA_HOME/logs/kafka" \
+    "$KAFKA_HOME/bin/kafka-server-start.sh" -daemon "$KAFKA_CONF_DIR/server.properties"
+  for _ in $(seq 30); do
+    "$KAFKA_HOME/bin/kafka-broker-api-versions.sh" --bootstrap-server "$KAFKA_BROKERS" >/dev/null 2>&1 && break
+    sleep 1
+  done
+  jps | grep -qw Kafka && echo "  started kafka ($KAFKA_BROKERS)" || echo "  kafka did not start: see $BIGDATA_HOME/logs/kafka/server.log"
+fi
+
 echo
 echo "Waiting for HDFS to leave safe mode..."
 hdfs dfsadmin -safemode wait >/dev/null
@@ -64,3 +80,4 @@ echo "  HDFS NameNode      http://localhost:9870"
 echo "  YARN ResourceMgr   http://localhost:8088"
 echo "  MR Job History     http://localhost:19888"
 echo "  MongoDB            $MONGO_URI  (database jobmarket)"
+jps | grep -qw Kafka && echo "  Kafka broker       $KAFKA_BROKERS" || true

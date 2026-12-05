@@ -7,6 +7,7 @@
 # Installs into $BIGDATA_HOME (default ~/bigdata):
 #   Java 11 (Eclipse Temurin)   Hadoop 3.4.3   Spark 3.5.10 (built for Hadoop 3)
 #   MongoDB 8.0.38 and the MongoDB Spark connector 10.7.0 (D9)
+#   Kafka 3.9.1 in KRaft mode (no ZooKeeper) and Spark's Kafka connector (D16)
 # Every download is checked against its official checksum before it is unpacked.
 # Safe to re-run: finished steps are skipped. Works on macOS (Apple Silicon or Intel),
 # Linux and WSL.
@@ -19,6 +20,9 @@ JAVA_MAJOR=11
 MONGO_VERSION=8.0.38
 MONGO_SPARK_VERSION=10.7.0     # Scala 2.12 build, for Spark 3.5
 MONGO_DRIVER_VERSION=5.1.4     # the Java driver the connector is built against
+KAFKA_VERSION=3.9.1            # D16; the last line whose broker runs on Java 11 (4.x needs 17)
+KAFKA_CLIENTS_VERSION=3.4.1    # what Spark 3.5's Kafka connector is built against
+COMMONS_POOL2_VERSION=2.11.1
 
 REPO_CLUSTER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=env.sh
@@ -117,17 +121,37 @@ fi
 
 # Spark's MongoDB connector and the Java driver it needs, from Maven Central.
 # Plain jars passed with --jars, so Spark needs no internet at run time.
-mkdir -p "$BIGDATA_HOME/jars"
-maven_get() {  # maven_get <group path> <artifact> <version>
+mkdir -p "$BIGDATA_HOME/jars" "$BIGDATA_HOME/jars-kafka"
+maven_get() {  # maven_get <group path> <artifact> <version> [jar folder, default jars]
+  local dir="$BIGDATA_HOME/${4:-jars}"
   local f="$2-$3.jar" url="https://repo1.maven.org/maven2/$1/$2/$3/$2-$3.jar"
-  [[ -f "$BIGDATA_HOME/jars/$f" ]] && return
-  curl -fsSL -o "$BIGDATA_HOME/jars/$f" "$url"
-  verify "$BIGDATA_HOME/jars/$f" 1 "$(curl -fsS "$url.sha1" | cut -c1-40)"
+  [[ -f "$dir/$f" ]] && return
+  curl -fsSL -o "$dir/$f" "$url"
+  verify "$dir/$f" 1 "$(curl -fsS "$url.sha1" | cut -c1-40)"
 }
 maven_get org/mongodb/spark mongo-spark-connector_2.12 "$MONGO_SPARK_VERSION"
 for a in mongodb-driver-sync mongodb-driver-core bson bson-record-codec; do
   maven_get org/mongodb "$a" "$MONGO_DRIVER_VERSION"
 done
+
+# --------------------------------------------------------------- Kafka ----
+# D16. Older releases leave the mirror for the Apache archive, same checksums.
+if [[ ! -x "$BIGDATA_HOME/kafka_2.12-$KAFKA_VERSION/bin/kafka-server-start.sh" ]]; then
+  log "Installing Kafka $KAFKA_VERSION"
+  k="kafka_2.12-$KAFKA_VERSION.tgz"
+  [[ -f "$DL/$k" ]] || curl -fL# -o "$DL/$k" "https://archive.apache.org/dist/kafka/$KAFKA_VERSION/$k"
+  verify "$DL/$k" 512 "$(curl -fsS "https://archive.apache.org/dist/kafka/$KAFKA_VERSION/$k.sha512" \
+                        | tr -d ' \n' | grep -oiE '[0-9a-f]{128}' | tr 'A-F' 'a-f')"
+  tar -xzf "$DL/$k" -C "$BIGDATA_HOME"
+else
+  log "Kafka $KAFKA_VERSION already installed"
+fi
+ln -sfn "kafka_2.12-$KAFKA_VERSION" "$BIGDATA_HOME/kafka"
+# Spark's Kafka source and the client it needs, kept apart from the MongoDB jars.
+maven_get org/apache/spark spark-sql-kafka-0-10_2.12 "$SPARK_VERSION" jars-kafka
+maven_get org/apache/spark spark-token-provider-kafka-0-10_2.12 "$SPARK_VERSION" jars-kafka
+maven_get org/apache/kafka kafka-clients "$KAFKA_CLIENTS_VERSION" jars-kafka
+maven_get org/apache/commons commons-pool2 "$COMMONS_POOL2_VERSION" jars-kafka
 
 # ----------------------------------------------------------- Configure ----
 log "Writing configuration to $BIGDATA_HOME/conf"
@@ -146,6 +170,14 @@ for f in core-site.xml hdfs-site.xml mapred-site.xml yarn-site.xml; do
   render "$REPO_CLUSTER_DIR/conf/hadoop/$f" "$HADOOP_CONF_DIR/$f"
 done
 render "$REPO_CLUSTER_DIR/conf/spark/spark-defaults.conf" "$SPARK_CONF_DIR/spark-defaults.conf"
+mkdir -p "$KAFKA_CONF_DIR" "$BIGDATA_HOME/data/kafka" "$BIGDATA_HOME/logs/kafka"
+render "$REPO_CLUSTER_DIR/conf/kafka/server.properties" "$KAFKA_CONF_DIR/server.properties"
+# KRaft: the broker is its own controller; its log directory is formatted once.
+if [[ ! -f "$BIGDATA_HOME/data/kafka/meta.properties" ]]; then
+  log "Formatting Kafka storage (first run only)"
+  "$KAFKA_HOME/bin/kafka-storage.sh" format -t "$("$KAFKA_HOME/bin/kafka-storage.sh" random-uuid)" \
+      -c "$KAFKA_CONF_DIR/server.properties" | tail -1
+fi
 cp "$SPARK_HOME/conf/log4j2.properties.template" "$SPARK_CONF_DIR/log4j2.properties"
 # Quieter Spark console: warnings and errors only.
 sed -i.bak 's/^rootLogger.level = info/rootLogger.level = warn/' "$SPARK_CONF_DIR/log4j2.properties" && rm -f "$SPARK_CONF_DIR/log4j2.properties.bak"

@@ -38,6 +38,15 @@ _jars="$(ls "$BIGDATA_HOME"/jars/*.jar 2>/dev/null | tr '\n' ',')"
 export MONGO_SPARK_JARS="${_jars%,}"
 unset _jars
 
+# Kafka (D16), and Spark's Kafka connector: spark-submit --jars "$KAFKA_SPARK_JARS" ...
+export KAFKA_HOME="$BIGDATA_HOME/kafka"
+export KAFKA_CONF_DIR="$BIGDATA_HOME/conf/kafka"
+export KAFKA_BROKERS="${KAFKA_BROKERS:-127.0.0.1:9092}"
+# (|| true: before setup_cluster.sh has fetched them, the folder does not exist yet)
+_jars="$(ls "$BIGDATA_HOME"/jars-kafka/*.jar 2>/dev/null | tr '\n' ',' || true)"
+export KAFKA_SPARK_JARS="${_jars%,}"
+unset _jars
+
 case ":$PATH:" in
   *":$HADOOP_HOME/bin:"*) ;;
   *) export PATH="$JAVA_HOME/bin:$HADOOP_HOME/bin:$HADOOP_HOME/sbin:$SPARK_HOME/bin:$PATH" ;;
