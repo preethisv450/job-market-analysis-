@@ -5,12 +5,26 @@ from __future__ import annotations
 import streamlit as st
 
 from filters import Filters, note
-from store import load, sample
+from store import load
 import charts
-from views.common import missing, preview
+from views.common import missing
 
 TITLE = "Skill graph"
 QUESTION = "Which skills are asked for together?"
+
+
+def _embed(html: str, height: int) -> None:
+    """
+    Show a generated HTML page. st.iframe (Streamlit 1.50+) replaces
+    components.html, which newer versions warn will be removed; older
+    versions only have the latter. The HTML is built here from our own
+    collections, never from user input.
+    """
+    if hasattr(st, "iframe"):
+        st.iframe(html, height=height)
+    else:
+        import streamlit.components.v1 as components
+        components.html(html, height=height, scrolling=False)
 
 
 def render(f: Filters = Filters()) -> None:
@@ -21,12 +35,28 @@ def render(f: Filters = Filters()) -> None:
         return
 
     st.subheader("Skill network")
-    sample_nodes, source = sample("skill_nodes")
-    sample_edges, _ = sample("skill_edges")
-    preview("D14", "the skill network: size = PageRank, colour = cluster, "
-                   "line width = lift",
-            charts.network(sample_nodes, sample_edges, min_together=1),
-            key="preview_network", source=source)
+    edges = load("skill_edges")
+    if edges.empty:
+        missing("skill_edges", "Run the D14-D15 skill graph export.")
+    else:
+        a, b = st.columns(2)
+        top_nodes = a.slider("Skills shown (most central first)", 20, 80, 40, step=10,
+                             key="graph_top_nodes")
+        min_together = b.select_slider("Pairs must appear together in at least",
+                                       [5, 10, 25, 50, 100], value=10,
+                                       format_func=lambda v: f"{v} postings",
+                                       key="graph_min_together")
+        html, stats = charts.pyvis_network(nodes, edges, top_nodes=top_nodes,
+                                           min_together=min_together)
+        _embed(html, height=640)
+        parts = ", ".join(f"{n} {name}" for name, n in
+                          sorted(stats["clusters"].items(), key=lambda kv: -kv[1]))
+        st.caption(
+            f"{stats['skills']} skills and the {stats['pairs']} pairs with the highest "
+            "lift among them (pairs seen together more often than chance). Size: "
+            "PageRank. Colour: cluster. Line width: lift. Drag to rearrange, scroll "
+            f"to zoom, hover for numbers. Clusters shown: {parts}."
+        )
 
     st.subheader("Most central skills (PageRank)")
     a, b = st.columns([2, 3])
