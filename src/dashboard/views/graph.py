@@ -40,23 +40,25 @@ def render(f: Filters = Filters()) -> None:
         missing("skill_edges", "Run the D14-D15 skill graph export.")
     else:
         a, b = st.columns(2)
-        top_nodes = a.slider("Skills shown (most central first)", 20, 80, 40, step=10,
+        top_nodes = a.slider("Most central skills to include", 20, 80, 40, step=10,
                              key="graph_top_nodes")
-        min_together = b.select_slider("Pairs must appear together in at least",
-                                       [5, 10, 25, 50, 100], value=10,
-                                       format_func=lambda v: f"{v} postings",
-                                       key="graph_min_together")
+        max_edges = b.select_slider("Strongest pairs to draw", [50, 100, 150, 250, 400],
+                                    value=150, key="graph_max_edges")
         with st.spinner("Laying out the network…"):
             html, stats = charts.pyvis_network(nodes, edges, top_nodes=top_nodes,
-                                               min_together=min_together)
+                                               max_edges=max_edges)
         _embed(html, height=640)
         parts = ", ".join(f"{n} {name}" for name, n in
                           sorted(stats["clusters"].items(), key=lambda kv: -kv[1]))
+        dropped = top_nodes - stats["skills"]
         st.caption(
-            f"{stats['skills']} skills and the {stats['pairs']} pairs with the highest "
-            "lift among them (pairs seen together more often than chance). Size: "
-            "PageRank. Colour: cluster. Line width: lift. Drag to rearrange, scroll "
-            f"to zoom, hover for numbers. Clusters shown: {parts}."
+            f"The {stats['pairs']} pairs with the highest lift (seen together in 10+ "
+            f"postings, more often than chance) among the {top_nodes} most central "
+            f"skills. {stats['skills']} skills are drawn"
+            + (f"; {dropped} have no pair strong enough to make the cut. "
+               if dropped else ". ")
+            + "Size: PageRank. Colour: cluster. Line width: lift. Drag to rearrange, "
+            f"scroll to zoom, hover for numbers. Clusters shown: {parts}."
         )
 
     st.subheader("Most central skills (PageRank)")
