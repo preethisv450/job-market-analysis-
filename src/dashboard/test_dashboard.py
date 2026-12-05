@@ -379,6 +379,54 @@ def predict_checks(store) -> list[tuple[str, list[str]]]:
             store.RESULT_DIRS.pop(0)
             store.load.clear()
     out.append(("Accuracy chart with predictions: held-out dots and metrics match", problems))
+
+    # D13: the estimate. Without predictions: no number, and a note why.
+    def submit(at, role, city, skills, years):
+        at.selectbox(key="pf_role").set_value(role)
+        at.selectbox(key="pf_city").set_value(city)
+        at.multiselect(key="pf_skills").set_value(skills)
+        at.number_input(key="pf_years").set_value(years)
+        next(b for b in at.button if b.label == "Estimate salary").click().run()
+        return at
+
+    at = submit(_open("Salary"), "Other", "Mumbai", ["Customer Service", "Sales"], 2.5)
+    problems = [e.message for e in at.exception]
+    if any(m.label == "Estimated advertised salary" for m in at.metric):
+        problems.append("an estimate was shown with no predictions loaded")
+    if not any("stored predictions" in i.value for i in at.info):
+        problems.append("no note that the estimate needs the stored predictions")
+    out.append(("Estimate without predictions: no number, says why", problems))
+
+    # With the stand-in: the estimate is the median of the listed postings'
+    # predictions, all from the input's experience band.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _fixture_predictions(Path(tmp))
+        store.RESULT_DIRS.insert(0, Path(tmp))
+        store.load.clear()
+        try:
+            at = submit(_open("Salary"), "Other", "Mumbai",
+                        ["Customer Service", "Sales"], 2.5)
+            problems = [e.message for e in at.exception]
+            metrics = {m.label: m.value for m in at.metric}
+            listed = next(d.value for d in at.dataframe if "job_id" in d.value.columns)
+            data = pd.read_csv(path).set_index("job_id")
+            rows = data.loc[listed["job_id"]]
+            want = store.lakhs(rows["predicted_salary"].median())
+            if metrics.get("Estimated advertised salary") != want:
+                problems.append(f"estimate {metrics.get('Estimated advertised salary')}, "
+                                f"expected {want}")
+            want = (f"{store.lakhs(rows['predicted_low'].median())} – "
+                    f"{store.lakhs(rows['predicted_high'].median())}")
+            if metrics.get("80% range") != want:
+                problems.append(f"range {metrics.get('80% range')}, expected {want}")
+            if set(rows["exp_band"]) != {"1-3 (Junior)"} or len(rows) != 30:
+                problems.append(f"{len(rows)} postings from bands {set(rows['exp_band'])}")
+            if (rows["city"] == "Mumbai").sum() == 0:
+                problems.append("no posting from the chosen city ranked in")
+        finally:
+            store.RESULT_DIRS.pop(0)
+            store.load.clear()
+    out.append(("Estimate with predictions: median of 30 listed postings, same band", problems))
     return out
 
 

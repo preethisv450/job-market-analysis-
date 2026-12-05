@@ -182,3 +182,65 @@ def accuracy(test: pd.DataFrame) -> dict:
                   & (test["advertised_salary"] <= test["predicted_high"]))
         out["in_range"] = float(inside.mean())
     return out
+
+
+# ---------------------------------------------------------------------------
+# D13: an estimate for the form's input, from the stored predictions
+# ---------------------------------------------------------------------------
+
+NEIGHBOURS = 30
+
+
+@dataclass
+class Estimate:
+    salary: float
+    low: float | None
+    high: float | None
+    used: pd.DataFrame          # the postings the estimate is the median of
+    same_role: int
+    same_city: int
+    widened: bool               # True when the band had too few postings
+
+
+def estimate(x: Inputs, preds: pd.DataFrame, k: int = NEIGHBOURS) -> Estimate | None:
+    """
+    The model's predictions for the k stored postings most like this input.
+
+    Every posting in salary_predictions already carries the D13 model's
+    prediction and 80% range, so answering from them needs no Spark at page
+    load and always agrees with the batch run. Postings in the same experience
+    band are ranked by: same role (3 points), same city (2 points), and the
+    share of skills in common (up to 2 points); ties go to the closer number
+    of years. The estimate is the median of the top k predictions, and the
+    range the median of their 80% ranges. If the band has fewer than k
+    postings, all postings are ranked instead (widened = True).
+    """
+    import pandas as pd
+
+    if preds.empty:
+        return None
+    band = experience_band(x.years)
+    pool = preds[preds["exp_band"] == band]
+    widened = len(pool) < k
+    if widened:
+        pool = preds
+    want = set(x.skills)
+    role = x.role.lower()
+    title = pool.get("job_title", pd.Series("", index=pool.index)).fillna("").str.lower()
+    same_role = (title == role) if x.role != OTHER else pd.Series(False, index=pool.index)
+    same_city = pool["city"] == x.city
+    overlap = pool["skills"].map(
+        lambda s: len(want & set(s)) / len(want | set(s)) if (want or s) else 0.0)
+    years = pool["exp_years"] if "exp_years" in pool else pd.Series(x.years, index=pool.index)
+    ranked = pool.assign(_score=3 * same_role + 2 * same_city + 2 * overlap,
+                         _gap=(years - x.years).abs(),
+                         _same_role=same_role, _same_city=same_city, _overlap=overlap)
+    top = ranked.sort_values(["_score", "_gap", "job_id"],
+                             ascending=[False, True, True]).head(k)
+    has_range = {"predicted_low", "predicted_high"} <= set(top.columns)
+    return Estimate(
+        salary=float(top["predicted_salary"].median()),
+        low=float(top["predicted_low"].median()) if has_range else None,
+        high=float(top["predicted_high"].median()) if has_range else None,
+        used=top, same_role=int(top["_same_role"].sum()),
+        same_city=int(top["_same_city"].sum()), widened=widened)
