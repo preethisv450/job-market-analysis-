@@ -1,0 +1,63 @@
+{
+  "generated": "2026-12-04 23:09:05",
+  "dataset_rows_total": 88089,
+  "dataset_rows_with_salary": 32968,
+  "log_target": true,
+  "skills_as_features": true,
+  "tuned": false,
+  "seed": 99,
+  "chosen_model": "gbt",
+  "models": {
+    "lr": {
+      "r2_model_scale": 0.5499,
+      "rmse": 650804.6293,
+      "mae": 290873.2991,
+      "r2": 0.3999,
+      "mape_pct": 46.91,
+      "rmse_lakhs": 6.51,
+      "mae_lakhs": 2.91,
+      "model": "Linear Regression (D11 baseline)",
+      "key": "lr",
+      "train_rows": 26362,
+      "test_rows": 6606,
+      "tuned": false,
+      "best_params": {},
+      "cv_rmse_model_scale": null,
+      "fit_seconds": 2.2
+    },
+    "rf": {
+      "r2_model_scale": 0.5442,
+      "rmse": 652234.936,
+      "mae": 293164.0928,
+      "r2": 0.3973,
+      "mape_pct": 47.14,
+      "rmse_lakhs": 6.52,
+      "mae_lakhs": 2.93,
+      "model": "Random Forest (D12)",
+      "key": "rf",
+      "train_rows": 26362,
+      "test_rows": 6606,
+      "tuned": false,
+      "best_params": {},
+      "cv_rmse_model_scale": null,
+      "fit_seconds": 10.8
+    },
+    "gbt": {
+      "r2_model_scale": 0.5586,
+      "rmse": 634714.3905,
+      "mae": 284299.7024,
+      "r2": 0.4292,
+      "mape_pct": 46.51,
+      "rmse_lakhs": 6.35,
+      "mae_lakhs": 2.84,
+      "model": "Gradient Boosted Trees (D12)",
+      "key": "gbt",
+      "train_rows": 26362,
+      "test_rows": 6606,
+      "tuned": false,
+      "best_params": {},
+      "cv_rmse_model_scale": null,
+      "fit_seconds": 14.7
+    }
+  }
+}

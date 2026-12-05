@@ -1,0 +1,306 @@
+feature,importance,model
+skill:Sales,0.388156,gbt
+skill:Customer Service,0.074515,gbt
+job_title_norm=Other,0.017633,gbt
+city=Bengaluru,0.011091,gbt
+exp_band=Unknown,0.010965,gbt
+skill:AWS,0.01016,gbt
+skill:Java,0.010085,gbt
+exp_band=6-10 (Senior),0.010012,gbt
+exp_band=3-6 (Mid),0.009714,gbt
+exp_band=1-3 (Junior),0.009552,gbt
+skill:Excel,0.009243,gbt
+skill:Accounting,0.008676,gbt
+skill:AutoCAD,0.008027,gbt
+city=Gurgaon,0.007982,gbt
+city=Remote,0.007939,gbt
+city=Aurangabad,0.007629,gbt
+skill:Business Development,0.007523,gbt
+skill:Teamwork,0.00729,gbt
+city=Shimoga,0.007094,gbt
+city=Hyderabad,0.007092,gbt
+skill:Data Entry,0.006844,gbt
+skill:REST API,0.006481,gbt
+city=Pune,0.006423,gbt
+city=Noida,0.006421,gbt
+city=Behror,0.006278,gbt
+skill:C#,0.006201,gbt
+city=Nashik,0.006189,gbt
+skill:Communication,0.006186,gbt
+skill:Social Media,0.006155,gbt
+skill:Jenkins,0.005888,gbt
+skill:SQL,0.005461,gbt
+city=Gorakhpur,0.005339,gbt
+skill:Azure,0.004892,gbt
+skill:SAP,0.004812,gbt
+city=Other,0.004732,gbt
+skill:Taxation,0.004593,gbt
+city=Mumbai,0.004447,gbt
+skill:Mechanical Engineering,0.004216,gbt
+skill:Terraform,0.004167,gbt
+skill:UI/UX Design,0.004017,gbt
+skill:React,0.003927,gbt
+job_title_norm=Chartered Accountant,0.003924,gbt
+skill:Civil Engineering,0.003869,gbt
+skill:Snowflake,0.003846,gbt
+city=Chennai,0.003792,gbt
+skill:TensorFlow,0.003681,gbt
+skill:Microservices,0.003579,gbt
+city=Hapur,0.003549,gbt
+city=Thiruvananthapuram,0.003546,gbt
+skill:Angular,0.00352,gbt
+city=Bareilly,0.003517,gbt
+city=Thane,0.003468,gbt
+skill:Leadership,0.003349,gbt
+job_title_norm=Customer Relationship Manager,0.00325,gbt
+city=Kanpur,0.003245,gbt
+skill:Electrical Engineering,0.003187,gbt
+job_title_norm=Business Analyst,0.00316,gbt
+city=Mau,0.003149,gbt
+city=Faridabad,0.003099,gbt
+skill:Python,0.003083,gbt
+city=Kashipur,0.003048,gbt
+skill:C++,0.002976,gbt
+job_title_norm=Sales Intern,0.002928,gbt
+job_title_norm=Us It Lead Recruiter,0.002828,gbt
+job_title_norm=Inside Sales Executive,0.002794,gbt
+skill:Safety Management,0.00277,gbt
+city=Pathankot,0.00277,gbt
+city=Jind,0.002755,gbt
+skill:CRM,0.002749,gbt
+city=Durgapur,0.002642,gbt
+city=Moradabad,0.002638,gbt
+city=Jalandhar,0.002451,gbt
+job_title_norm=Production Manager,0.002349,gbt
+skill:Nursing,0.002338,gbt
+skill:Supply Chain,0.002312,gbt
+city=Ahmedabad,0.002311,gbt
+city=Nagpur,0.00214,gbt
+job_title_norm=Business Development Manager,0.002136,gbt
+city=Ballari,0.002117,gbt
+skill:Marketing,0.002091,gbt
+skill:Tally,0.002067,gbt
+job_title_norm=Product Manager,0.00205,gbt
+skill:Content Writing,0.002038,gbt
+city=Dubai,0.001974,gbt
+job_title_norm=Operations Executive,0.001957,gbt
+city=Dhule,0.001942,gbt
+city=Baddi,0.001916,gbt
+city=Ganganagar,0.001913,gbt
+job_title_norm=Digital Marketing Intern,0.001909,gbt
+job_title_norm=Deputy Manager,0.001834,gbt
+job_title_norm=Service Engineer,0.001766,gbt
+skill:Operations Management,0.001727,gbt
+city=Jammu,0.001726,gbt
+job_title_norm=Tele Caller,0.001696,gbt
+city=Medinipur,0.001688,gbt
+city=Delhi NCR,0.001688,gbt
+city=Raipur,0.001669,gbt
+exp_band=10+ (Lead/Principal),0.001662,gbt
+city=Patiala,0.001658,gbt
+skill:Recruitment,0.001649,gbt
+skill:MongoDB,0.001593,gbt
+skill:Git,0.001592,gbt
+skill:Quality Control,0.00158,gbt
+city=Alleppey,0.001579,gbt
+job_title_norm=Quality Head,0.00154,gbt
+skill:JUnit,0.001531,gbt
+city=Ernakulam,0.001528,gbt
+city=Navi Mumbai,0.001504,gbt
+skill:Auditing,0.001489,gbt
+job_title_norm=Sales Manager,0.001468,gbt
+city=Bathinda,0.001465,gbt
+city=Thalassery,0.001408,gbt
+job_title_norm=Personal Secretary,0.001402,gbt
+skill:GraphQL,0.001368,gbt
+city=Dera Bassi,0.001357,gbt
+city=Mathura,0.001347,gbt
+job_title_norm=Marketing Intern,0.001345,gbt
+job_title_norm=Physiotherapist,0.00126,gbt
+city=Ambikapur,0.001259,gbt
+city=Panipat,0.001249,gbt
+exp_band=0-1 (Fresher),0.001232,gbt
+skill:Airflow,0.001209,gbt
+skill:Cassandra,0.001179,gbt
+city=Ludhiana,0.001179,gbt
+job_title_norm=Assistant Professor,0.001171,gbt
+city=Lucknow,0.001162,gbt
+city=Jabalpur,0.001132,gbt
+skill:Redis,0.001121,gbt
+city=Kolkata,0.001108,gbt
+skill:Linux,0.001089,gbt
+skill:CSS,0.001079,gbt
+job_title_norm=Finance Manager,0.001001,gbt
+city=Sriperumbudur,0.000934,gbt
+city=Greater Noida,0.000924,gbt
+skill:GCP,0.000924,gbt
+city=Kannur,0.000914,gbt
+city=Mundra,0.000907,gbt
+job_title_norm=Java Developer,0.000903,gbt
+skill:Swift,0.000844,gbt
+skill:Graphic Design,0.000842,gbt
+skill:.NET,0.000841,gbt
+job_title_norm=Android Developer,0.000829,gbt
+job_title_norm=Sap Abap Consultant,0.000819,gbt
+job_title_norm=Human Resource Intern,0.000815,gbt
+city=Theni,0.000798,gbt
+skill:Flask,0.000794,gbt
+job_title_norm=Branch Manager,0.000794,gbt
+city=Neemrana,0.000793,gbt
+city=Indore,0.000792,gbt
+skill:Kafka,0.000788,gbt
+job_title_norm=Digital Marketing Executive,0.000769,gbt
+skill:Payroll,0.000767,gbt
+job_title_norm=Azure Data Engineer,0.00076,gbt
+skill:Banking,0.000754,gbt
+job_title_norm=Java Full Stack Developer,0.000753,gbt
+city=India,0.000737,gbt
+skill:API Testing,0.000735,gbt
+job_title_norm=Fullstack Developer,0.000732,gbt
+job_title_norm=Front Office Receptionist,0.000726,gbt
+city=Sonipat,0.00071,gbt
+skill:Docker,0.000704,gbt
+skill:SEO,0.0007,gbt
+job_title_norm=Receptionist,0.0007,gbt
+city=Madurai,0.000682,gbt
+job_title_norm=Marketing Head,0.000681,gbt
+city=Pimpri-chinchwad,0.000677,gbt
+job_title_norm=Data Scientist,0.000669,gbt
+job_title_norm=Manager,0.000662,gbt
+skill:Data Visualisation,0.000653,gbt
+city=Rewari,0.000644,gbt
+job_title_norm=Gcp Data Engineer,0.000636,gbt
+skill:FastAPI,0.000616,gbt
+job_title_norm=Relationship Manager,0.000611,gbt
+skill:Salesforce,0.000606,gbt
+job_title_norm=Hr Fresher,0.000572,gbt
+job_title_norm=Servicenow Developer,0.000561,gbt
+job_title_norm=Area Sales Manager,0.00056,gbt
+skill:Express.js,0.00053,gbt
+job_title_norm=Senior Data Engineer,0.000519,gbt
+city=Varanasi,0.000519,gbt
+skill:CI/CD,0.000516,gbt
+job_title_norm=Plant Head,0.000498,gbt
+skill:Hive,0.000482,gbt
+skill:Power BI,0.000479,gbt
+skill:Teaching,0.000472,gbt
+skill:iOS,0.000452,gbt
+skill:Project Management,0.000452,gbt
+job_title_norm=Account Executive,0.000437,gbt
+city=Chamarajanagar,0.000433,gbt
+job_title_norm=Database Administrator,0.000429,gbt
+city=Kota,0.00042,gbt
+job_title_norm=Senior Devops Engineer,0.000418,gbt
+job_title_norm=Human Resource Recruiter,0.000417,gbt
+city=Jhunjhunun,0.000403,gbt
+skill:Spring Boot,0.000393,gbt
+skill:Tableau,0.000392,gbt
+skill:PHP,0.000387,gbt
+skill:TypeScript,0.000383,gbt
+job_title_norm=Sales Team Lead,0.000381,gbt
+city=Hisar,0.00038,gbt
+job_title_norm=Project Manager,0.000378,gbt
+job_title_norm=Power Bi Developer,0.000372,gbt
+city=Ghaziabad,0.000358,gbt
+city=Anantapur,0.000343,gbt
+city=Coimbatore,0.00033,gbt
+city=Amritsar,0.00033,gbt
+city=Rohtak,0.000325,gbt
+city=Jaipur,0.000325,gbt
+city=Halol,0.000323,gbt
+city=Krishnagiri,0.000319,gbt
+job_title_norm=Senior Software Engineer,0.000301,gbt
+city=Vapi,0.000297,gbt
+city=Haridwar,0.000293,gbt
+city=Bhubaneswar,0.00029,gbt
+skill:Vue.js,0.000281,gbt
+skill:C,0.000278,gbt
+skill:HTML,0.000275,gbt
+skill:Oracle,0.000273,gbt
+job_title_norm=Sales Executive,0.000269,gbt
+city=Bawal,0.000263,gbt
+job_title_norm=Business Executive Commercial Vehicle Used New,0.000246,gbt
+city=Valsad,0.000246,gbt
+job_title_norm=Recruiter,0.000244,gbt
+job_title_norm=Salesforce Developer,0.000243,gbt
+job_title_norm=Cad Design Engineer,0.000239,gbt
+city=Bangalore Rural,0.000237,gbt
+city=Dharuhera,0.000236,gbt
+skill:Node.js,0.000231,gbt
+skill:Automation Testing,0.00023,gbt
+city=Bahadurgarh,0.000228,gbt
+city=Surendranagar,0.000227,gbt
+skill:PL/SQL,0.000227,gbt
+job_title_norm=Flutter Developer,0.000226,gbt
+job_title_norm=Sap Fico Consultant,0.00022,gbt
+job_title_norm=Hr Manager,0.00022,gbt
+job_title_norm=Digital Marketing Manager,0.000214,gbt
+job_title_norm=Corporate Sales Manager,0.00021,gbt
+city=Kasargode,0.000206,gbt
+job_title_norm=Senior Accountant,0.000199,gbt
+skill:PostgreSQL,0.000192,gbt
+skill:Kubernetes,0.00019,gbt
+job_title_norm=Sales Engineer,0.000189,gbt
+job_title_norm=Senior Sales Manager,0.000184,gbt
+skill:Data Warehousing,0.000183,gbt
+city=Dombivli,0.000177,gbt
+city=Surat,0.000177,gbt
+job_title_norm=Big Data Engineer,0.000174,gbt
+job_title_norm=Maintenance Engineer,0.000173,gbt
+job_title_norm=Back Office Executive,0.000171,gbt
+skill:JIRA,0.000159,gbt
+skill:Go,0.000142,gbt
+job_title_norm=Site Reliability Engineer,0.00014,gbt
+job_title_norm=Sales Officer,0.000139,gbt
+city=Panvel,0.000136,gbt
+skill:Problem Solving,0.000133,gbt
+city=Hosur,0.000132,gbt
+skill:BigQuery,0.000126,gbt
+city=Aligarh,0.000125,gbt
+city=Chandigarh,0.00012,gbt
+job_title_norm=Audit Manager,0.000118,gbt
+city=Chandrapur,0.000118,gbt
+job_title_norm=Assistant Manager,0.000111,gbt
+city=Dahej,0.000109,gbt
+city=Kochi,0.000105,gbt
+job_title_norm=Office Boy,0.000103,gbt
+city=Vadodara,0.000101,gbt
+city=Bhiwadi,0.0001,gbt
+skill:Scala,9.9e-05,gbt
+skill:Medical Coding,9.8e-05,gbt
+city=Raigarh,9.4e-05,gbt
+job_title_norm=Accounts Executive,9.2e-05,gbt
+city=Satara,8.7e-05,gbt
+skill:JavaScript,8.3e-05,gbt
+city=Kanpur Nagar,8e-05,gbt
+job_title_norm=Account Manager,7.9e-05,gbt
+job_title_norm=Business Development Executive,6.6e-05,gbt
+job_title_norm=Voice Process Executive,6.3e-05,gbt
+job_title_norm=Purchase Manager,6.2e-05,gbt
+job_title_norm=Ux And Ui Designer,6e-05,gbt
+skill:Databricks,5.6e-05,gbt
+job_title_norm=Field Sales Executive,5.5e-05,gbt
+city=Puducherry,5.4e-05,gbt
+skill:Machine Learning,5.2e-05,gbt
+city=Kalol,4.3e-05,gbt
+job_title_norm=Medical Representative,4.2e-05,gbt
+city=Siliguri,3.8e-05,gbt
+city=Kurnool,3.1e-05,gbt
+city=Agra,2.8e-05,gbt
+job_title_norm=Sales Officer Sales Manager Filed Sales Executive Marketing,2.4e-05,gbt
+skill:Spark,2.1e-05,gbt
+skill:MySQL,1.9e-05,gbt
+job_title_norm=Architect,1.6e-05,gbt
+job_title_norm=Draughtsman,1.5e-05,gbt
+job_title_norm=Store Executive,1.4e-05,gbt
+job_title_norm=Marketing Executive,1.3e-05,gbt
+job_title_norm=Mis Executive,1.2e-05,gbt
+job_title_norm=Accountant Administration,1.2e-05,gbt
+job_title_norm=Agency Manager Sales Manager Relationship Manager,1e-05,gbt
+job_title_norm=Personal Assistant,8e-06,gbt
+city=Mohali,5e-06,gbt
+job_title_norm=Civil Engineer,4e-06,gbt
+job_title_norm=Business Development Associate,1e-06,gbt
+job_title_norm=Billing Engineer,0.0,gbt
+job_title_norm=Marketing Manager,0.0,gbt
+job_title_norm=Accountant,0.0,gbt

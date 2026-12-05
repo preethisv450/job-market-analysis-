@@ -222,29 +222,31 @@ The target is log(salary) rather than salary in rupees, because advertised pay i
 
 | Model | RMSE | MAE | R² | MAPE | Tuned |
 |-------|------|-----|-----|------|-------|
-| Gradient Boosted Trees (D12) **(selected)** | ₹6.35 lakh | ₹2.84 lakh | 0.429 | 46.5% | no |
-| Linear Regression (D11 baseline) | ₹6.51 lakh | ₹2.91 lakh | 0.400 | 46.9% | no |
-| Random Forest (D12) | ₹6.52 lakh | ₹2.93 lakh | 0.397 | 47.1% | no |
+| Gradient Boosted Trees (D12) **(selected)** | ₹6.30 lakh | ₹2.82 lakh | 0.437 | 46.2% | yes |
+| Random Forest (D12) | ₹6.46 lakh | ₹2.89 lakh | 0.409 | 46.5% | yes |
+| Linear Regression (D11 baseline) | ₹6.49 lakh | ₹2.91 lakh | 0.403 | 46.7% | yes |
 
-**Gradient Boosted Trees (D12)** was selected on lowest RMSE: ₹6.35 lakh with R² of 0.429 and mean absolute percentage error of 46.5%.
- That is 2.5% lower RMSE than the linear baseline, which is the expected direction: salary responds non-linearly to experience and interacts with role and location, and trees capture that where a linear model cannot.
+**Gradient Boosted Trees (D12)** was selected on lowest RMSE: ₹6.30 lakh with R² of 0.437 and mean absolute percentage error of 46.2%.
+ That is 2.9% lower RMSE than the linear baseline, which is the expected direction: salary responds non-linearly to experience and interacts with role and location, and trees capture that where a linear model cannot.
+
+Selected hyperparameters: `{'maxDepth': '6', 'maxIter': '100'}`
 
 ### 7.3 What drives the prediction
 
 | Feature | Importance |
 |---------|------------|
-| skill:Sales | 0.3882 |
-| skill:Customer Service | 0.0745 |
-| job_title_norm=Other | 0.0176 |
-| city=Bengaluru | 0.0111 |
-| exp_band=Unknown | 0.0110 |
-| skill:AWS | 0.0102 |
-| skill:Java | 0.0101 |
-| exp_band=6-10 (Senior) | 0.0100 |
-| exp_band=3-6 (Mid) | 0.0097 |
-| exp_band=1-3 (Junior) | 0.0096 |
-| skill:Excel | 0.0092 |
-| skill:Accounting | 0.0087 |
+| skill:Sales | 0.3606 |
+| skill:Customer Service | 0.0756 |
+| job_title_norm=Other | 0.0171 |
+| exp_band=3-6 (Mid) | 0.0126 |
+| exp_band=Unknown | 0.0121 |
+| exp_band=1-3 (Junior) | 0.0114 |
+| exp_band=6-10 (Senior) | 0.0106 |
+| city=Bengaluru | 0.0105 |
+| skill:Java | 0.0093 |
+| skill:AWS | 0.0091 |
+| skill:Communication | 0.0090 |
+| city=Remote | 0.0088 |
 
 > **WRITE THIS:** One paragraph reading these importances. Say which kind of feature dominates (skills, role or experience) and whether that is what you expected. If a feature looks implausibly strong, say so — noticing it is worth more marks than hiding it.
 

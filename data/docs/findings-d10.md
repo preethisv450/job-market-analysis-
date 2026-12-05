@@ -1,6 +1,6 @@
 # D10 — First findings: skills, locations and salary
 
-Prepared for Nishanth, 04 December 2026. Numbers come straight from the Hive result tables; the wording is the interpretation we will carry into the report.
+Prepared for Nishanth, 05 December 2026. Numbers come straight from the Hive result tables; the wording is the interpretation we will carry into the report.
 
 ## What the dataset covers
 
