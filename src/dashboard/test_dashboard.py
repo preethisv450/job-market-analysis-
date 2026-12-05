@@ -259,6 +259,70 @@ def filter_checks(store) -> list[tuple[str, list[str]]]:
     return out
 
 
+def predict_checks(store) -> list[tuple[str, list[str]]]:
+    """The Predict Salary form (D11): what it accepts, refuses and passes on."""
+    import predict
+    out = []
+
+    problems = []
+    opts = predict.options()
+    m = predict.manifest()
+    if len(opts["skills"]) != len(m["skills_vocab"]):
+        problems.append("form offers a different skill list from the model's")
+    if set(opts["cities"]) != set(m["categorical"]["city_cat"]):
+        problems.append("form offers different cities from the model's")
+    out.append((f"Options are the model's: {len(opts['roles'])} roles, "
+                f"{len(opts['cities'])} cities, {len(opts['skills'])} skills", problems))
+
+    cases = [
+        (("Data Engineer", ["Python"], 3, "Pune"), []),
+        ((None, [], 3, None), ["Pick a role.", "Pick a city.", "Pick at least one skill."]),
+        (("Data Engineer", ["Python"], -1, "Pune"), ["Experience must be between 0 and 40 years."]),
+        (("Data Engineer", ["Python"], 41, "Pune"), ["Experience must be between 0 and 40 years."]),
+        (("Data Engineer", ["Cobol 2099"], 3, "Pune"), ["Not in the model's skill list: Cobol 2099."]),
+        (("Data Engineer", opts["skills"][:11], 3, "Pune"),
+         ["Pick at most 10 skills; postings list 2 on average."]),
+        (("Astronaut", ["Python"], 3, "Pune"), ["'Astronaut' is not a role the model knows."]),
+    ]
+    problems = [f"{args}: got {predict.validate(*args).errors}"
+                for args, want in cases if predict.validate(*args).errors != want]
+    out.append((f"Input checks: {len(cases)} cases accepted or refused correctly", problems))
+
+    problems = []
+    for years, band in [(0, "0-1 (Fresher)"), (0.5, "0-1 (Fresher)"), (1, "1-3 (Junior)"),
+                        (3, "3-6 (Mid)"), (5.5, "3-6 (Mid)"), (6, "6-10 (Senior)"),
+                        (10, "10+ (Lead/Principal)")]:
+        got = predict.features(predict.Inputs("Data Engineer", ("Python",), years, "Pune"))
+        if got["exp_band"] != band:
+            problems.append(f"{years} years -> {got['exp_band']}, expected {band}")
+    for title, level in [("Senior Software Engineer", "senior"), ("Sales Manager", "manager"),
+                         ("Team Lead", "lead"), ("Branch Manager", "manager"),
+                         ("Data Engineer", "other"), ("Management Trainee", "entry")]:
+        if predict.title_level(title) != level:
+            problems.append(f"{title} -> {predict.title_level(title)}, expected {level}")
+    out.append(("Features: experience bands and title levels as the model builds them", problems))
+
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    at.run()
+    at.sidebar.radio(key="view").set_value("Salary").run()
+    submit = next(b for b in at.button if b.label == "Estimate salary")
+    submit.click().run()
+    errors = [e.value for e in at.error]
+    problems = [] if errors == ["Pick a role.", "Pick a city.", "Pick at least one skill."] \
+        else [f"empty form showed {errors}"]
+    at.selectbox(key="pf_role").set_value("Data Engineer")
+    at.selectbox(key="pf_city").set_value("Pune")
+    at.multiselect(key="pf_skills").set_value(["Python", "SQL"])
+    at.number_input(key="pf_years").set_value(4.0)
+    next(b for b in at.button if b.label == "Estimate salary").click().run()
+    problems += [e.message for e in at.exception] + [f"error shown: {e.value}" for e in at.error]
+    if not any("3-6 (Mid)" in m.value and "Pune" in m.value for m in at.success):
+        problems.append("valid input not confirmed with its band")
+    out.append(("Form in the app: empty refused, valid accepted", problems))
+    return out
+
+
 def _kind(source: str) -> str:
     """'MongoDB · jobmarket_sample.top_skills' -> 'MongoDB · jobmarket_sample'."""
     return source.rsplit(".", 1)[0] if source.startswith("MongoDB") else source
@@ -341,17 +405,20 @@ def main() -> int:
     if real_checked:
         print(f"Real-data charts matched against the source: {', '.join(real_checked)}")
 
-    print("\nFilters (D8)")
-    filter_results = filter_checks(store)
-    for case, problems in filter_results:
-        print(f"{'PASS' if not problems else 'FAIL':<5} {case}"
-              + ("" if not problems else "  " + "; ".join(problems)))
+    extra = [("Filters (D8)", filter_checks(store)),
+             ("Predict Salary (D11-D13)", predict_checks(store))]
+    for title, rows in extra:
+        print(f"\n{title}")
+        for case, problems in rows:
+            print(f"{'PASS' if not problems else 'FAIL':<5} {case}"
+                  + ("" if not problems else "  " + "; ".join(problems)))
 
     passed = sum(1 for r in results if not r[1])
-    f_passed = sum(1 for _, p in filter_results if not p)
+    checks = [p for _, rows in extra for _, p in rows]
+    c_passed = sum(1 for p in checks if not p)
     print(f"\n{passed} of {len(results)} views pass, "
-          f"{f_passed} of {len(filter_results)} filter checks pass.")
-    return 0 if passed == len(results) and f_passed == len(filter_results) else 1
+          f"{c_passed} of {len(checks)} feature checks pass.")
+    return 0 if passed == len(results) and c_passed == len(checks) else 1
 
 
 if __name__ == "__main__":

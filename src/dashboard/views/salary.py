@@ -7,6 +7,7 @@ import streamlit as st
 from filters import Filters, note
 from store import lakhs, load, sample
 import charts
+import predict
 from views.common import coming, missing, preview
 
 TITLE = "Salary"
@@ -111,11 +112,51 @@ def _experience(f: Filters) -> None:
         st.dataframe(top, hide_index=True)
 
 
+def _form() -> "predict.Inputs | None":
+    """The D11 form. Returns the last valid input, kept across reruns."""
+    opts = predict.options()
+    with st.form("predict_form"):
+        a, b = st.columns(2)
+        role = a.selectbox("Role", opts["roles"], index=None,
+                           placeholder="Pick a job title", key="pf_role",
+                           help=f"{len(opts['roles']) - 1} job titles the model was "
+                                "trained on, plus Other.")
+        city = b.selectbox("City", opts["cities"], index=None,
+                           placeholder="Pick a city", key="pf_city",
+                           help="Cities the model was trained on, most postings first.")
+        skills = st.multiselect("Skills", opts["skills"], key="pf_skills",
+                                max_selections=predict.MAX_SKILLS,
+                                placeholder="Pick 1 to 10 skills",
+                                help=f"The {len(opts['skills'])} skills the model knows.")
+        years = st.number_input("Years of experience", min_value=0.0,
+                                max_value=predict.MAX_YEARS, value=3.0, step=0.5,
+                                key="pf_years")
+        sent = st.form_submit_button("Estimate salary", type="primary")
+
+    if sent:
+        checked = predict.validate(role, skills, years, city)
+        for e in checked.errors:
+            st.error(e, icon="✋")
+        st.session_state["pf_valid"] = checked.inputs
+        st.session_state["pf_notes"] = checked.notes
+    for n in st.session_state.get("pf_notes", []):
+        st.caption(n)
+    return st.session_state.get("pf_valid")
+
+
 def _predict() -> None:
     st.subheader("Predict a salary")
-    coming("D11", "form for role, skills, experience and city, with input checks.")
-    coming("D13", "the form returns an estimate and an 80% range from the "
-                  "saved model or `salary_predictions`.")
+    x = _form()
+    if x is not None:
+        feats = predict.features(x)
+        st.success(
+            f"**{x.role}** in **{x.city}**, {x.years:g} years "
+            f"({feats['exp_band']}), {len(x.skills)} skill"
+            f"{'s' if len(x.skills) != 1 else ''}: {', '.join(x.skills)}.",
+            icon="✅")
+        with st.expander("What the model receives"):
+            st.json(feats)
+        coming("D13", "the estimate and its 80% range for this input.")
     sample_predictions, source = sample("salary_predictions")
     preview("D12", "advertised against predicted salary",
             charts.actual_vs_predicted(sample_predictions), key="preview_avp",
