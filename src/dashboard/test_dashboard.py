@@ -31,20 +31,21 @@ EXPECTED = {
     "Skills": ["Most demanded skills", "Highest paying skills", "Demand against pay"],
     "Locations": ["Postings by city", "What each city pays", "City table",
                   "Role by city"],
-    "Salary": ["Salary by experience band", "Year by year", "Predict a salary",
-               "Model comparison"],
+    "Salary": ["Salary by experience band", "Year by year", "By role",
+               "Predict a salary", "Model comparison"],
     "Skill graph": ["Skill network", "Most central skills (PageRank)",
                     "Skill clusters", "Strongest skill pairings"],
 }
 
 # Plotly charts each view draws (D4: previews on dummy data).
-PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 2, "Skill graph": 1}
+PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 3, "Skill graph": 1}
 
 # Charts drawn from real data: chart key -> what its bars or dots must equal,
 # recomputed here from the same source the app read.
 REAL_CHARTS = {
     "Skills": ["skills_bar", "skills_scatter"],
     "Locations": ["city_bar", "city_pay"],
+    "Salary": ["salary_bands", "salary_years"],
 }
 
 
@@ -105,6 +106,30 @@ def check_real_chart(key: str, spec: dict, load) -> str | None:
                            | (reliable["median_salary"] > reliable["p75_salary"])]
         if not outside.empty:
             return f"city_pay median outside P25-P75 for {list(outside['city'])}"
+        return None
+    if key == "salary_bands":
+        order = ["0-1 (Fresher)", "1-3 (Junior)", "3-6 (Mid)", "6-10 (Senior)",
+                 "10+ (Lead/Principal)"]
+        exp = load("exp_vs_salary").set_index("exp_band").loc[order]
+        if list(trace["x"]) != order:
+            return f"salary_bands bands {trace['x']}"
+        if any(abs(a - b) > 1e-9 for a, b in zip(trace["y"], exp["median_salary"] / 1e5)):
+            return "salary_bands medians differ from exp_vs_salary"
+        err = trace["error_y"]
+        up, down = _values(err["array"]), _values(err["arrayminus"])
+        if any(abs(m + u - h) > 1e-9 or abs(m - d - l) > 1e-9 for m, u, d, h, l in zip(
+                trace["y"], up, down, exp["p75_salary"] / 1e5, exp["p25_salary"] / 1e5)):
+            return "salary_bands whiskers differ from P25/P75"
+        return None
+    if key == "salary_years":
+        years = load("salary_by_exp_year").sort_values("years_experience")
+        if list(trace["x"]) != list(years["years_experience"]):
+            return "salary_years years differ"
+        if any(abs(a - b) > 1e-9 for a, b in zip(trace["y"], years["median_salary"] / 1e5)):
+            return "salary_years medians differ from salary_by_exp_year"
+        mean = decoded(spec["data"][1])
+        if any(abs(a - b) > 1e-9 for a, b in zip(mean["y"], years["avg_salary"] / 1e5)):
+            return "salary_years means differ"
         return None
     return f"no check written for {key}"
 
@@ -183,6 +208,13 @@ def filter_checks(store) -> list[tuple[str, list[str]]]:
     metrics = {m.label: m.value for m in at.metric}
     if metrics.get(f"Median pay, {band}") != store.lakhs(exp["median_salary"]):
         problems.append(f"band metric {metrics.get(f'Median pay, {band}')}")
+    bars = _spec(at, "salary_bands")["data"][0]
+    picked = [b for b, c in zip(bars["x"], bars["marker"]["color"]) if c == "#f47230"]
+    if picked != [band]:
+        problems.append(f"salary_bands highlights {picked}")
+    shapes = _spec(at, "salary_years")["layout"].get("shapes", [])
+    if not any(s.get("x0") == 3 and s.get("x1") == 6 for s in shapes):
+        problems.append("year chart does not shade 3-6 years")
     out.append((f"Salary, experience={band}", problems))
 
     # 3. Role picked: the Salary view shows that role only.
