@@ -175,6 +175,10 @@ import `parse_rules` and the job fails on its first task.
 | `src/reconcile_counts.py` | D9 | Hive versus MapReduce counts, with likely causes. |
 | `src/generate_findings.py` | D10 | Findings note from the real results. |
 | `src/train_salary.py` | D11-D13 | LR, RF and GBT; comparison; saves the chosen model. |
+| `src/ml_features.py` | D11 | Pragna: ML features and a fixed train/test split on YARN. |
+| `src/ml_pipeline.py` | D12 | Pragna: the fitted feature pipeline (indexer, one-hot, assembler), saved. |
+| `src/salary_model.py` | D13 | Pragna: chooses and saves the salary model; predictions into MongoDB. |
+| `src/skill_pairs_spark.py` | D14 | Pragna: skill co-occurrence pairs with counts and lift, into HDFS. |
 | `src/skill_graph.py` | D14-D15 | Graph, PageRank, clusters, written insights. |
 | `src/scala/SkillGraphX.scala` | D14 | The GraphX implementation in Scala. |
 | `src/stream_jobs_kafka.py` | D16 | Optional Kafka producer and streaming consumer. |

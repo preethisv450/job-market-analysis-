@@ -87,6 +87,10 @@ def steps(run: Path, quick: bool) -> list[dict]:
          "engine": "Spark ML + MongoDB",
          "cmd": ["spark-submit", "--jars", jars, "src/salary_model.py", "--doc", str(run / "d13.md"),
                  "--docs-results", str(run)]},
+        {"id": "d14", "day": "D14", "what": "Skill co-occurrence pairs with counts and lift",
+         "engine": "Spark on YARN",
+         "cmd": ["spark-submit", "src/skill_pairs_spark.py", "--doc", str(run / "d14.md"),
+                 "--sample", str(run / "skill_pairs_sample.csv"), "--docs-results", str(run)]},
     ]
 
 
@@ -115,6 +119,10 @@ def fingerprints() -> dict[str, dict]:
             lines = fh.read().splitlines()
         h, n = _hash_lines(lines[1:])
         out[f"out/results/{path.name}"] = {"hash": h, "rows": n}
+    pairs = OUT_DIR / "skill_pairs.csv"  # D14; the same rows as the HDFS Parquet, from 5 postings up
+    if pairs.exists():
+        h, n = _hash_lines(pairs.read_text(encoding="utf-8").splitlines()[1:])
+        out["out/skill_pairs.csv"] = {"hash": h, "rows": n}
     return out
 
 
