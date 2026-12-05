@@ -111,6 +111,40 @@ def band_bar(df: pd.DataFrame, band: str, median: str, low: str, high: str,
     return _style(fig, height=380, y_title="salary, lakhs a year")
 
 
+def range_dots(df: pd.DataFrame, label: str, median: str, low: str, high: str,
+               *, n: str | None = None, x_title: str = "") -> go.Figure:
+    """
+    One row per item: a dot at the median and a line from P25 to P75.
+
+    Sorted with the highest median at the top. Used for pay by city, where
+    the spread matters as much as the middle: two cities with the same median
+    can pay their top quarter very differently.
+    """
+    data = df.sort_values(median).reset_index(drop=True)
+    lines_x, lines_y = [], []
+    for row in data.itertuples():
+        lines_x += [getattr(row, low) / 1e5, getattr(row, high) / 1e5, None]
+        lines_y += [getattr(row, label), getattr(row, label), None]
+
+    extra = data[n] if n and n in data else pd.Series(0, index=data.index)
+    fig = go.Figure([
+        go.Scatter(x=lines_x, y=lines_y, mode="lines",
+                   line=dict(color="rgba(37,125,224,0.35)", width=4),
+                   hoverinfo="skip"),
+        go.Scatter(
+            x=data[median] / 1e5, y=data[label], mode="markers",
+            marker=dict(size=10, color=SERIES[0], line=dict(width=2, color="white")),
+            customdata=np.stack([data[low] / 1e5, data[high] / 1e5, extra], axis=-1),
+            hovertemplate=("<b>%{y}</b><br>median ₹%{x:.1f}L"
+                           "<br>middle half ₹%{customdata[0]:.1f}L – ₹%{customdata[1]:.1f}L"
+                           "<br>from %{customdata[2]:,} postings stating pay"
+                           "<extra></extra>")),
+    ])
+    fig = _style(fig, height=max(300, 24 * len(data) + 60), x_title=x_title)
+    fig.update_xaxes(range=[0, float(data[high].max()) / 1e5 * 1.05], rangemode="tozero")
+    return fig
+
+
 # ---------------------------------------------------------------------------
 # Scatters
 # ---------------------------------------------------------------------------
