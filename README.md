@@ -146,6 +146,32 @@ spark-submit --master yarn --deploy-mode client \
 `--py-files` is not optional on the cluster: without it the executors cannot
 import `parse_rules` and the job fails on its first task.
 
+## Dashboard
+
+Four views, all on the pipeline's results in MongoDB, with the committed
+copies in `data/docs/results/` as a fallback so it opens on any laptop.
+Full guide: [`data/docs/dashboard/user-guide.md`](data/docs/dashboard/user-guide.md).
+
+```bash
+python src/load_results.py --results data/docs/results   # once: results into MongoDB
+streamlit run src/dashboard/app.py                       # http://localhost:8501
+```
+
+| | |
+|---|---|
+| ![Skills](data/docs/dashboard/screenshots/1-skills.png) | ![Locations, Pune picked](data/docs/dashboard/screenshots/2-locations-pune.png) |
+| **Skills**: most demanded, demand against pay, best paid | **Locations**: postings and pay by city (Pune picked) |
+| ![Salary, 6-10 years picked](data/docs/dashboard/screenshots/3-salary-6-10.png) | ![Skill graph](data/docs/dashboard/screenshots/4-skill-graph.png) |
+| **Salary**: by experience and role, the model, Predict | **Skill graph**: interactive network, PageRank, clusters |
+
+Before a demo, three checks say the numbers on screen are the pipeline's:
+
+```bash
+python src/dashboard/check_mongo.py      # 17 of 17 collections present and well-formed
+python src/dashboard/audit.py            # 20 of 20: collections agree, screen agrees
+python src/dashboard/test_dashboard.py   # every chart checked against its collection
+```
+
 ## Repository layout
 
 | Path | Day | What it is |
@@ -183,7 +209,16 @@ import `parse_rules` and the job fails on its first task.
 | `src/scala/SkillGraphX.scala` | D14 | The GraphX implementation in Scala. |
 | `src/stream_jobs_kafka.py` | D16 | Optional Kafka producer and streaming consumer. |
 | `src/load_results.py` | — | Results into MongoDB for the dashboard. |
-| `src/dashboard/app.py` | — | Streamlit dashboard, MongoDB with CSV fallback. |
+| `src/dashboard/app.py` | D3 | Nishanth: dashboard entry point: sidebar, filters, headline, views. |
+| `src/dashboard/views/` | D3-D15 | Nishanth: Skills, Locations, Salary (with Predict), Skill graph. |
+| `src/dashboard/store.py` | D3, D5 | Nishanth: data access, MongoDB first, result files second. |
+| `src/dashboard/charts.py` | D4-D14 | Nishanth: every Plotly chart and the PyVis network. |
+| `src/dashboard/filters.py` | D8 | Nishanth: role, city and experience filters. |
+| `src/dashboard/predict.py` | D11-D13 | Nishanth: Predict Salary form checks and estimate. |
+| `src/dashboard/check_mongo.py` | D2 | Nishanth: the dashboard's collections, checked in MongoDB. |
+| `src/dashboard/test_dashboard.py` | D3-D15 | Nishanth: every view and chart checked against its data. |
+| `src/dashboard/audit.py` | D10 | Nishanth: collections agree with each other and with the screen. |
+| `src/dashboard/walkthrough.py` | D17 | Nishanth: the user-test tasks, done by script. |
 | `src/generate_report.py` | D18-D19 | Builds the report with real numbers. |
 | `package_submission.sh` | D20 | Checks every deliverable, then zips the submission. |
 

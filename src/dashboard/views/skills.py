@@ -116,9 +116,9 @@ def render(f: Filters = Filters()) -> None:
                      premium_pct=lambda d: d["premium_pct"].map(lambda v: f"+{v:.0f}%"
                                                                  if v >= 0 else f"{v:.0f}%"))
             st.dataframe(
-                table.rename(columns={"n": "postings stating pay",
+                table.rename(columns={"n": "stating pay",
                                       "avg_salary": "average pay",
-                                      "premium_pct": "vs all postings"}),
+                                      "premium_pct": "vs all"}),
                 hide_index=True,
             )
 

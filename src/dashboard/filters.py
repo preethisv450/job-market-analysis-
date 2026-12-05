@@ -57,11 +57,21 @@ def _options() -> tuple[list[str], list[str]]:
 def sidebar() -> Filters:
     """Draw the three filters in the sidebar and return what is chosen."""
     roles, cities = _options()
-    role = st.selectbox("Role", [ALL_ROLES] + roles, key="filter_role",
-                        help=f"The {TOP_ROLES} most posted job titles.")
-    city = st.selectbox("City", [ALL_CITIES] + cities, key="filter_city",
+
+    def start(param: str, choices: list[str]) -> int:
+        """?city=Pune etc. preselects a filter (demo links, D18 screenshots)."""
+        asked = st.query_params.get(param)
+        return choices.index(asked) if asked in choices else 0
+
+    role_opts, city_opts = [ALL_ROLES] + roles, [ALL_CITIES] + cities
+    exp_opts = [ALL_EXP] + BAND_ORDER
+    role = st.selectbox("Role", role_opts, index=start("role", role_opts),
+                        key="filter_role", help=f"The {TOP_ROLES} most posted job titles.")
+    city = st.selectbox("City", city_opts, index=start("city", city_opts),
+                        key="filter_city",
                         help=f"The {TOP_CITIES} cities with the most postings, largest first.")
-    exp = st.selectbox("Experience", [ALL_EXP] + BAND_ORDER, key="filter_exp")
+    exp = st.selectbox("Experience", exp_opts, index=start("exp", exp_opts),
+                       key="filter_exp")
     chosen = Filters(role=None if role == ALL_ROLES else role,
                      city=None if city == ALL_CITIES else city,
                      exp_band=None if exp == ALL_EXP else exp)
