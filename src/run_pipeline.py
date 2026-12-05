@@ -83,6 +83,10 @@ def steps(run: Path, quick: bool) -> list[dict]:
          "engine": "Spark ML on YARN",
          "cmd": ["spark-submit", "src/ml_pipeline.py", "--doc", str(run / "d12.md"),
                  "--manifest", str(run / "ml_feature_manifest.json")]},
+        {"id": "d13", "day": "D13", "what": "Choose and save the salary model, predictions into MongoDB",
+         "engine": "Spark ML + MongoDB",
+         "cmd": ["spark-submit", "--jars", jars, "src/salary_model.py", "--doc", str(run / "d13.md"),
+                 "--docs-results", str(run)]},
     ]
 
 
@@ -104,7 +108,9 @@ def fingerprints() -> dict[str, dict]:
             h, n = _hash_lines(p.stdout.splitlines())
             out[f"HDFS {WAREHOUSE}/{name}"] = {"hash": h, "rows": n}
     # Spark and Spark SQL results; the CSVs carry the same rows as the HDFS Parquet and MongoDB.
-    for path in sorted((OUT_DIR / "results").glob("*.csv")):
+    # feature_importance.csv (D13) is left out: tree importances vary in the third decimal
+    # between runs (see data/docs/d13-salary-model.md), which is not a pipeline difference.
+    for path in sorted(p for p in (OUT_DIR / "results").glob("*.csv") if p.name != "feature_importance.csv"):
         with path.open(encoding="utf-8") as fh:
             lines = fh.read().splitlines()
         h, n = _hash_lines(lines[1:])

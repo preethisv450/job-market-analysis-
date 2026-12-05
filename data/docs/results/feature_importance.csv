@@ -1,0 +1,448 @@
+feature,importance,model
+exp_mid,0.444061,rf
+exp_band: 10+ (Lead/Principal),0.124393,rf
+exp_band: 6-10 (Senior),0.07671,rf
+exp_band: 3-6 (Mid),0.033473,rf
+skill_count,0.031941,rf
+exp_band: 1-3 (Junior),0.030025,rf
+exp_band: 0-1 (Fresher),0.016162,rf
+skill: Python,0.013009,rf
+company_rating,0.012636,rf
+log_company_reviews,0.012232,rf
+title_level: entry,0.011217,rf
+city: Other,0.010617,rf
+skill: Customer Service,0.009307,rf
+title_level: other,0.008444,rf
+city: Hyderabad,0.007719,rf
+title: Other,0.007274,rf
+skill: Java,0.007217,rf
+title_level: leadership,0.006818,rf
+title_level: manager,0.006294,rf
+title_level: lead,0.006034,rf
+city: Bengaluru,0.005713,rf
+has_company_profile,0.003744,rf
+exp_missing,0.00346,rf
+skill: Operations Management,0.003152,rf
+exp_band: Unknown,0.003116,rf
+skill: SQL,0.002861,rf
+skill: Sales,0.002442,rf
+city: Remote,0.002341,rf
+skill: AWS,0.00233,rf
+city: Bareilly,0.002108,rf
+skill: Tally,0.002044,rf
+skill: SAP,0.001947,rf
+title_level: senior,0.001797,rf
+skill: Taxation,0.001714,rf
+city: Mathura,0.001612,rf
+city: Varanasi,0.001606,rf
+skill: Financial Analysis,0.001499,rf
+skill: Accounting,0.001488,rf
+skill: Communication,0.001426,rf
+city: Gurgaon,0.001287,rf
+skill: Auditing,0.001232,rf
+skill: Banking,0.001222,rf
+skill: Nursing,0.001218,rf
+skill: React,0.001194,rf
+skill: Civil Engineering,0.001183,rf
+title: Hr Fresher,0.00118,rf
+skill: Leadership,0.001079,rf
+skill: Supply Chain,0.001073,rf
+skill: Generative AI,0.00107,rf
+city: Pune,0.001036,rf
+city: Chennai,0.001018,rf
+skill: Mechanical Engineering,0.001001,rf
+skill: Machine Learning,0.000994,rf
+skill: Recruitment,0.000989,rf
+title: Chartered Accountant,0.000989,rf
+city: Jalandhar,0.000986,rf
+city: Nagpur,0.000942,rf
+skill: AutoCAD,0.000935,rf
+skill: Spark,0.000872,rf
+city: Panipat,0.000867,rf
+skill: Azure,0.00082,rf
+skill: Go,0.000816,rf
+city: Madurai,0.000806,rf
+city: Faridabad,0.000801,rf
+city: Rohtak,0.000796,rf
+skill: Kafka,0.000774,rf
+skill: Teamwork,0.000769,rf
+city: Raipur,0.000755,rf
+city: Ranchi,0.000747,rf
+skill: Oracle,0.000747,rf
+skill: JavaScript,0.000746,rf
+skill: Business Development,0.00074,rf
+title: Business Analyst,0.00074,rf
+city: Indore,0.00074,rf
+city: Noida,0.000723,rf
+skill: Quality Control,0.000722,rf
+skill: Marketing,0.000719,rf
+skill: Electrical Engineering,0.000712,rf
+skill: Microservices,0.000704,rf
+skill: GCP,0.000692,rf
+city: Aurangabad,0.000682,rf
+skill: SEO,0.000655,rf
+skill: Linux,0.000628,rf
+skill: C++,0.000625,rf
+city: Mumbai,0.00062,rf
+skill: Data Analysis,0.000606,rf
+skill: Project Management,0.00058,rf
+skill: Spring Boot,0.000577,rf
+city: Ballari,0.000576,rf
+city: Ernakulam,0.000566,rf
+city: Kolkata,0.000561,rf
+city: Amritsar,0.00055,rf
+title: Customer Relationship Manager,0.000538,rf
+city: Nashik,0.000536,rf
+title: Sales Manager,0.000535,rf
+skill: Excel,0.000528,rf
+city: Kannur,0.000507,rf
+skill: NLP,0.000505,rf
+city: Vadodara,0.000487,rf
+skill: Data Entry,0.000482,rf
+skill: Angular,0.000478,rf
+city: Kanpur,0.000443,rf
+city: Ahmedabad,0.000439,rf
+skill: Teaching,0.000432,rf
+skill: CRM,0.000429,rf
+city: Thane,0.000428,rf
+skill: R,0.000425,rf
+city: Rajahmundry,0.000415,rf
+skill: .NET,0.000413,rf
+skill: Node.js,0.000397,rf
+skill: Scala,0.000378,rf
+skill: Kubernetes,0.000367,rf
+title: Assistant Sales Manager,0.000363,rf
+skill: Databricks,0.00036,rf
+title: Accountant,0.000352,rf
+title: Finance Manager,0.000351,rf
+city: Kolhapur,0.000346,rf
+skill: Safety Management,0.00034,rf
+skill: Data Visualisation,0.000314,rf
+title: Service Engineer,0.000314,rf
+title: Office Boy,0.00031,rf
+skill: Problem Solving,0.000306,rf
+city: Pimpri-chinchwad,0.000303,rf
+skill: C,0.000299,rf
+skill: System Design,0.000295,rf
+title: Production Manager,0.000293,rf
+city: Lucknow,0.000293,rf
+title: Gcp Data Engineer,0.000289,rf
+city: Udaipur,0.000283,rf
+city: Sonipat,0.00028,rf
+skill: REST API,0.000274,rf
+city: Jaipur,0.00027,rf
+title: Civil Engineer,0.000266,rf
+city: Kota,0.000263,rf
+skill: CSS,0.000263,rf
+skill: HR Operations,0.000259,rf
+skill: C#,0.000256,rf
+city: Navi Mumbai,0.000252,rf
+title: Solution Architect,0.000249,rf
+city: Guwahati,0.000247,rf
+title: Us It Lead Recruiter,0.000245,rf
+skill: HTML,0.000237,rf
+title: Tele Caller,0.000234,rf
+city: Coimbatore,0.000234,rf
+title: Business Development Manager,0.000232,rf
+city: Delhi NCR,0.000223,rf
+skill: Agile,0.000223,rf
+city: Jamshedpur,0.000221,rf
+skill: Vue.js,0.000221,rf
+skill: TypeScript,0.000214,rf
+skill: Power BI,0.000213,rf
+skill: Docker,0.000213,rf
+title: Product Manager,0.00021,rf
+city: Thiruvananthapuram,0.000209,rf
+title: Python Developer,0.000208,rf
+skill: TensorFlow,0.000203,rf
+title: Java Full Stack Developer,0.000201,rf
+title: Sap Fico Consultant,0.0002,rf
+city: Kochi,0.000199,rf
+city: Chandigarh,0.000193,rf
+city: Ghaziabad,0.000189,rf
+skill: Git,0.000189,rf
+skill: Terraform,0.000186,rf
+title: Android Developer,0.000182,rf
+skill: Deep Learning,0.000182,rf
+skill: ETL,0.000182,rf
+city: Vijayawada,0.000179,rf
+skill: Tableau,0.000173,rf
+skill: Social Media,0.000172,rf
+city: Hosur,0.000169,rf
+skill: Android,0.000165,rf
+title: Marketing Manager,0.00016,rf
+skill: Automation Testing,0.000154,rf
+skill: UI/UX Design,0.000152,rf
+title: Receptionist,0.000152,rf
+skill: CI/CD,0.000151,rf
+skill: Salesforce,0.00015,rf
+title: Area Sales Manager,0.00015,rf
+title: Operations Executive,0.00014,rf
+skill: MongoDB,0.000138,rf
+skill: Medical Coding,0.000136,rf
+skill: Kotlin,0.000133,rf
+city: Mohali,0.000132,rf
+city: Greater Noida,0.000132,rf
+skill: JUnit,0.00013,rf
+skill: Pharmacy,0.000124,rf
+title: Data Scientist,0.000124,rf
+skill: JIRA,0.000123,rf
+city: Prayagraj,0.000122,rf
+city: Dahej,0.000116,rf
+city: Ankleshwar,0.000115,rf
+skill: Ruby,0.000115,rf
+city: Visakhapatnam,0.000115,rf
+skill: Selenium,0.000109,rf
+title: Business Development Executive,0.000108,rf
+skill: Content Writing,0.000105,rf
+city: Jodhpur,0.000104,rf
+skill: MySQL,0.000104,rf
+city: Ludhiana,0.000102,rf
+title: Graphic Designer,0.0001,rf
+city: Vapi,9.9e-05,rf
+skill: Django,9.6e-05,rf
+title: Network Engineer,9.5e-05,rf
+title: Senior Accountant,9.3e-05,rf
+title: Purchase Manager,9.2e-05,rf
+title: Front Office Receptionist,9.1e-05,rf
+skill: API Testing,8.9e-05,rf
+title: Interior Designer,8.8e-05,rf
+skill: Express.js,8.7e-05,rf
+title: Devops Engineer,8.6e-05,rf
+skill: React Native,8.3e-05,rf
+skill: Graphic Design,8.2e-05,rf
+title: Branch Manager,8.2e-05,rf
+city: Mysuru,8.2e-05,rf
+skill: Airflow,8.1e-05,rf
+city: Bhubaneswar,8.1e-05,rf
+skill: Snowflake,7.9e-05,rf
+city: Bharuch,7.9e-05,rf
+title: Front End Developer,7.9e-05,rf
+city: Bhopal,7.6e-05,rf
+title: Java Developer,7.4e-05,rf
+title: Dot Net Developer,7.4e-05,rf
+skill: PostgreSQL,7.3e-05,rf
+skill: Shell Scripting,7.2e-05,rf
+skill: PyTorch,7e-05,rf
+skill: Payroll,6.9e-05,rf
+city: Manesar,6.9e-05,rf
+title: Human Resource Intern,6.9e-05,rf
+title: Store Incharge,6.5e-05,rf
+skill: PL/SQL,6.5e-05,rf
+city: Valsad,6.4e-05,rf
+skill: Statistics,6.1e-05,rf
+skill: Hadoop,6e-05,rf
+skill: BigQuery,6e-05,rf
+skill: GraphQL,6e-05,rf
+title: Regional Sales Manager,5.9e-05,rf
+city: Patna,5.9e-05,rf
+title: Academic Counsellor,5.7e-05,rf
+title: Staff Nurse,5.6e-05,rf
+title: Sales Representative,5.6e-05,rf
+city: Dubai,5.6e-05,rf
+title: Relationship Manager,5.5e-05,rf
+title: Data Engineer,5.3e-05,rf
+city: Jamnagar,5.2e-05,rf
+skill: Jenkins,5.1e-05,rf
+title: Real Estate Sales Manager,5e-05,rf
+title: React Js Developer,4.9e-05,rf
+title: Project Manager,4.8e-05,rf
+skill: Data Modelling,4.7e-05,rf
+city: Goregaon,4.7e-05,rf
+title: Snowflake Developer,4.6e-05,rf
+city: Gandhinagar,4.5e-05,rf
+title: Account Executive,4.5e-05,rf
+title: Human Resource Manager,4.5e-05,rf
+skill: SQL Server,4.2e-05,rf
+title: Fullstack Developer,4.1e-05,rf
+city: Surat,4.1e-05,rf
+title: International Sales Executive,4e-05,rf
+title: Sap Certified Consultant,4e-05,rf
+title: Hr Recruiter,3.9e-05,rf
+title: Customer Care Executive,3.9e-05,rf
+title: Senior Software Engineer,3.9e-05,rf
+title: Qa Engineer,3.8e-05,rf
+city: Mangaluru,3.7e-05,rf
+title: Sales Team Lead,3.7e-05,rf
+city: Bangalore Rural,3.7e-05,rf
+skill: Data Warehousing,3.7e-05,rf
+title: Servicenow Developer,3.7e-05,rf
+title: Team Lead,3.6e-05,rf
+title: Key Accounts Manager,3.6e-05,rf
+title: Mechanical Engineer,3.5e-05,rf
+title: Sales Executive,3.5e-05,rf
+title: Human Resource Administrator,3.4e-05,rf
+skill: FastAPI,3.3e-05,rf
+title: Tele Sales Executive,3e-05,rf
+title: Power Bi Developer,2.9e-05,rf
+city: Sriperumbudur,2.9e-05,rf
+title: Store Manager,2.9e-05,rf
+skill: Manual Testing,2.8e-05,rf
+title: Executive Assistant To Director,2.7e-05,rf
+city: Rajkot,2.7e-05,rf
+title: Back Office Executive,2.7e-05,rf
+skill: Flutter,2.6e-05,rf
+city: Tiruppur,2.5e-05,rf
+title: It Recruiter,2.5e-05,rf
+title: Data Analyst,2.4e-05,rf
+title: Site Reliability Engineer,2.3e-05,rf
+skill: Swift,2.3e-05,rf
+skill: PHP,2.3e-05,rf
+title: Digital Marketing Executive,2.2e-05,rf
+title: Sas Administrator,2.1e-05,rf
+title: Java Back End Developer,2.1e-05,rf
+skill: Pandas,2.1e-05,rf
+city: Agra,2.1e-05,rf
+skill: Cassandra,2e-05,rf
+skill: Redis,2e-05,rf
+city: Siliguri,1.9e-05,rf
+title: Management Trainee,1.9e-05,rf
+title: Customer Support Executive,1.9e-05,rf
+skill: Next.js,1.8e-05,rf
+title: Mis Executive,1.8e-05,rf
+title: Software Developer,1.8e-05,rf
+title: Account Manager,1.8e-05,rf
+title: Electrical Engineer,1.7e-05,rf
+title: Executive Assistant,1.6e-05,rf
+skill: Flask,1.5e-05,rf
+title: Store Keeper,1.5e-05,rf
+skill: iOS,1.5e-05,rf
+city: Tiruchirapalli,1.4e-05,rf
+skill: Mainframe,1.4e-05,rf
+title: Customer Service Executive,1.4e-05,rf
+title: Human Resource Recruiter,1.4e-05,rf
+city: Bhiwadi,1.4e-05,rf
+title: Talent Acquisition Specialist,1.3e-05,rf
+title: Telecalling Executive,1.3e-05,rf
+title: Social Media Manager,1.3e-05,rf
+title: It Executive,1.2e-05,rf
+title: Assistant Manager,1.2e-05,rf
+skill: Elasticsearch,1.2e-05,rf
+city: Panchkula,1.2e-05,rf
+skill: Computer Vision,1.2e-05,rf
+title: Business Development Associate,1.2e-05,rf
+title: Tender Executive,1.1e-05,rf
+title: Maintenance Engineer,1.1e-05,rf
+city: Thrissur,1.1e-05,rf
+title: Administrator Cum Receptionist,1e-05,rf
+title: Store Executive,1e-05,rf
+title: Inside Sales Executive,1e-05,rf
+title: Video Editor,1e-05,rf
+title: Front Office Executive,9e-06,rf
+title: International Voice Process Executive,9e-06,rf
+city: Tirupati,9e-06,rf
+city: Bhiwandi,9e-06,rf
+title: Executive Assistant To Managing Director,9e-06,rf
+title: Marketing Executive,9e-06,rf
+title: Relationship Officer,9e-06,rf
+title: Territory Sales Manager,8e-06,rf
+title: Data Entry Operator,8e-06,rf
+title: Senior Java Developer,8e-06,rf
+title: Senior Sales Executive,8e-06,rf
+title: Agency Manager Sales Manager Relationship Manager,8e-06,rf
+title: Sales Officer,8e-06,rf
+title: Junior Accountant,8e-06,rf
+title: Sales Officer Sales Manager Filed Sales Executive Marketing,8e-06,rf
+skill: scikit-learn,7e-06,rf
+city: Karimnagar,7e-06,rf
+title: Senior Sales Manager,7e-06,rf
+title: Process Associate,7e-06,rf
+title: Site Engineer,7e-06,rf
+title: Social Media Executive,7e-06,rf
+title: Senior Accountant Export Documentation,7e-06,rf
+title: Chat Support Executive,7e-06,rf
+title: Fullstack Data Engineer,7e-06,rf
+city: Salem,6e-06,rf
+title: Area Manager,6e-06,rf
+city: Sanand,6e-06,rf
+title: Office Assistant,6e-06,rf
+title: Recruiter,6e-06,rf
+title: Python Software Developer,6e-06,rf
+title: Production Engineer,6e-06,rf
+title: Hr Executive,6e-06,rf
+title: Admission Counsellor,6e-06,rf
+skill: Hive,6e-06,rf
+title: Desktop Support Engineer,6e-06,rf
+title: Azure Devops Engineer,6e-06,rf
+city: Jammu,6e-06,rf
+title: Technical Support Engineer,6e-06,rf
+title: Senior Data Engineer,5e-06,rf
+city: Panvel,5e-06,rf
+title: Wordpress Developer,5e-06,rf
+title: Mechanical Design Engineer,5e-06,rf
+title: Architect,5e-06,rf
+title: Civil Site Engineer,5e-06,rf
+title: Customer Support Representative,5e-06,rf
+title: Finance Executive,5e-06,rf
+title: Cluster Manager,5e-06,rf
+title: Hr Executive And Recruiter,5e-06,rf
+title: Voice Process Executive,4e-06,rf
+city: Kadapa,4e-06,rf
+title: Channel Sales Manager,4e-06,rf
+title: Big Data Engineer,4e-06,rf
+title: Quality Analyst,4e-06,rf
+title: Center Manager,4e-06,rf
+title: Field Sales Executive,4e-06,rf
+title: .net Software Developer,4e-06,rf
+title: Hr Manager,4e-06,rf
+title: Sales Coordinator,4e-06,rf
+title: Gcp Devops Engineer,3e-06,rf
+title: Sales Engineer,3e-06,rf
+city: Kozhikode,3e-06,rf
+title: Administration Executive,3e-06,rf
+title: Company Secretary,3e-06,rf
+title: Accounts Executive,3e-06,rf
+title: E Commerce Manager,3e-06,rf
+title: Mep Site Engineer,3e-06,rf
+title: Account Assistant,3e-06,rf
+title: Collections Manager,3e-06,rf
+title: Billing Engineer,2e-06,rf
+city: Vasai,2e-06,rf
+title: Education Counsellor,2e-06,rf
+title: Customer Relationship Executive,2e-06,rf
+title: Hiring For International Voice Process,2e-06,rf
+title: Human Resource Executive,2e-06,rf
+title: Agency Manager,2e-06,rf
+title: Customer Support Associate,2e-06,rf
+title: Sales And Marketing Executive,2e-06,rf
+title: Seo Executive,2e-06,rf
+title: Chat Support Executive Non Voice Bpo,2e-06,rf
+skill: Looker,2e-06,rf
+title: Accounts Officer,2e-06,rf
+skill: NumPy,1e-06,rf
+title: Operations Manager,1e-06,rf
+city: Hubli,1e-06,rf
+title: Electrical Design Engineer,1e-06,rf
+title: Quality Engineer,1e-06,rf
+title: Sales Associate,1e-06,rf
+title: Data Solution Architect,1e-06,rf
+title: Presales Executive,1e-06,rf
+title: Client Acquisition Executive,1e-06,rf
+title: Cad Design Engineer,1e-06,rf
+title: Senior Accounts Executive,1e-06,rf
+title: Dot Net Fullstack Developer,1e-06,rf
+title: Medical Sales Representative,1e-06,rf
+title: Purchase Executive,1e-06,rf
+title: Medical Representative,1e-06,rf
+title: Real Estate Sales Executive,1e-06,rf
+title: Content Writer,1e-06,rf
+city: Anantapur,1e-06,rf
+title: E Commerce Account Executive,1e-06,rf
+title: Digital Marketing Manager,1e-06,rf
+title: Talent Acquisition Executive,1e-06,rf
+title: Bench Sales Recruiter,1e-06,rf
+title: Customer Service Representative,1e-06,rf
+title: Business Executive Commercial Vehicle Used New,0.0,rf
+title: Backend Executive,0.0,rf
+title: Billing Executive,0.0,rf
+title: Education Counsellor Tele Sales,0.0,rf
+title: Safety Officer,0.0,rf
+title: Hr Executive And Generalist,0.0,rf
+title: Project Coordinator,0.0,rf
+title: Bpo Sales Executive,0.0,rf
+title: Electrical Cad Designer,0.0,rf
+title: E Commerce Executive,0.0,rf
+title: Field Sales Executive Paint Building Material,0.0,rf
+city: Halol,0.0,rf
+title: Production Supervisor,0.0,rf
+title: Bancassurance Manager,0.0,rf
