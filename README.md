@@ -209,6 +209,9 @@ python src/dashboard/test_dashboard.py   # every chart checked against its colle
 | `src/skill_graph_export.py` | D15 | Pragna: the skill graph with PageRank and clusters into MongoDB. |
 | `src/scala/SkillGraphX.scala` | D14 | The GraphX implementation in Scala. |
 | `src/stream_jobs_kafka.py` | D16 | Optional Kafka producer and streaming consumer. |
+| `src/stream_postings.py` | D16 | Pragna: Kafka producer and Spark Structured Streaming consumer into HDFS and MongoDB. |
+| `src/spark_profile.py` | D17 | Pragna: reads Spark event logs, the numbers behind the Spark UI. |
+| `src/perf_tuning.py` | D17 | Pragna: partitioning and caching, before and after timings. |
 | `src/load_results.py` | — | Results into MongoDB for the dashboard. |
 | `src/dashboard/app.py` | D3 | Nishanth: dashboard entry point: sidebar, filters, headline, views. |
 | `src/dashboard/views/` | D3-D15 | Nishanth: Skills, Locations, Salary (with Predict), Skill graph. |

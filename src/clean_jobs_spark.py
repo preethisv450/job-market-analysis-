@@ -159,12 +159,22 @@ def ship_helpers(spark: SparkSession) -> None:
                 print(f"note: addPyFile({_module}) skipped - {exc}")
 
 
-def clean(raw: DataFrame) -> tuple[DataFrame, dict]:
+def clean(raw: DataFrame, cache_steps: bool = False,
+          parse_partitions: int | None = None) -> tuple[DataFrame, dict]:
     """
     D4: raw postings -> one clean row per vacancy. Returns the cleaned
     DataFrame (not yet written anywhere) and the row counts after each step.
 
     Cache `raw` before calling: the step counts each re-read it.
+
+    D17 tuning, both off by default (the D16 stream cleans small batches and needs neither):
+      cache_steps       cache each de-duplication step's result as its count computes it,
+                        so the next step and the write start from it instead of redoing
+                        every earlier shuffle from the raw rows
+      parse_partitions  spread the de-duplicated rows evenly over this many partitions
+                        before the Python parsing UDFs, the job's most expensive stage;
+                        left alone, Spark's adaptive execution packs them into 5 uneven
+                        tasks on the cluster's 4 cores
     """
     cols = resolve_columns(raw.columns)
     missing = [k for k in (C.TITLE, C.SKILLS_RAW) if k not in cols]
@@ -175,6 +185,18 @@ def clean(raw: DataFrame) -> tuple[DataFrame, dict]:
         )
 
     stats = {"rows_in": raw.count()}
+    held: list[DataFrame] = []
+
+    def counted(df: DataFrame, name: str) -> DataFrame:
+        """Count a step's rows; with cache_steps, keep the result for the next step."""
+        if cache_steps:
+            df = df.cache()
+        stats[name] = df.count()
+        if cache_steps:
+            for old in held:  # the new step is in memory now; the one before it is not needed
+                old.unpersist()
+            held[:] = [df]
+        return df
 
     def col_or_null(key):
         return F.col(f"`{cols[key]}`") if key in cols else F.lit(None).cast("string")
@@ -195,8 +217,7 @@ def clean(raw: DataFrame) -> tuple[DataFrame, dict]:
     )
 
     # ---- Step 1: drop rows with no title, they carry no analytic value ----
-    df = df.filter(F.col("job_title").isNotNull())
-    stats["after_title"] = df.count()
+    df = counted(df.filter(F.col("job_title").isNotNull()), "after_title")
 
     # ---- Step 2: de-duplicate ----
     # Byte-identical rows first, then genuine re-posts of the same vacancy.
@@ -204,8 +225,7 @@ def clean(raw: DataFrame) -> tuple[DataFrame, dict]:
     # and "Senior Software Engineer" at the same company, city and pay are one
     # job (80 rows in this dataset that an exact-text match misses). The row
     # with the smallest source ID is kept, so every run keeps the same one.
-    df = df.dropDuplicates()
-    stats["after_exact"] = df.count()
+    df = counted(df.dropDuplicates(), "after_exact")
     keys = [match_key(F.col(c)).alias(f"_k_{c}") for c in REPOST_KEY]
     first = Window.partitionBy(*[f"_k_{c}" for c in REPOST_KEY]).orderBy(
         F.col("job_id_src").asc_nulls_last(), *[F.col(c).asc_nulls_last() for c in REPOST_KEY])
@@ -213,7 +233,7 @@ def clean(raw: DataFrame) -> tuple[DataFrame, dict]:
             .withColumn("_rn", F.row_number().over(first))
             .filter("_rn = 1")
             .drop("_rn", *[f"_k_{c}" for c in REPOST_KEY]))
-    stats["after_repost"] = df.count()
+    df = counted(df, "after_repost")
 
     # ---- Step 3: stable key, unique per row ----
     df = df.withColumn(
@@ -228,9 +248,10 @@ def clean(raw: DataFrame) -> tuple[DataFrame, dict]:
     # A few source IDs label two slightly different rows (an edited re-post).
     # MongoDB and every join downstream need one row per ID: keep the first.
     by_id = Window.partitionBy("job_id").orderBy(*[F.col(c).asc_nulls_last() for c in REPOST_KEY])
-    df = (df.withColumn("_rn", F.row_number().over(by_id))
-            .filter("_rn = 1").drop("_rn"))
-    stats["after_id"] = df.count()
+    df = counted(df.withColumn("_rn", F.row_number().over(by_id)).filter("_rn = 1").drop("_rn"),
+                 "after_id")
+    if parse_partitions:
+        df = df.repartition(parse_partitions)
 
     # ---- Step 4: apply the D4 parsing rules ----
     df = (
@@ -290,6 +311,12 @@ def main() -> None:
     ap.add_argument("--output", required=True, help="Parquet output dir")
     ap.add_argument("--local", action="store_true", help="run with a local master")
     ap.add_argument("--partitions", type=int, default=8, help="output file count")
+    # D17: the tuned set-up is the default; these switches give back the D5 one for comparison.
+    ap.add_argument("--repartition-at", choices=["parse", "write"], default="parse",
+                    help="spread the rows over --partitions before the parsing UDFs (tuned, D17) "
+                         "or only before the write (as in D5)")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="do not cache the cleaning steps (as in D5)")
     args = ap.parse_args()
 
     builder = SparkSession.builder.appName("JobMarket-Clean-D5")
@@ -301,13 +328,15 @@ def main() -> None:
 
     print(f"Reading {args.input}")
     raw = read_raw(spark, args.input).cache()
-    final, s = clean(raw)
+    at_parse = args.repartition_at == "parse"
+    final, s = clean(raw, cache_steps=not args.no_cache,
+                     parse_partitions=args.partitions if at_parse else None)
     print(f"Rows in: {s['rows_in']:,}")
 
     print(f"Writing Parquet to {args.output}")
-    (final.repartition(args.partitions)
-          .write.mode("overwrite")
-          .parquet(args.output))
+    # Already spread over --partitions before the UDFs: each task parses its rows and writes
+    # one file, with no second shuffle. Otherwise (D5) the shuffle comes after the UDFs.
+    (final if at_parse else final.repartition(args.partitions)).write.mode("overwrite").parquet(args.output)
 
     # ---- Step 7: the numbers that go in the D5 hand-off note ----
     written = spark.read.parquet(args.output)

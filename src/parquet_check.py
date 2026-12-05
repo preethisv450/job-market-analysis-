@@ -132,7 +132,7 @@ def main() -> int:
 
     # 2. Same rows as clean() --------------------------------------------------
     raw = read_raw(spark, raw_path).cache()
-    expected, _stats = clean(raw)
+    expected, _stats = clean(raw, cache_steps=True)  # D17: each step's count reuses the one before
     expected = expected.select("job_id").cache()
     n_exp = expected.count()
     only_pq = pq.select("job_id").subtract(expected).count()

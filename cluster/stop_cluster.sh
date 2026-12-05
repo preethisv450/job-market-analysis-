@@ -14,6 +14,8 @@ if [[ -n "$kpid" ]]; then
   kill -0 "$kpid" 2>/dev/null && echo "  kafka still stopping" || echo "  stopped kafka"
 fi
 
+jps | grep -qw HistoryServer && SPARK_PID_DIR="$HADOOP_PID_DIR" "$SPARK_HOME/sbin/stop-history-server.sh" >/dev/null \
+  && echo "  stopped spark history server"
 mapred --daemon stop historyserver   2>/dev/null && echo "  stopped historyserver"
 yarn   --daemon stop nodemanager     2>/dev/null && echo "  stopped nodemanager"
 yarn   --daemon stop resourcemanager 2>/dev/null && echo "  stopped resourcemanager"
