@@ -6,7 +6,7 @@
 #     bash run_pipeline.sh --from d6  # resume at a step
 #     bash run_pipeline.sh --list     # list the steps
 #
-# Details and the last full run: data/docs/d10-pipeline.md
+# Each run's report: out/pipeline/run_<time>/pipeline.md. The D10 run: data/docs/d10-pipeline.md
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

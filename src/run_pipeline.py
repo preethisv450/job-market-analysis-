@@ -16,7 +16,8 @@ Every run gets a folder, out/pipeline/run_<timestamp>/, with one log per step, e
 step's report (the committed data/docs/dN-*.md stay as the day's evidence),
 summary.json, and a fingerprint of every result. The fingerprints are compared
 with the previous complete run: a repeatable pipeline gives identical results.
-Writes data/docs/d10-pipeline.md.
+The run's own report goes in its folder (pipeline.md); `--doc data/docs/d10-pipeline.md`
+updates the committed D10 evidence. A run never changes a tracked file by itself (D19).
 """
 
 from __future__ import annotations
@@ -164,7 +165,9 @@ def main() -> int:
     ap.add_argument("--from", dest="start", help="start at this step id (see --list)")
     ap.add_argument("--list", action="store_true", help="list the steps and exit")
     ap.add_argument("--stream", action="store_true", help="also run the optional D16 Kafka stream step")
-    ap.add_argument("--doc", default=str(DOCS_DIR / "d10-pipeline.md"))
+    ap.add_argument("--doc", default=None,
+                    help="where to write the run report (default: the run folder's pipeline.md; "
+                         "data/docs/d10-pipeline.md to update the committed D10 report)")
     args = ap.parse_args()
 
     started = datetime.now()
@@ -228,8 +231,7 @@ def main() -> int:
         compare = {"run": prev.name, "same": sorted(k for k in fps if old.get(k) == fps[k]),
                    "differ": sorted(k for k in fps if k in old and old[k] != fps[k]),
                    "new": sorted(k for k in fps if k not in old)}
-    if complete or args.doc != str(DOCS_DIR / "d10-pipeline.md"):
-        Path(args.doc).write_text(build_doc(summary, compare))
+    Path(args.doc or run / "pipeline.md").write_text(build_doc(summary, compare))
     print(f"\nPipeline {status.upper()} in {total / 60:.1f} min"
           + (f"; results vs {compare['run']}: {len(compare['same'])} identical, {len(compare['differ'])} differ"
              if compare else ""))
