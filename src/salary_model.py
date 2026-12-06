@@ -250,7 +250,11 @@ def main() -> int:
     importance = []
     if tree:
         imp = fitted[tree].featureImportances.toArray()
-        importance = sorted(((names[i], float(v)) for i, v in enumerate(imp) if v > 0), key=lambda t: -t[1])
+        # Every feature, zeros included (D20): which rare features get a sliver of importance
+        # changes from fit to fit (446, 447, 450 ...), so keeping only the non-zero ones made the
+        # collection's size wobble and broke the dashboard's count check after every re-run.
+        # The vector's size (469) is fixed by the D12 pipeline; ties are ordered by name.
+        importance = sorted(((names[i], float(v)) for i, v in enumerate(imp)), key=lambda t: (-t[1], t[0]))
 
     # ---- 5. Batch predictions for every cleaned posting ----
     trained_at = datetime.now(timezone.utc).replace(microsecond=0)
