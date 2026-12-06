@@ -17,6 +17,7 @@ Exit code 0 when every check passes.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import base64
 import json
 import os
@@ -183,6 +184,46 @@ def _spec(at, key: str) -> dict:
     raise KeyError(key)
 
 
+@contextmanager
+def _data(store, hide: tuple[str, ...] = ()):
+    """
+    Run one check on chosen data only (added in D20). The "not loaded yet" checks and the
+    stand-in checks were written before skill_city_exp_counts and the predictions sample
+    were delivered (Pragna, D18) and while MongoDB had no predictions; with both now real,
+    those checks read the real data instead. This turns MongoDB off for the one check and
+    serves the result files minus `hide` (and, for salary_predictions, minus the sample).
+    """
+    import shutil
+    import tempfile
+    import predict
+    import streamlit as st
+    saved = (list(store.RESULT_DIRS), predict.SAMPLE_CSV, os.environ.get("JOBS_NO_MONGO"))
+    with tempfile.TemporaryDirectory() as tmp:
+        files = Path(tmp)
+        for folder in reversed(saved[0]):      # earlier folders win, as in store._from_files
+            if folder.exists():
+                for f in folder.iterdir():
+                    if f.is_file() and f.name not in {n for h in hide for n in (f"{h}.csv", f"res_{h}.csv")}:
+                        shutil.copy2(f, files / f.name)
+        store.RESULT_DIRS[:] = [files]
+        if "salary_predictions" in hide:
+            predict.SAMPLE_CSV = files / "no_sample.csv"
+        os.environ["JOBS_NO_MONGO"] = "1"
+        st.cache_data.clear()
+        st.cache_resource.clear()
+        try:
+            yield
+        finally:
+            store.RESULT_DIRS[:] = saved[0]
+            predict.SAMPLE_CSV = saved[1]
+            if saved[2] is None:
+                os.environ.pop("JOBS_NO_MONGO", None)
+            else:
+                os.environ["JOBS_NO_MONGO"] = saved[2]
+            st.cache_data.clear()
+            st.cache_resource.clear()
+
+
 def _fixture_scec(top_skills, folder: Path) -> Path:
     """
     A stand-in skill_city_exp_counts whose totals equal top_skills exactly:
@@ -259,33 +300,35 @@ def filter_checks(store) -> list[tuple[str, list[str]]]:
     out.append((f"Salary, role={role}", problems))
 
     # 4. Skills with a city, before skill_city_exp_counts exists: says so, shows all.
-    at = _open("Skills", city="Pune")
-    problems = [e.message for e in at.exception]
-    if not any("skill_city_exp_counts" in i.value for i in at.info):
-        problems.append("no note that the Skills filter needs skill_city_exp_counts")
-    shown = list(reversed(_spec(at, "skills_bar")["data"][0]["y"]))
-    if shown != list(store.load("top_skills").nlargest(15, "posting_count")["skill"]):
-        problems.append("Skills bar changed without the data to filter it")
+    with _data(store, hide=("skill_city_exp_counts",)):
+        at = _open("Skills", city="Pune")
+        problems = [e.message for e in at.exception]
+        if not any("skill_city_exp_counts" in i.value for i in at.info):
+            problems.append("no note that the Skills filter needs skill_city_exp_counts")
+        shown = list(reversed(_spec(at, "skills_bar")["data"][0]["y"]))
+        if shown != list(store.load("top_skills").nlargest(15, "posting_count")["skill"]):
+            problems.append("Skills bar changed without the data to filter it")
     out.append(("Skills, city=Pune (collection not loaded)", problems))
 
     # 5. Same, with a stand-in skill_city_exp_counts: the bar follows the filter.
-    with tempfile.TemporaryDirectory() as tmp:
-        path = _fixture_scec(store.load("top_skills"), Path(tmp))
-        store.RESULT_DIRS.insert(0, Path(tmp))
-        store.load.clear()
-        try:
-            at = _open("Skills", city="Pune", exp="3-6 (Mid)")
-            problems = [e.message for e in at.exception]
-            rows = pd.read_csv(path)
-            want = (rows[(rows["city"] == "Pune") & (rows["exp_band"] == "3-6 (Mid)")]
-                    .groupby("skill")["posting_count"].sum().nlargest(15))
-            bar = _spec(at, "skills_bar")["data"][0]
-            if list(reversed(bar["y"])) != list(want.index) or \
-                    list(reversed(_values(bar["x"]))) != [int(v) for v in want]:
-                problems.append("Skills bar does not match the filtered counts")
-        finally:
-            store.RESULT_DIRS.pop(0)
+    with _data(store):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = _fixture_scec(store.load("top_skills"), Path(tmp))
+            store.RESULT_DIRS.insert(0, Path(tmp))
             store.load.clear()
+            try:
+                at = _open("Skills", city="Pune", exp="3-6 (Mid)")
+                problems = [e.message for e in at.exception]
+                rows = pd.read_csv(path)
+                want = (rows[(rows["city"] == "Pune") & (rows["exp_band"] == "3-6 (Mid)")]
+                        .groupby("skill")["posting_count"].sum().nlargest(15))
+                bar = _spec(at, "skills_bar")["data"][0]
+                if list(reversed(bar["y"])) != list(want.index) or \
+                        list(reversed(_values(bar["x"]))) != [int(v) for v in want]:
+                    problems.append("Skills bar does not match the filtered counts")
+            finally:
+                store.RESULT_DIRS.pop(0)
+                store.load.clear()
     out.append(("Skills, city=Pune + 3-6 (with skill_city_exp_counts)", problems))
     return out
 
@@ -377,38 +420,40 @@ def predict_checks(store) -> list[tuple[str, list[str]]]:
     out.append(("Form in the app: empty refused, valid accepted", problems))
 
     # D12: actual against predicted. Without predictions: the sample, said plainly.
-    at = _open("Salary")
-    problems = [e.message for e in at.exception]
-    if not any("Waiting for the model's predictions" in c.value for c in at.caption):
-        problems.append("no note that the predictions are not loaded")
+    with _data(store, hide=("salary_predictions",)):
+        at = _open("Salary")
+        problems = [e.message for e in at.exception]
+        if not any("Waiting for the model's predictions" in c.value for c in at.caption):
+            problems.append("no note that the predictions are not loaded")
     out.append(("Accuracy chart without predictions: shows the sample and says so", problems))
 
     # With a stand-in salary_predictions: the chart and numbers follow it.
     import tempfile
     import pandas as pd
-    with tempfile.TemporaryDirectory() as tmp:
-        path = _fixture_predictions(Path(tmp))
-        store.RESULT_DIRS.insert(0, Path(tmp))
-        store.load.clear()
-        try:
-            at = _open("Salary")
-            problems = [e.message for e in at.exception]
-            data = pd.read_csv(path)
-            test = data[data["used_in"] == "test"]
-            dots = _spec(at, "salary_avp")["data"][1]
-            if len(_values(dots["x"])) != len(test):
-                problems.append(f"{len(_values(dots['x']))} dots, expected {len(test)} held-out postings")
-            inside = ((test["advertised_salary"] >= test["predicted_low"])
-                      & (test["advertised_salary"] <= test["predicted_high"])).mean()
-            metrics = {m.label: m.value for m in at.metric}
-            if metrics.get("Inside the 80% range") != f"{inside:.0%}":
-                problems.append(f"range metric {metrics.get('Inside the 80% range')}, expected {inside:.0%}")
-            miss = store.lakhs((test["predicted_salary"] - test["advertised_salary"]).abs().median())
-            if metrics.get("Typical miss (median)") != miss:
-                problems.append(f"miss metric {metrics.get('Typical miss (median)')}, expected {miss}")
-        finally:
-            store.RESULT_DIRS.pop(0)
+    with _data(store):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = _fixture_predictions(Path(tmp))
+            store.RESULT_DIRS.insert(0, Path(tmp))
             store.load.clear()
+            try:
+                at = _open("Salary")
+                problems = [e.message for e in at.exception]
+                data = pd.read_csv(path)
+                test = data[data["used_in"] == "test"]
+                dots = _spec(at, "salary_avp")["data"][1]
+                if len(_values(dots["x"])) != len(test):
+                    problems.append(f"{len(_values(dots['x']))} dots, expected {len(test)} held-out postings")
+                inside = ((test["advertised_salary"] >= test["predicted_low"])
+                          & (test["advertised_salary"] <= test["predicted_high"])).mean()
+                metrics = {m.label: m.value for m in at.metric}
+                if metrics.get("Inside the 80% range") != f"{inside:.0%}":
+                    problems.append(f"range metric {metrics.get('Inside the 80% range')}, expected {inside:.0%}")
+                miss = store.lakhs((test["predicted_salary"] - test["advertised_salary"]).abs().median())
+                if metrics.get("Typical miss (median)") != miss:
+                    problems.append(f"miss metric {metrics.get('Typical miss (median)')}, expected {miss}")
+            finally:
+                store.RESULT_DIRS.pop(0)
+                store.load.clear()
     out.append(("Accuracy chart with predictions: held-out dots and metrics match", problems))
 
     # D13: the estimate. Without predictions: no number, and a note why.
@@ -420,43 +465,45 @@ def predict_checks(store) -> list[tuple[str, list[str]]]:
         next(b for b in at.button if b.label == "Estimate salary").click().run()
         return at
 
-    at = submit(_open("Salary"), "Other", "Mumbai", ["Customer Service", "Sales"], 2.5)
-    problems = [e.message for e in at.exception]
-    if any(m.label == "Estimated advertised salary" for m in at.metric):
-        problems.append("an estimate was shown with no predictions loaded")
-    if not any("stored predictions" in i.value for i in at.info):
-        problems.append("no note that the estimate needs the stored predictions")
+    with _data(store, hide=("salary_predictions",)):
+        at = submit(_open("Salary"), "Other", "Mumbai", ["Customer Service", "Sales"], 2.5)
+        problems = [e.message for e in at.exception]
+        if any(m.label == "Estimated advertised salary" for m in at.metric):
+            problems.append("an estimate was shown with no predictions loaded")
+        if not any("stored predictions" in i.value for i in at.info):
+            problems.append("no note that the estimate needs the stored predictions")
     out.append(("Estimate without predictions: no number, says why", problems))
 
     # With the stand-in: the estimate is the median of the listed postings'
     # predictions, all from the input's experience band.
-    with tempfile.TemporaryDirectory() as tmp:
-        path = _fixture_predictions(Path(tmp))
-        store.RESULT_DIRS.insert(0, Path(tmp))
-        store.load.clear()
-        try:
-            at = submit(_open("Salary"), "Other", "Mumbai",
-                        ["Customer Service", "Sales"], 2.5)
-            problems = [e.message for e in at.exception]
-            metrics = {m.label: m.value for m in at.metric}
-            listed = next(d.value for d in at.dataframe if "job_id" in d.value.columns)
-            data = pd.read_csv(path).set_index("job_id")
-            rows = data.loc[listed["job_id"]]
-            want = store.lakhs(rows["predicted_salary"].median())
-            if metrics.get("Estimated advertised salary") != want:
-                problems.append(f"estimate {metrics.get('Estimated advertised salary')}, "
-                                f"expected {want}")
-            want = (f"{store.lakhs(rows['predicted_low'].median())} – "
-                    f"{store.lakhs(rows['predicted_high'].median())}")
-            if metrics.get("80% range") != want:
-                problems.append(f"range {metrics.get('80% range')}, expected {want}")
-            if set(rows["exp_band"]) != {"1-3 (Junior)"} or len(rows) != 30:
-                problems.append(f"{len(rows)} postings from bands {set(rows['exp_band'])}")
-            if (rows["city"] == "Mumbai").sum() == 0:
-                problems.append("no posting from the chosen city ranked in")
-        finally:
-            store.RESULT_DIRS.pop(0)
+    with _data(store):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = _fixture_predictions(Path(tmp))
+            store.RESULT_DIRS.insert(0, Path(tmp))
             store.load.clear()
+            try:
+                at = submit(_open("Salary"), "Other", "Mumbai",
+                            ["Customer Service", "Sales"], 2.5)
+                problems = [e.message for e in at.exception]
+                metrics = {m.label: m.value for m in at.metric}
+                listed = next(d.value for d in at.dataframe if "job_id" in d.value.columns)
+                data = pd.read_csv(path).set_index("job_id")
+                rows = data.loc[listed["job_id"]]
+                want = store.lakhs(rows["predicted_salary"].median())
+                if metrics.get("Estimated advertised salary") != want:
+                    problems.append(f"estimate {metrics.get('Estimated advertised salary')}, "
+                                    f"expected {want}")
+                want = (f"{store.lakhs(rows['predicted_low'].median())} – "
+                        f"{store.lakhs(rows['predicted_high'].median())}")
+                if metrics.get("80% range") != want:
+                    problems.append(f"range {metrics.get('80% range')}, expected {want}")
+                if set(rows["exp_band"]) != {"1-3 (Junior)"} or len(rows) != 30:
+                    problems.append(f"{len(rows)} postings from bands {set(rows['exp_band'])}")
+                if (rows["city"] == "Mumbai").sum() == 0:
+                    problems.append("no posting from the chosen city ranked in")
+            finally:
+                store.RESULT_DIRS.pop(0)
+                store.load.clear()
     out.append(("Estimate with predictions: median of 30 listed postings, same band", problems))
     return out
 
@@ -515,7 +562,11 @@ def main() -> int:
             problems.append("title missing")
 
         cards = {m.label: m.value for m in at.metric}
-        if set(cards) != {"Postings", "Companies", "Cities", "Median salary"}:
+        # The Salary view adds its three accuracy cards once the model's predictions are loaded.
+        extra = set(cards) - {"Postings", "Companies", "Cities", "Median salary"}
+        if not {"Postings", "Companies", "Cities", "Median salary"} <= set(cards) or \
+                extra - ({"Held-out postings", "Inside the 80% range", "Typical miss (median)"}
+                         if name == "Salary" else set()):
             problems.append(f"headline cards wrong: {sorted(cards)}")
 
         headings = [s.value for s in at.subheader]
