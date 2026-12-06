@@ -27,10 +27,14 @@ import plotly.graph_objects as go
 
 # Categorical slots, fixed order (blue, orange, aqua). Never cycled.
 SERIES = ["#257de0", "#f47230", "#00b894"]
-MUTED = "#b8b8b8"          # small-sample marks
+MUTED = "#4a4f57"          # small-sample marks: recessive on the black page
 PICKED = "#f47230"         # the entity chosen in a sidebar filter (D8)
-GRID = "rgba(128,128,128,0.18)"
-TEXT_2 = "#666666"
+GRID = "rgba(128,128,128,0.22)"
+# The page is black (.streamlit/config.toml). Marker outlines and hollow points take the
+# page colour, so they read as gaps, not white rings; text is light.
+BG = "#000000"
+TEXT_1 = "#e6e8eb"
+TEXT_2 = "#a0a6ae"
 
 
 def lakhs(value: float) -> str:
@@ -150,7 +154,7 @@ def range_dots(df: pd.DataFrame, label: str, median: str, low: str, high: str,
             marker=dict(size=[14 if c == highlight else 10 for c in data[label]],
                         color=[PICKED if c == highlight else SERIES[0]
                                for c in data[label]],
-                        line=dict(width=2, color="white")),
+                        line=dict(width=2, color=BG)),
             customdata=np.stack([data[low] / 1e5, data[high] / 1e5, extra], axis=-1),
             hovertemplate=("<b>%{y}</b><br>median ₹%{x:.1f}L"
                            "<br>middle half ₹%{customdata[0]:.1f}L – ₹%{customdata[1]:.1f}L"
@@ -181,7 +185,7 @@ def year_lines(df: pd.DataFrame, x: str = "years_experience",
         fig.add_trace(go.Scatter(
             x=data[x], y=data[col] / 1e5, mode="lines+markers", name=name,
             line=dict(color=color, width=2, dash=dash),
-            marker=dict(size=8, color=[color if s else "white" for s in solid],
+            marker=dict(size=8, color=[color if s else BG for s in solid],
                         line=dict(width=2, color=color)),
             customdata=data[n],
             hovertemplate=(f"<b>%{{x}} years</b><br>{name} ₹%{{y:.1f}}L"
@@ -223,7 +227,7 @@ def demand_vs_pay(df: pd.DataFrame, label: str = "skill",
         x=data[demand], y=data[pay] / 1e5,
         mode="markers+text" if named else "markers",
         marker=dict(size=9, color=SERIES[0], opacity=0.8,
-                    line=dict(width=1.5, color="white")),
+                    line=dict(width=1.5, color=BG)),
         text=[s if s in named else "" for s in data[label]],
         textposition="top center", textfont=dict(size=11, color=TEXT_2),
         customdata=np.stack([data[label], sample], axis=-1),
@@ -257,7 +261,7 @@ def actual_vs_predicted(df: pd.DataFrame, actual: str = "advertised_salary",
                    hoverinfo="skip", name="perfect prediction"),
         go.Scatter(x=data[actual] / 1e5, y=data[predicted] / 1e5, mode="markers",
                    marker=dict(size=8, color=SERIES[0], opacity=0.6,
-                               line=dict(width=1, color="white")),
+                               line=dict(width=1, color=BG)),
                    hovertemplate=("advertised ₹%{x:.1f}L<br>predicted ₹%{y:.1f}L"
                                   "<extra></extra>")),
     ])
@@ -325,7 +329,7 @@ def network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
             textposition="top center", textfont=dict(size=11),
             marker=dict(size=10 + 34 * part["pagerank"] / shown["pagerank"].max(),
                         color=SERIES[i] if i < len(SERIES) else MUTED,
-                        line=dict(width=2, color="white")),
+                        line=dict(width=2, color=BG)),
             name=str(part["cluster_name"].iloc[0]),
             customdata=np.stack([part["skill"], part["pagerank"],
                                  part["cluster_name"]], axis=-1),
@@ -380,8 +384,8 @@ def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 
     colour = {cid: SERIES[i] if i < len(SERIES) else MUTED for i, cid in enumerate(clusters)}
     top_pr = float(shown["pagerank"].max()) if not shown.empty else 1.0
 
-    net = Network(height=f"{height}px", width="100%", bgcolor="#ffffff",
-                  font_color="#333333", cdn_resources="in_line")
+    net = Network(height=f"{height}px", width="100%", bgcolor=BG,
+                  font_color=TEXT_1, cdn_resources="in_line")
     for row in shown.itertuples():
         net.add_node(row.skill, label=row.skill, color=colour[row.cluster_id],
                      size=10 + 30 * row.pagerank / top_pr,
@@ -397,15 +401,15 @@ def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 
     # fits 40 skills on screen shrinks 14 px labels below that, so the graph
     # showed dots with no names. A 20 px font and no draw threshold fix it.
     net.set_options("""{
-      "nodes": {"font": {"size": 20, "color": "#333333", "strokeWidth": 3,
-                         "strokeColor": "#ffffff"},
+      "nodes": {"font": {"size": 20, "color": "%s", "strokeWidth": 3,
+                         "strokeColor": "%s"},
                 "scaling": {"label": {"drawThreshold": 1}}},
       "edges": {"smooth": {"type": "continuous"}},
       "interaction": {"hover": true, "tooltipDelay": 100},
       "physics": {"barnesHut": {"gravitationalConstant": -9000,
                                 "centralGravity": 0.4, "springLength": 120},
                   "stabilization": {"iterations": 300}}
-    }""")
+    }""" % (TEXT_1, BG))
     html = net.generate_html()
     for tag in re.findall(r'<(?:link|script)[^>]+(?:href|src)="https?://[^"]+"[^>]*>(?:</script>)?',
                           html):
