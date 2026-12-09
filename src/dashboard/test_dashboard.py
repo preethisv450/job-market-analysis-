@@ -36,10 +36,14 @@ EXPECTED = {
                "Predict a salary", "Model comparison"],
     "Skill graph": ["Skill network", "Most central skills (PageRank)",
                     "Skill clusters", "Strongest skill pairings"],
+    # Career fit opens empty: the match, roadmap and resume parts appear once a
+    # resume and a target are given, and career_checks() covers those.
+    "Career fit": ["Your resume", "Target job"],
 }
 
 # Plotly charts each view draws (D4: previews on dummy data).
-PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 4, "Skill graph": 1}
+PLOTLY_CHARTS = {"Skills": 2, "Locations": 2, "Salary": 4, "Skill graph": 1,
+                 "Career fit": 0}
 
 # Charts drawn from real data: chart key -> what its bars or dots must equal,
 # recomputed here from the same source the app read.
@@ -508,6 +512,205 @@ def predict_checks(store) -> list[tuple[str, list[str]]]:
     return out
 
 
+CAREER_RESUME = """Asha Rao
+asha.rao@example.com  +91 98765 43210
+Education
+B.E. Computer Science
+Skills
+Python, SQL, Pandas, Excel
+Projects
+- Worked on a dashboard for sales data using python
+- Responsible for cleaning data
+- Built a Spark pipeline that cut load time by 40% for 2M rows
+"""
+CAREER_POSTING = "Data Analyst. Must know SQL, Python, Tableau, Statistics, AWS and Excel."
+
+
+def career_checks(store) -> list[tuple[str, list[str]]]:
+    """Career fit: match score, roadmap, resume improver, and the view itself."""
+    import io
+    import pandas as pd
+    import career
+    import resume
+    out = []
+
+    # 1. Scoring: 2 of 4 equally weighted skills is 50%, each gap is +25.
+    problems = []
+    p = career.posting_profile("Python, SQL, AWS and Spark")
+    m = career.match(["Python", "SQL", "Git"], p)
+    if round(m.score) != 50:
+        problems.append(f"score {m.score}, expected 50")
+    if sorted(m.missing["skill"]) != ["AWS", "Spark"] or \
+            [round(g) for g in m.missing["gain"]] != [25, 25]:
+        problems.append(f"missing {m.missing.to_dict('records')}")
+    if m.extra != ["Git"]:
+        problems.append(f"extra {m.extra}")
+    if not m.reasons:
+        problems.append("no reasons given")
+    plan = career.roadmap(m, ["Python", "SQL", "Git"], store.load)
+    if [round(x) for x in plan["score_after"]] != [75, 100]:
+        problems.append(f"roadmap scores {list(plan['score_after'])}, expected 75, 100")
+    if any(not c["url"].startswith("https://") for cs in plan["courses"] for c in cs):
+        problems.append("a course link is not https")
+    out.append(("Match: 2 of 4 skills = 50%, each gap +25, roadmap ends at 100%", problems))
+
+    # 2. Role profiles weight skills by how often the role's postings ask.
+    problems = []
+    table = pd.DataFrame({"role": ["Data Analyst"] * 3 + ["Tiny role"],
+                          "skill": ["SQL", "Python", "AWS", "SQL"],
+                          "postings": [80, 40, 10, 5],
+                          "role_postings": [100, 100, 100, 5]})
+    fake = lambda name: table if name == "role_skill_counts" else pd.DataFrame()
+    roles, src = career.role_options(fake)
+    if roles != ["Data Analyst"] or src != "role_skill_counts":
+        problems.append(f"roles {roles} from {src}: the 5-posting role should be left out")
+    rp = career.role_profile("Data Analyst", fake)
+    rm = career.match(["SQL"], rp)
+    if round(rm.score) != round(100 * 80 / 130):
+        problems.append(f"score {rm.score:.1f}, expected {100 * 80 / 130:.1f}")
+    ranked = career.rank_roles(["SQL"], fake)
+    if list(ranked["role"]) != ["Data Analyst"] or round(ranked.iloc[0]["score"]) != round(rm.score):
+        problems.append(f"ranking {ranked.to_dict('records')}")
+    out.append(("Role profile: skills weighted by share of postings, small roles left out",
+                problems))
+
+    # 2b. Jobs that fit you: roles ranked by your match, best first, in the view.
+    problems = []
+    import hashlib
+    import tempfile
+    roles = pd.DataFrame({
+        "role": ["Data Analyst"] * 4 + ["Data Engineer"] * 4 + ["Sales Executive"] * 2,
+        "skill": ["SQL", "Python", "Excel", "Tableau",
+                  "Python", "Spark", "AWS", "SQL", "Negotiation", "CRM"],
+        "postings": [90, 70, 60, 50, 90, 80, 70, 40, 95, 50],
+        "role_postings": [100] * 4 + [120] * 4 + [300] * 2})
+    mine = career.read_skills(CAREER_RESUME)
+    want = career.rank_roles(mine, lambda n: roles if n == "role_skill_counts" else pd.DataFrame())
+    if list(want["role"]) != ["Data Analyst", "Data Engineer"]:
+        problems.append(f"ranking {list(want['role'])}: expected Data Analyst, Data "
+                        "Engineer, and no Sales Executive (no skill in common)")
+    with tempfile.TemporaryDirectory() as folder:
+        roles.to_csv(Path(folder) / "role_skill_counts.csv", index=False)
+        store.RESULT_DIRS.insert(0, Path(folder))
+        store.load.clear()
+        try:
+            at = _open("Career fit")
+            at.text_area(key="career_resume_text").input(CAREER_RESUME).run()
+            if at.exception:
+                problems.append("exception: " + "; ".join(e.message for e in at.exception))
+            else:
+                if "Jobs that fit you" not in [h.value for h in at.subheader]:
+                    problems.append("no Jobs that fit you section")
+                key = "career_role_" + hashlib.md5(",".join(mine).encode()).hexdigest()[:8]
+                picked = at.selectbox(key=key).value
+                if picked != "Data Analyst":
+                    problems.append(f"preselected role {picked}, expected Data Analyst")
+                cards = {x.label: x.value for x in at.metric}
+                if cards.get("Match") != f"{want.iloc[0]['score']:.0f}%":
+                    problems.append(f"Match card {cards.get('Match')}, expected "
+                                    f"{want.iloc[0]['score']:.0f}%")
+        finally:
+            store.RESULT_DIRS.pop(0)
+            store.load.clear()
+    out.append(("Jobs that fit you: roles ranked by match, best one opened", problems))
+
+    # 3. Curated free courses load, and every skill gets links.
+    problems = []
+    cur = career.courses()
+    if not cur:
+        problems.append("data/career/free_courses.csv missing or empty")
+    for skill in ("Python", "Kubernetes"):
+        if len(career.course_links(skill, cur)) < 2:
+            problems.append(f"{skill}: fewer than 2 links")
+    out.append((f"Courses: {sum(map(len, cur.values()))} curated, search links for the rest",
+                problems))
+
+    # 4. Resume rules: weak bullets caught, strong ones left alone.
+    problems = []
+    items = resume.bullets(CAREER_RESUME)
+    reviews = [resume.review_bullet(b) for b in items]
+    if len(items) != 3:
+        problems.append(f"{len(items)} bullets found, expected 3")
+    elif not (reviews[0].issues and reviews[1].issues) or reviews[2].issues:
+        problems.append("weak/strong bullets misjudged")
+    elif not reviews[0].suggestion.startswith("Built"):
+        problems.append(f"rewrite {reviews[0].suggestion!r}")
+    a = resume.ats_check(resume.ResumeText(CAREER_RESUME, "pasted"),
+                         ["Python", "SQL", "AWS"], career.read_skills(CAREER_RESUME))
+    checks = {n: ok for n, ok, _ in a.checks}
+    if not checks["Contact details"] or not checks["Standard section headings"]:
+        problems.append("contact details or sections not found")
+    if checks["Length"]:
+        problems.append("a 50-word resume passed the length check")
+    if a.keywords_missing != ["AWS"]:
+        problems.append(f"missing keywords {a.keywords_missing}")
+    out.append(("Resume: weak bullets flagged and rewritten, ATS checks", problems))
+
+    # 5. Uploads: DOCX tables are counted, PDF text is read.
+    problems = []
+    try:
+        import docx
+        d = docx.Document()
+        d.add_paragraph("Skills: Python, SQL")
+        d.add_table(rows=1, cols=2).rows[0].cells[0].text = "Tableau"
+        buf = io.BytesIO()
+        d.save(buf)
+        r = resume.read_file("cv.docx", buf.getvalue())
+        if r.tables != 1 or "Tableau" not in r.text:
+            problems.append(f"docx: {r.tables} tables, text {r.text!r}")
+    except ImportError:
+        problems.append("python-docx not installed (pip install -r requirements.txt)")
+    try:
+        from reportlab.pdfgen import canvas
+        buf = io.BytesIO()
+        c = canvas.Canvas(buf)
+        c.drawString(72, 720, "Skills: Python, SQL, Power BI")
+        c.save()
+        r = resume.read_file("cv.pdf", buf.getvalue())
+        if "Power BI" not in career.read_skills(r.text):
+            problems.append(f"pdf text not read: {r.text!r}")
+    except ImportError:
+        pass                         # reportlab only makes the test PDF; optional
+    out.append(("Uploads: DOCX and PDF text read", problems))
+
+    # 6. Nothing goes online without a key and a tick.
+    problems = []
+    saved = os.environ.pop("ANTHROPIC_API_KEY", None)
+    try:
+        if resume.llm_available():
+            problems.append("Claude rewrite offered with no API key")
+    finally:
+        if saved is not None:
+            os.environ["ANTHROPIC_API_KEY"] = saved
+    out.append(("Offline by default: no API key, no rewrite button", problems))
+
+    # 7. The view end to end: paste a resume and a posting.
+    problems = []
+    at = _open("Career fit")
+    at.text_area(key="career_resume_text").input(CAREER_RESUME).run()
+    at.text_area(key="career_posting").input(CAREER_POSTING).run()
+    if at.exception:
+        problems.append("exception: " + "; ".join(e.message for e in at.exception))
+    else:
+        want = career.match(career.read_skills(CAREER_RESUME),
+                            career.posting_profile(CAREER_POSTING))
+        cards = {x.label: x.value for x in at.metric}
+        if cards.get("Match") != f"{want.score:.0f}%":
+            problems.append(f"Match card {cards.get('Match')}, expected {want.score:.0f}%")
+        heads = [h.value for h in at.subheader]
+        for h in ("Match score", "Why", "Skill gap roadmap", "ATS check", "Bullet points"):
+            if h not in heads:
+                problems.append(f"no {h} section")
+        try:
+            bars = _spec(at, "career_gain")["data"][0]["y"]
+            if sorted(_values(bars)) != sorted(want.missing["skill"]):
+                problems.append(f"roadmap bars {bars}")
+        except KeyError:
+            problems.append("roadmap chart missing")
+    out.append(("View: resume + posting gives the same score, roadmap and checks", problems))
+    return out
+
+
 def _kind(source: str) -> str:
     """'MongoDB · jobmarket_sample.top_skills' -> 'MongoDB · jobmarket_sample'."""
     return source.rsplit(".", 1)[0] if source.startswith("MongoDB") else source
@@ -623,7 +826,8 @@ def main() -> int:
         print(f"Real-data charts matched against the source: {', '.join(real_checked)}")
 
     extra = [("Filters (D8)", filter_checks(store)),
-             ("Predict Salary (D11-D13)", predict_checks(store))]
+             ("Predict Salary (D11-D13)", predict_checks(store)),
+             ("Career fit", career_checks(store))]
     for title, rows in extra:
         print(f"\n{title}")
         for case, problems in rows:

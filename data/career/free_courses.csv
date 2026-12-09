@@ -1,0 +1,10 @@
+skill,provider,title,url,checked
+Python,Kaggle Learn,Python,https://www.kaggle.com/learn/python,2026-12-09
+Pandas,Kaggle Learn,Pandas,https://www.kaggle.com/learn/pandas,2026-12-09
+SQL,Kaggle Learn,Intro to SQL,https://www.kaggle.com/learn/intro-to-sql,2026-12-09
+Machine Learning,Kaggle Learn,Intro to Machine Learning,https://www.kaggle.com/learn/intro-to-machine-learning,2026-12-09
+scikit-learn,Kaggle Learn,Intro to Machine Learning,https://www.kaggle.com/learn/intro-to-machine-learning,2026-12-09
+Deep Learning,Kaggle Learn,Intro to Deep Learning,https://www.kaggle.com/learn/intro-to-deep-learning,2026-12-09
+TensorFlow,Kaggle Learn,Intro to Deep Learning (TensorFlow and Keras),https://www.kaggle.com/learn/intro-to-deep-learning,2026-12-09
+Data Visualisation,Kaggle Learn,Data Visualization,https://www.kaggle.com/learn/data-visualization,2026-12-09
+Power BI,Microsoft Learn,Training for Power BI,https://learn.microsoft.com/en-us/training/powerplatform/power-bi,2026-12-09
