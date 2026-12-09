@@ -259,17 +259,25 @@ def course_links(skill: str, curated: dict[str, list[dict]] | None = None) -> li
     ]
 
 
-def roadmap(m: Match, mine: list[str], load, steps: int = 6) -> pd.DataFrame:
+def roadmap(m: Match, mine: list[str], load, steps: int = 6,
+            band: str | None = None) -> pd.DataFrame:
     """
     The missing skills in the order that raises the score most, each with:
     points gained, demand across all postings, pay premium, a skill you
     already have that goes with it (highest lift), and where to learn it.
+    With band (the user's experience level), also how many postings at that
+    level ask for the skill, from skill_city_exp_counts.
     """
     if m.missing.empty:
         return pd.DataFrame()
     demand = load("top_skills").set_index("skill") if not load("top_skills").empty else None
     premium = load("skill_premium").set_index("skill") if not load("skill_premium").empty else None
     edges = load("skill_edges")
+    at_level = None
+    if band:
+        sce = load("skill_city_exp_counts")
+        if not sce.empty and {"skill", "exp_band", "posting_count"} <= set(sce.columns):
+            at_level = sce[sce["exp_band"] == band].groupby("skill")["posting_count"].sum()
     curated = courses()
     have = set(mine)
     rows, score = [], m.score
@@ -290,6 +298,8 @@ def roadmap(m: Match, mine: list[str], load, steps: int = 6) -> pd.DataFrame:
             "score_after": round(min(score, 100.0), 1),
             "postings": int(demand.loc[r.skill, "posting_count"])
             if demand is not None and r.skill in demand.index else None,
+            "postings_at_level": int(at_level.get(r.skill, 0))
+            if at_level is not None else None,
             "pay_premium_pct": float(premium.loc[r.skill, "premium_pct"])
             if premium is not None and r.skill in premium.index else None,
             "bridge": bridge,

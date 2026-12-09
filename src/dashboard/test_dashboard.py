@@ -21,6 +21,7 @@ from contextlib import contextmanager
 import base64
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -56,7 +57,7 @@ REAL_CHARTS = {
 
 
 def check_network(html: str, load) -> str | None:
-    """The PyVis page shows exactly the default selection: 40 skills, 150 pairs."""
+    """The PyVis page shows exactly the default selection (charts.NETWORK_SKILLS/PAIRS)."""
     import re
     import charts
     nodes, edges = load("skill_nodes"), load("skill_edges")
@@ -176,6 +177,8 @@ def _open(view: str, **picks):
     at = AppTest.from_file(str(APP), default_timeout=60)
     at.run()
     at.sidebar.radio(key="view").set_value(view)
+    if picks:
+        at.run()        # the filters are only drawn on the market-insight views
     for key, value in picks.items():
         at.sidebar.selectbox(key=f"filter_{key}").set_value(value)
     return at.run()
@@ -532,6 +535,7 @@ def career_checks(store) -> list[tuple[str, list[str]]]:
     import pandas as pd
     import career
     import resume
+    from views import career as career_view
     out = []
 
     # 1. Scoring: 2 of 4 equally weighted skills is 50%, each gap is +25.
@@ -702,12 +706,129 @@ def career_checks(store) -> list[tuple[str, list[str]]]:
             if h not in heads:
                 problems.append(f"no {h} section")
         try:
-            bars = _spec(at, "career_gain")["data"][0]["y"]
-            if sorted(_values(bars)) != sorted(want.missing["skill"]):
-                problems.append(f"roadmap bars {bars}")
+            steps = _values(_spec(at, "career_steps")["data"][0]["x"])
+            if steps != ["Now"] + [f"+ {s}" for s in want.missing["skill"]]:
+                problems.append(f"roadmap steps {steps}")
         except KeyError:
             problems.append("roadmap chart missing")
+        if not at.get("download_button"):
+            problems.append("no Download my report button")
     out.append(("View: resume + posting gives the same score, roadmap and checks", problems))
+
+    # 8. The sample button fills both boxes; the report carries the same result.
+    problems = []
+    from views import career as career_view
+    at = _open("Career fit")
+    at.button(key="career_sample").click().run()
+    if at.exception:
+        problems.append("exception: " + "; ".join(e.message for e in at.exception))
+    else:
+        want = career.match(career.read_skills(career_view.SAMPLE_RESUME),
+                            career.posting_profile(career_view.SAMPLE_POSTING))
+        cards = {x.label: x.value for x in at.metric}
+        if cards.get("Match") != f"{want.score:.0f}%":
+            problems.append(f"Match card {cards.get('Match')} after the sample button, "
+                            f"expected {want.score:.0f}%")
+        plan = career.roadmap(want, career.read_skills(career_view.SAMPLE_RESUME), store.load)
+        html = career_view.report_html(career.posting_profile(career_view.SAMPLE_POSTING),
+                                       want, plan, None, [])
+        if f"{want.score:.0f}% match" not in html or "<table>" not in html:
+            problems.append("report is missing the score or the roadmap")
+    out.append(("Sample resume button and downloadable report", problems))
+
+    # 9. Skill map: your skills and the job's on one map; the Skill graph rings yours.
+    problems = []
+    import charts
+    edges = store.load("skill_edges")
+    if edges.empty:
+        problems.append("no skill_edges to draw from")
+    else:
+        mine = ["Python", "SQL", "Pandas"]
+        target = pd.DataFrame({"skill": ["Python", "SQL", "Spark", "Machine Learning"],
+                               "points": [25.0, 25.0, 25.0, 25.0]})
+        html, st_ = charts.career_network(mine, target, edges)
+        if st_["have"] != ["Python", "SQL"] or st_["need"] != ["Machine Learning", "Spark"]:
+            problems.append(f"have {st_['have']}, need {st_['need']}")
+        if not st_["bridges"]:
+            problems.append("no bridge found from Python/SQL/Pandas to Spark or ML")
+        if "lightgray" in html or re.search(r'(?:src|href)="https?://', html):
+            problems.append("skill map has a grey frame or loads from the internet")
+        nodes = store.load("skill_nodes")
+        top = nodes.nlargest(charts.NETWORK_SKILLS, "pagerank")["skill"].iloc[0]
+        html2, st2 = charts.pyvis_network(nodes, edges, highlight={top, "Cobol 2099"})
+        if st2["highlighted"] != [top] or '"borderWidth": 4' not in html2:
+            problems.append(f"Skill graph highlight: {st2['highlighted']}")
+    at = _open("Career fit")
+    at.button(key="career_sample").click().run()
+    if at.exception:
+        problems.append("exception: " + "; ".join(e.message for e in at.exception))
+    elif "How your skills connect to this job" not in [h.value for h in at.subheader]:
+        problems.append("no Skill map tab")
+    elif not at.session_state["career_mine"]:
+        problems.append("resume skills not passed on to the Skill graph")
+    out.append(("Skill map tab and resume highlight in the Skill graph", problems))
+
+    # 10. Every resume gets an output: fresher or experienced, with or without a target.
+    problems = []
+    import datetime
+    day = datetime.date(2026, 12, 9)
+    cases = [
+        (career_view.SAMPLE_RESUME, "0-1 (Fresher)"),         # internship only; B.E. ignored
+        (career_view.EXPERIENCED_RESUME, "6-10 (Senior)"),     # Jun 2017 - Present
+        ("Summary\n12+ years of software experience\nEducation\nB.E. 2008 - 2012",
+         "10+ (Lead/Principal)"),
+        ("Experience\nA 2019 to 2020\nB 01/2020 - 06/2022", "3-6 (Mid)"),  # overlap once
+    ]
+    for text, want_band in cases:
+        years, _ = resume.experience_years(text, day)
+        if resume.band_of(years) != want_band:
+            problems.append(f"{text[:25]!r}: {years} years, expected {want_band}")
+    three = resume.ResumeText(career_view.EXPERIENCED_RESUME, "pdf", pages=3)
+    fresher = {n: ok for n, ok, _ in resume.ats_check(three, [], [], "0-1 (Fresher)").checks}
+    lead = {n: ok for n, ok, _ in resume.ats_check(three, [], [], "10+ (Lead/Principal)").checks}
+    if fresher.get("Pages") or not lead.get("Pages"):
+        problems.append("3 pages should fail for a fresher and pass at lead level")
+    if "Keywords from the target" in fresher:
+        problems.append("keyword check shown with no target")
+    at = _open("Career fit")
+    at.text_area(key="career_resume_text").input(career_view.EXPERIENCED_RESUME).run()
+    if at.exception:
+        problems.append("exception: " + "; ".join(e.message for e in at.exception))
+    else:
+        heads = [h.value for h in at.subheader]
+        if "ATS check" not in heads or "Bullet points" not in heads:
+            problems.append("a resume with no target got no resume check")
+        levels = [s.value for s in at.selectbox if s.label == "Your experience level"]
+        if levels != ["6-10 (Senior)"]:
+            problems.append(f"experience level {levels}, expected 6-10 (Senior)")
+    at = _open("Career fit")
+    at.button(key="career_sample_exp").click().run()
+    if at.exception:
+        problems.append("exception: " + "; ".join(e.message for e in at.exception))
+    elif "Match" not in {x.label for x in at.metric}:
+        problems.append("experienced sample gave no match")
+    out.append(("Every resume gets an output: fresher or experienced, target or not",
+                problems))
+
+    # 11. Design-template PDFs: letters spaced apart are joined back, and flagged.
+    problems = []
+    raw = ("A S H A  R A O\nP r o f e s s i o n a l  E x p e r i e n c e\n"
+           "B u i l t  d a s h b o a r d s  i n  P y t h o n  a n d  S Q L  f o r  "
+           "t h e  f i n a n c e  t e a m\nPlain line stays")
+    text, n = resume.despace(raw)
+    if n != 3 or "Built dashboards in Python and SQL for the finance team" not in text \
+            or "Plain line stays" not in text:
+        problems.append(f"despace gave {n} lines: {text!r}")
+    if career.read_skills(text) != ["Python", "SQL"]:
+        problems.append(f"skills after joining: {career.read_skills(text)}")
+    if resume.bullets(text) != ["Built dashboards in Python and SQL for the finance team"]:
+        problems.append(f"bullets without symbols: {resume.bullets(text)}")
+    checks = {c[0]: c[1] for c in resume.ats_check(
+        resume.ResumeText(text, "pdf", spaced=n), [], []).checks}
+    if checks["Text can be read"]:
+        problems.append("spaced-out PDF text not flagged")
+    out.append(("Design-template PDFs: spaced letters joined, bullets found, flagged",
+                problems))
     return out
 
 

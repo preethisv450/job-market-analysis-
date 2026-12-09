@@ -30,9 +30,9 @@ SERIES = ["#257de0", "#f47230", "#00b894"]
 MUTED = "#4a4f57"          # small-sample marks: recessive on the black page
 PICKED = "#f47230"         # the entity chosen in a sidebar filter (D8)
 GRID = "rgba(128,128,128,0.22)"
-# The page is black (.streamlit/config.toml). Marker outlines and hollow points take the
+# The page is midnight navy (.streamlit/config.toml). Marker outlines and hollow points take the
 # page colour, so they read as gaps, not white rings; text is light.
-BG = "#000000"
+BG = "#0b1020"
 TEXT_1 = "#e6e8eb"
 TEXT_2 = "#a0a6ae"
 
@@ -347,8 +347,12 @@ def network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
 # Interactive network (D14)
 # ---------------------------------------------------------------------------
 
-def network_selection(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
-                      min_together: int = 10, max_edges: int = 150
+NETWORK_SKILLS, NETWORK_PAIRS = 30, 60     # what the Skill graph opens on: readable at a glance
+
+
+def network_selection(nodes: pd.DataFrame, edges: pd.DataFrame, *,
+                      top_nodes: int = NETWORK_SKILLS,
+                      min_together: int = 10, max_edges: int = NETWORK_PAIRS
                       ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Which skills and pairs to draw: the top_nodes skills by PageRank, and among
@@ -365,9 +369,10 @@ def network_selection(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: in
     return core[core["skill"].isin(linked)], kept
 
 
-def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 40,
-                  min_together: int = 10, max_edges: int = 150,
-                  height: int = 620) -> tuple[str, dict]:
+def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *,
+                  top_nodes: int = NETWORK_SKILLS,
+                  min_together: int = 10, max_edges: int = NETWORK_PAIRS,
+                  height: int = 620, highlight: set[str] | None = None) -> tuple[str, dict]:
     """
     The skill network as an interactive PyVis page: drag, zoom, hover.
 
@@ -375,6 +380,10 @@ def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 
     edge width = lift, tooltip = the numbers. Returns (html, stats). The
     vis.js library is inlined, and pyvis's two Bootstrap links are removed,
     so the graph draws with no internet: the demo room's wifi can't break it.
+
+    highlight: skills to pick out (the user's resume skills, from Career fit):
+    they get a thick white ring and every other skill is faded, so "where do
+    my skills sit?" can be read at a glance.
     """
     from pyvis.network import Network
 
@@ -387,9 +396,15 @@ def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 
     net = Network(height=f"{height}px", width="100%", bgcolor=BG,
                   font_color=TEXT_1, cdn_resources="in_line")
     for row in shown.itertuples():
-        net.add_node(row.skill, label=row.skill, color=colour[row.cluster_id],
+        mine = bool(highlight) and row.skill in highlight
+        fill = colour[row.cluster_id] if (not highlight or mine) else colour[row.cluster_id] + "40"
+        net.add_node(row.skill, label=row.skill,
+                     color={"background": fill, "border": "#ffffff" if mine else fill},
+                     borderWidth=4 if mine else 1,
+                     font={"color": TEXT_1 if (not highlight or mine) else TEXT_2},
                      size=10 + 30 * row.pagerank / top_pr,
-                     title=(f"{row.skill}\n{row.cluster_name}\nPageRank {row.pagerank:.4f}"
+                     title=(f"{row.skill}{' (on your resume)' if mine else ''}\n"
+                            f"{row.cluster_name}\nPageRank {row.pagerank:.4f}"
                             f"\n{int(row.postings):,} postings"))
     top_lift = float(kept["lift"].max()) if not kept.empty else 1.0
     for row in kept.itertuples():
@@ -410,11 +425,104 @@ def pyvis_network(nodes: pd.DataFrame, edges: pd.DataFrame, *, top_nodes: int = 
                                 "centralGravity": 0.4, "springLength": 120},
                   "stabilization": {"iterations": 300}}
     }""" % (TEXT_1, BG))
-    html = net.generate_html()
+    html = _frameless(net.generate_html())
     for tag in re.findall(r'<(?:link|script)[^>]+(?:href|src)="https?://[^"]+"[^>]*>(?:</script>)?',
                           html):
         html = html.replace(tag, "")
     stats = {"skills": len(shown), "pairs": len(kept),
              "clusters": {str(n): int((shown["cluster_name"] == n).sum())
-                          for n in shown["cluster_name"].unique()}}
+                          for n in shown["cluster_name"].unique()},
+             "colours": {str(n): colour[c] for n, c in
+                         shown.drop_duplicates("cluster_id")[["cluster_name", "cluster_id"]]
+                         .itertuples(index=False)},
+             "highlighted": sorted(set(shown["skill"]) & set(highlight or ()))}
     return html, stats
+
+
+def _frameless(html: str) -> str:
+    """pyvis draws a light-grey border round the graph; on the navy page it
+    looked like a stray white box."""
+    html = html.replace("border: 1px solid lightgray;", "border: none;")
+    # A graph drawn inside a hidden tab is laid out at zero width and ends up
+    # squashed into a corner; when the tab opens, the frame resizes: re-fit then.
+    refit = ("<script>window.addEventListener('resize', function () {"
+             " if (typeof network !== 'undefined') { network.redraw(); network.fit(); } });"
+             "</script></body>")
+    return html.replace("</body>", refit, 1)
+
+
+HAVE, NEED, EXTRA = SERIES[2], "#f59e0b", "#64748b"   # green, amber, slate
+
+
+def career_network(mine: list[str], target: pd.DataFrame, edges: pd.DataFrame, *,
+                   min_together: int = 10, max_edges: int = 40,
+                   height: int = 520) -> tuple[str, dict]:
+    """
+    Your skills and the target job's skills on one map (Career fit).
+
+    Nodes: the target's core skills (green with a ring if you have them, amber
+    if missing; size = points in the match score) plus your other skills
+    (slate). Lines: pairs seen together in 10+ postings more often than chance
+    (lift > 1), so a line from a green skill to an amber one reads as "this
+    skill you have is a stepping stone to that one". Same offline PyVis page
+    as the Skill graph.
+    """
+    from pyvis.network import Network
+
+    have = set(mine)
+    core = target[["skill", "points"]].copy()
+    need = set(core["skill"])
+    extra = sorted(have - need)
+    keep = need | set(extra)
+    kept = edges[edges["skill_a"].isin(keep) & edges["skill_b"].isin(keep)
+                 & (edges["skill_a"].isin(need) | edges["skill_b"].isin(need))
+                 & (edges["cooccurrence"] >= min_together) & (edges["lift"] > 1)]
+    kept = kept.nlargest(max_edges, "lift")          # every line touches a job skill
+    linked = set(kept["skill_a"]) | set(kept["skill_b"])
+    extra = [s for s in extra if s in linked]       # only your skills that connect
+
+    net = Network(height=f"{height}px", width="100%", bgcolor=BG,
+                  font_color=TEXT_1, cdn_resources="in_line")
+    top = float(core["points"].max()) if not core.empty else 1.0
+    for row in core.itertuples():
+        ok = row.skill in have
+        c = HAVE if ok else NEED
+        net.add_node(row.skill, label=("✓ " if ok else "+ ") + row.skill,
+                     color={"background": c, "border": "#ffffff" if ok else c},
+                     borderWidth=3 if ok else 1, size=12 + 12 * row.points / top,
+                     title=(f"{row.skill}\n" + ("You have it" if ok else "Missing")
+                            + f"\nWorth {row.points:.0f} points of the match"))
+    for sk in extra:
+        net.add_node(sk, label=sk, color={"background": EXTRA, "border": EXTRA}, size=10,
+                     title=f"{sk}\nOn your resume, not asked for by this job")
+    for row in kept.itertuples():
+        bridge = ((row.skill_a in have) != (row.skill_b in have))
+        net.add_edge(row.skill_a, row.skill_b, value=float(row.lift),
+                     width=1 + 3 * min(row.lift, 20) / 20,
+                     color="rgba(34,211,238,0.75)" if bridge else "rgba(148,163,184,0.35)",
+                     title=(f"{row.skill_a} + {row.skill_b}\n{int(row.cooccurrence):,} "
+                            f"postings together\n{row.lift:.1f}× more often than chance"))
+    net.set_options("""{
+      "nodes": {"font": {"size": 18, "color": "%s", "strokeWidth": 3,
+                         "strokeColor": "%s"},
+                "scaling": {"label": {"drawThreshold": 1}}},
+      "edges": {"smooth": {"type": "continuous"}},
+      "interaction": {"hover": true, "tooltipDelay": 100},
+      "physics": {"barnesHut": {"gravitationalConstant": -16000,
+                                "centralGravity": 0.3, "springLength": 220,
+                                "avoidOverlap": 0.6},
+                  "stabilization": {"iterations": 300}}
+    }""" % (TEXT_1, BG))
+    html = _frameless(net.generate_html())
+    for tag in re.findall(r'<(?:link|script)[^>]+(?:href|src)="https?://[^"]+"[^>]*>(?:</script>)?',
+                          html):
+        html = html.replace(tag, "")
+    bridges = kept[(kept["skill_a"].isin(have)) != (kept["skill_b"].isin(have))]
+    steps = {}
+    for row in bridges.sort_values("lift", ascending=False).itertuples():
+        gap, known = ((row.skill_b, row.skill_a) if row.skill_a in have
+                      else (row.skill_a, row.skill_b))
+        if gap in need and gap not in steps:
+            steps[gap] = (known, float(row.lift))
+    return html, {"have": sorted(need & have), "need": sorted(need - have),
+                  "extra": extra, "pairs": len(kept), "bridges": steps}

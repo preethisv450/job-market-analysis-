@@ -60,6 +60,29 @@ class ResumeText:
     tables: int = 0               # DOCX tables: many ATS read them badly
     images: int = 0               # DOCX pictures: invisible to an ATS
     problems: list[str] = field(default_factory=list)
+    pages: int | None = None      # PDF page count (Word files don't store one reliably)
+    spaced: int = 0               # lines whose letters came out spaced apart ("P y t h o n")
+
+
+def despace(text: str) -> tuple[str, int]:
+    """
+    Undo letter-spaced text. PDFs made with design tools (Canva and many
+    templates) often come out as "R A J E S H  B S", one space between
+    letters and two between words. Such a line is put back together
+    ("RAJESH BS"); normal lines are left alone. Returns the text and how many
+    lines were fixed.
+    """
+    out, fixed = [], 0
+    for line in text.splitlines():
+        tokens = line.split()
+        singles = sum(len(t) == 1 for t in tokens)
+        if len(tokens) >= 6 and singles / len(tokens) >= 0.7:
+            words = [w.replace(" ", "") for w in re.split(r" {2,}", line.strip())]
+            out.append(" ".join(w for w in words if w))
+            fixed += 1
+        else:
+            out.append(line)
+    return "\n".join(out), fixed
 
 
 def read_file(name: str, data: bytes) -> ResumeText:
@@ -73,13 +96,18 @@ def read_file(name: str, data: bytes) -> ResumeText:
                                                    "pip install pypdf"])
         reader = PdfReader(io.BytesIO(data))
         text = "\n".join((p.extract_text() or "") for p in reader.pages)
-        out = ResumeText(text, "pdf")
+        text, spaced = despace(text)
+        out = ResumeText(text, "pdf", pages=len(reader.pages), spaced=spaced)
+        if spaced:
+            out.problems.append(
+                f"This PDF's text comes out with spaces between the letters "
+                f"(\"P y t h o n\") on {spaced} line(s), common with Canva and "
+                "design templates. It was joined back together here, but many ATSs "
+                "won't do that and will miss your keywords. Export the resume from "
+                "Word or Google Docs as a PDF to fix it.")
         if len(text.strip()) < 100:
             out.problems.append("Almost no text could be read from this PDF. It is "
                                 "probably a scan or an image, which an ATS cannot read.")
-        if len(reader.pages) > 2:
-            out.problems.append(f"{len(reader.pages)} pages: 1 page is usual for a "
-                                "fresher, 2 at most.")
         return out
     if low.endswith(".docx"):
         try:
@@ -102,6 +130,85 @@ def read_file(name: str, data: bytes) -> ResumeText:
 
 
 # ---------------------------------------------------------------------------
+# Experience level: fresher or experienced, read from the resume's dates
+# ---------------------------------------------------------------------------
+
+BANDS = ["0-1 (Fresher)", "1-3 (Junior)", "3-6 (Mid)", "6-10 (Senior)",
+         "10+ (Lead/Principal)"]          # the pipeline's experience bands
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+_DATE = r"(?:(?P<{p}m>[a-z]{{3}})[a-z]*\.?\s*|(?P<{p}n>\d{{1,2}})/)?(?P<{p}y>(?:19|20)\d{{2}})"
+RANGE = re.compile(_DATE.format(p="a") + r"\s*(?:-|–|—|to|till)\s*(?:"
+                   + _DATE.format(p="b") + r"|(?P<now>present|current|now|date|today))",
+                   re.I)
+STATED = re.compile(r"(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years|yrs)\b(?:\s+of)?"
+                    r"(?:\s+\w+){0,3}?\s+experience", re.I)
+
+
+def _month(m, name, num, year, end=False) -> int | None:
+    y = int(m.group(year))
+    mon = MONTHS.get((m.group(name) or "")[:3].lower()) or (
+        int(m.group(num)) if m.group(num) else (12 if end else 1))
+    return y * 12 + min(max(mon, 1), 12) - 1
+
+
+def experience_years(text: str, today=None) -> tuple[float | None, str]:
+    """
+    Years of work experience, and how it was found. Date ranges are added up
+    (overlaps counted once) outside the Education and Projects sections, so
+    "B.E. 2023 - 2027" doesn't count; "5+ years of experience" in a summary wins if it is higher.
+    None when the resume has neither.
+    """
+    import datetime
+    today = today or datetime.date.today()
+    now = today.year * 12 + today.month - 1
+    spans, section = [], ""
+    for line in text.splitlines():
+        head = line.strip().lower().rstrip(":")
+        if 0 < len(head) <= 40:
+            for name, pat in SECTIONS.items():
+                if re.fullmatch(r"[\w &/]*" + pat[2:-2] + r"[\w &/]*", head):
+                    section = name
+        if section in ("Education", "Projects"):     # degrees and projects aren't jobs
+            continue
+        for m in RANGE.finditer(line):
+            start = _month(m, "am", "an", "ay")
+            end = now if m.group("now") else _month(m, "bm", "bn", "by", end=True)
+            if start is not None and end is not None and start <= end <= now + 1:
+                spans.append((start, min(end, now) + 1))
+    months = 0
+    for a, b in sorted(spans):                 # merge overlapping jobs
+        if months and a < last_end:
+            if b > last_end:
+                months += b - last_end
+                last_end = b
+            continue
+        months += b - a
+        last_end = b
+    dated = months / 12 if spans else None
+    stated = max((float(x) for x in STATED.findall(text)), default=None)
+    if stated is not None and (dated is None or stated > dated):
+        return stated, f"“{stated:g} years of experience” in the text"
+    if dated is not None:
+        return dated, f"the dates of {len(spans)} role(s) in your experience"
+    return None, "no work dates found"
+
+
+def band_of(years: float | None) -> str:
+    if years is None or years < 1:
+        return BANDS[0]
+    for b, top in zip(BANDS, (1, 3, 6, 10)):
+        if years < top:
+            return b
+    return BANDS[-1]
+
+
+# what a good length is at each level: (words low, words high, pages at most)
+LENGTH = {BANDS[0]: (250, 700, 1), BANDS[1]: (300, 800, 2), BANDS[2]: (350, 1000, 2),
+          BANDS[3]: (400, 1200, 2), BANDS[4]: (400, 1400, 3)}
+
+
+# ---------------------------------------------------------------------------
 # Bullets
 # ---------------------------------------------------------------------------
 
@@ -113,12 +220,31 @@ class Bullet:
 
 
 def bullets(text: str) -> list[str]:
-    """Bullet points: lines starting with •, -, *, 1. and similar."""
+    """
+    Bullet points: lines starting with •, -, *, 1. and similar. PDFs often lose
+    the bullet symbol, so if there are none, sentence-like lines (6+ words, not
+    a date line) under Experience or Projects are taken instead.
+    """
     out = []
     for line in text.splitlines():
         m = BULLET.match(line)
         if m and len(m.group(1).split()) >= 3:
             out.append(m.group(1))
+    if out:
+        return out
+    section = ""
+    for line in text.splitlines():
+        head = line.strip().lower().rstrip(":")
+        if 0 < len(head) <= 40 and any(
+                re.fullmatch(r"[\w &/]*" + pat[2:-2] + r"[\w &/]*", head)
+                for pat in SECTIONS.values()):
+            section = next(n for n, pat in SECTIONS.items()
+                           if re.fullmatch(r"[\w &/]*" + pat[2:-2] + r"[\w &/]*", head))
+            continue
+        words = line.split()
+        if section in ("Experience", "Projects") and len(words) >= 6 \
+                and not RANGE.search(line) and line.strip()[:1].isalpha():
+            out.append(line.strip().rstrip("."))
     return out
 
 
@@ -170,10 +296,14 @@ class AtsCheck:
     keywords_missing: list[str]
 
 
-def ats_check(r: ResumeText, target_skills: list[str], found_skills: list[str]) -> AtsCheck:
+def ats_check(r: ResumeText, target_skills: list[str], found_skills: list[str],
+              band: str | None = None) -> AtsCheck:
     """
     Text-level checks an ATS cares about. Each passed check earns its weight;
-    keyword coverage weighs most, because that is what the ATS ranks on.
+    keyword coverage weighs most (35 of 100), because that is what the ATS
+    ranks on. Length and page limits follow the experience band: a fresher's
+    resume should fit on one page, a senior's can run to two or three. With no
+    target job the keyword check is skipped and the rest is scaled to 100.
     """
     t = r.text
     low = t.lower()
@@ -182,10 +312,13 @@ def ats_check(r: ResumeText, target_skills: list[str], found_skills: list[str]) 
     def add(name, ok, detail, weight):
         checks.append((name, bool(ok), detail, weight))
 
-    readable = len(t.strip()) >= 100
+    readable = len(t.strip()) >= 100 and not r.spaced
     add("Text can be read", readable,
-        "the file's text was extracted" if readable
-        else "almost no text: a scanned or image resume is invisible to an ATS", 15)
+        "the file's text was extracted cleanly" if readable
+        else (f"letters come out spaced apart on {r.spaced} line(s) (\"P y t h o n\"): "
+              "many ATSs won't match your keywords. Re-export from Word or Google Docs"
+              if r.spaced else
+              "almost no text: a scanned or image resume is invisible to an ATS"), 15)
     email = re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", t)
     phone = re.search(r"(\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b|\+?\d[\d\s-]{9,}\d", t)
     add("Contact details", email and phone,
@@ -198,8 +331,15 @@ def ats_check(r: ResumeText, target_skills: list[str], found_skills: list[str]) 
     add("Standard section headings", len(have_need) == len(need),
         "found: " + (", ".join(found) or "none") + ". ATSs look for these exact words", 10)
     n_words = len(re.findall(r"\w+", t))
-    add("Length", 300 <= n_words <= 900,
-        f"{n_words} words (300-900 suits 1-2 pages)", 10)
+    lo, hi, max_pages = LENGTH.get(band, (300, 900, 2))
+    who = f"for {band.split(' (')[1].rstrip(')').lower()} level" if band else "usual"
+    add("Length", lo <= n_words <= hi,
+        f"{n_words} words ({lo}-{hi} is {who})", 5)
+    if r.pages is not None:
+        add("Pages", r.pages <= max_pages,
+            f"{r.pages} page(s); up to {max_pages} is {who}"
+            + ("" if r.pages <= max_pages else ": recruiters skim only the first one or two"),
+            5)
     add("No tables", r.tables == 0,
         "none" if r.tables == 0 else f"{r.tables} table(s): many ATSs scramble table text", 10)
     add("No pictures", r.images == 0,
@@ -213,15 +353,17 @@ def ats_check(r: ResumeText, target_skills: list[str], found_skills: list[str]) 
     have = set(found_skills)
     kw_found = [k for k in target if k in have]
     kw_missing = [k for k in target if k not in have]
-    cover = len(kw_found) / len(target) if target else 1.0
-    add("Keywords from the target", cover >= 0.6,
-        f"{len(kw_found)} of {len(target)} target skills appear ({cover:.0%}); "
-        "60%+ is a good aim" if target else "no target chosen", 35)
-
-    score = round(sum(w * (1 if ok else 0) for _, ok, _, w in checks
-                      if not (_ == "Keywords from the target"))
-                  + 35 * cover)
-    return AtsCheck(min(score, 100), [(n, ok, d) for n, ok, d, _ in checks],
+    base = sum(w for _, ok, _d, w in checks if ok)
+    total = sum(w for _, _ok, _d, w in checks)
+    if target:
+        cover = len(kw_found) / len(target)
+        add("Keywords from the target", cover >= 0.6,
+            f"{len(kw_found)} of {len(target)} target skills appear ({cover:.0%}); "
+            "60%+ is a good aim", 35)
+        score = base * 65 / total + 35 * cover       # keywords: 35 of 100
+    else:
+        score = 100 * base / total
+    return AtsCheck(min(round(score), 100), [(n, ok, d) for n, ok, d, _ in checks],
                     kw_found, kw_missing)
 
 

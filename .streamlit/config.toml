@@ -5,9 +5,9 @@
 
 [theme]
 base = "dark"
-primaryColor = "#257de0"            # the dashboard's single-series blue (charts.SERIES[0])
-backgroundColor = "#000000"
-secondaryBackgroundColor = "#14171c"  # sidebar, inputs, info boxes
+primaryColor = "#3b82f6"            # accent blue (buttons, links, focus)
+backgroundColor = "#0b1020"          # midnight navy (charts.BG)
+secondaryBackgroundColor = "#121a2e"  # cards, sidebar, inputs, info boxes
 textColor = "#e6e8eb"
 
 [client]

@@ -11,9 +11,18 @@ app.py as its own multipage app and would add a second navigation menu.
 from views import career, graph, locations, salary, skills
 
 VIEWS = {
-    "Skills": skills,
+    "Career fit": career,   # the front door: resume -> best-fit jobs, roadmap, fixes
+    "Skills": skills,       # the four market-insight views
     "Locations": locations,
     "Salary": salary,
     "Skill graph": graph,
-    "Career fit": career,   # match score, skill-gap roadmap, resume improver
+}
+
+# One line under each view's name in the sidebar.
+NAV_CAPTIONS = {
+    "Career fit": "Your resume vs. the market",
+    "Skills": "Market insights",
+    "Locations": "Market insights",
+    "Salary": "Market insights",
+    "Skill graph": "Market insights",
 }

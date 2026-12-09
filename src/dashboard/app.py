@@ -3,7 +3,8 @@ Job Market & Skill Demand Analytics: the dashboard.
 
     streamlit run src/dashboard/app.py
 
-Layout (D1 wireframes, D3 skeleton): a sidebar to pick one of four views and
+Layout (D1 wireframes, D3 skeleton): a sidebar to pick a view (Career fit first,
+then the four market-insight views) and
 set the filters, then the same header on every view (four headline cards and
 the salary disclosure banner), then the view itself from src/dashboard/views/.
 
@@ -21,13 +22,15 @@ import streamlit as st
 
 from store import lakhs, load, loaded_at, source_label
 import filters
-from views import VIEWS
+import theme
+from views import NAV_CAPTIONS, VIEWS
 
 st.set_page_config(
     page_title="Job Market & Skill Demand Analytics",
     page_icon="📊",
     layout="wide",
 )
+theme.apply()
 
 
 # ---------------------------------------------------------------------------
@@ -40,11 +43,15 @@ with st.sidebar:
     # D18 screenshots. Ignored if it names no view.
     asked = st.query_params.get("view")
     start = list(VIEWS).index(asked) if asked in VIEWS else 0
-    view_name = st.radio("View", list(VIEWS), index=start, key="view")
+    view_name = st.radio("View", list(VIEWS), index=start, key="view",
+                         captions=[NAV_CAPTIONS.get(v, "") for v in VIEWS])
 
-    st.divider()
-    st.subheader("Filters")
-    chosen = filters.sidebar()
+    if view_name == "Career fit":
+        chosen = filters.Filters()      # Career fit takes its target from the page
+    else:
+        st.divider()
+        st.subheader("Filters")
+        chosen = filters.sidebar()
 
     st.divider()
     with st.expander("About this dashboard"):
@@ -68,7 +75,10 @@ with st.sidebar:
 
 view = VIEWS[view_name]
 st.title(view.TITLE)
-st.caption(view.QUESTION)
+if hasattr(view, "hero"):
+    view.hero()                         # Career fit: a banner in place of the caption
+else:
+    st.caption(view.QUESTION)
 
 headline = load("headline")
 if headline.empty:
