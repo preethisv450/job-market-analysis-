@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from html import escape
+
 import streamlit as st
 
 from filters import Filters, note
@@ -27,6 +29,34 @@ def _embed(html: str, height: int) -> None:
         components.html(html, height=height, scrolling=False)
 
 
+def legend(stats: dict, highlighted: bool = False) -> None:
+    """How to read the network, in plain words, right above it."""
+    dot = ('<span style="display:inline-block;width:12px;height:12px;border-radius:50%;'
+           'background:{c};margin:0 6px 0 14px;vertical-align:middle"></span>')
+    groups = "".join(dot.format(c=c) + escape(n)
+                     for n, c in stats.get("colours", {}).items())
+    ring = ('<span style="display:inline-block;width:12px;height:12px;border-radius:50%;'
+            'border:3px solid #fff;margin:0 6px 0 14px;vertical-align:middle"></span>'
+            "on your resume") if highlighted else ""
+    st.markdown(
+        f"""<div style="background:{charts_card()};border:1px solid rgba(148,163,184,.16);
+border-radius:14px;padding:14px 18px;margin:6px 0 10px;line-height:1.7">
+<b>How to read this map</b><br>
+<b>Each circle is a skill.</b> Bigger circle = more central: it is asked for together
+with many other popular skills.<br>
+<b>A line joins two skills</b> that employers ask for in the same posting much more
+often than chance. Thicker line = stronger pairing.<br>
+<b>Colour = family</b> of skills that tend to go together:{groups}{ring}<br>
+<span style="opacity:.75">Drag circles to untangle, scroll to zoom, hover a circle or
+line for the numbers.</span></div>""",
+        unsafe_allow_html=True)
+
+
+def charts_card() -> str:
+    import theme
+    return theme.CARD
+
+
 def render(f: Filters = Filters()) -> None:
     note(f, applied=set(), reason="The skill network is built from all postings.")
     nodes = load("skill_nodes")
@@ -40,26 +70,43 @@ def render(f: Filters = Filters()) -> None:
         missing("skill_edges", "Run the D14-D15 skill graph export.")
     else:
         a, b = st.columns(2)
-        top_nodes = a.slider("Most central skills to include", 20, 80, 40, step=10,
-                             key="graph_top_nodes")
-        max_edges = b.select_slider("Strongest pairs to draw", [50, 100, 150, 250, 400],
-                                    value=150, key="graph_max_edges")
+        top_nodes = a.slider(
+            "How many skills to show", 20, 80, charts.NETWORK_SKILLS, step=5,
+            key="graph_top_nodes",
+            help="The most central skills (highest PageRank) are shown first. "
+                 "Fewer skills = an easier picture.")
+        max_edges = b.select_slider(
+            "How many connections to draw", [40, 60, 100, 150, 250, 400],
+            value=charts.NETWORK_PAIRS, key="graph_max_edges",
+            help="Only the strongest pairs (skills asked for together much more "
+                 "often than chance) are drawn.")
+        mine = set(st.session_state.get("career_mine") or [])
+        highlight = None
+        if mine:
+            if st.toggle("Highlight the skills on my resume (from Career fit)",
+                         value=True, key="graph_highlight"):
+                highlight = mine
         with st.spinner("Laying out the network…"):
             html, stats = charts.pyvis_network(nodes, edges, top_nodes=top_nodes,
-                                               max_edges=max_edges)
+                                               max_edges=max_edges, highlight=highlight)
+        legend(stats, highlighted=highlight is not None)
         _embed(html, height=640)
-        parts = ", ".join(f"{n} {name}" for name, n in
-                          sorted(stats["clusters"].items(), key=lambda kv: -kv[1]))
+        if highlight is not None:
+            shown = stats["highlighted"]
+            off = sorted(mine - set(shown))
+            st.caption(
+                f"{len(shown)} of your {len(mine)} skills are on this map (white ring)"
+                + (f". Not among the {top_nodes} most central: {', '.join(off)}; "
+                   "show more skills to find them." if off else ".")
+                + " Lines from a ringed skill lead to the skills most often asked "
+                  "for alongside it: natural next things to learn.")
+        elif not mine:
+            st.caption("Tip: add your resume on the Career fit page and come back: "
+                       "your skills will be highlighted here.")
         dropped = top_nodes - stats["skills"]
-        st.caption(
-            f"The {stats['pairs']} pairs with the highest lift (seen together in 10+ "
-            f"postings, more often than chance) among the {top_nodes} most central "
-            f"skills. {stats['skills']} skills are drawn"
-            + (f"; {dropped} have no pair strong enough to make the cut. "
-               if dropped else ". ")
-            + "Size: PageRank. Colour: cluster. Line width: lift. Drag to rearrange, "
-            f"scroll to zoom, hover for numbers. Clusters shown: {parts}."
-        )
+        if dropped:
+            st.caption(f"{dropped} of the {top_nodes} skills have no connection strong "
+                       "enough to draw, so they're left out.")
 
     st.subheader("Most central skills (PageRank)")
     a, b = st.columns([2, 3])

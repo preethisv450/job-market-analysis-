@@ -39,6 +39,8 @@ def _open(view: str, **picks):
     at = AppTest.from_file(str(APP), default_timeout=60)
     at.run()
     at.sidebar.radio(key="view").set_value(view)
+    if picks:
+        at.run()        # the filters are only drawn on the market-insight views
     for key, value in picks.items():
         at.sidebar.selectbox(key=f"filter_{key}").set_value(value)
     return at.run()
